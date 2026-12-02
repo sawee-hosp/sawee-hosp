@@ -496,6 +496,11 @@ button:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
           <select id="lv-period"><option value="8-12">เช้า (8-12)</option><option value="13-16">บ่าย (13-16)</option></select>
           <label><input type="checkbox" id="lv-weekend" style="width:auto;accent-color:var(--primary)"> นับเสาร์-อาทิตย์</label>
         </div>
+        <div class="form-group">
+          <label>หรือเลือกวันลาแยกทีละวัน (วันไม่ต่อเนื่อง เช่น 8-10, 12)</label>
+          <div style="display:flex;gap:8px;align-items:center"><input type="date" id="lv-pick" style="flex:1"><button type="button" class="btn-outline" onclick="addLvDate()">+ เพิ่มวัน</button></div>
+          <div id="lv-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div>
+        </div>
         <div class="form-row">
           <div class="form-group"><label>มีกำหนด (วัน) <span id="lv-days-note" style="font-weight:400;color:var(--text-muted)"></span></label><input type="number" step="0.5" min="0" id="lv-days"></div>
           <div class="form-group" id="lv-g-reason"><label>เนื่องจาก</label><input type="text" id="lv-reason"></div>
@@ -2087,6 +2092,40 @@ function expandDates(f){
   }
   return f.half?(f.start?[f.start]:[]):rangeDates(f.start,f.end,f.weekend);
 }
+function fmtDateList(list){
+  const ds=[...new Set(list)].map(isoD).filter(Boolean).sort((a,b)=>a-b);
+  const runs=[];
+  ds.forEach(d=>{const r=runs[runs.length-1];
+    if(r&&(d-r.e)/864e5<1.5&&d.getMonth()===r.e.getMonth())r.e=d;else runs.push({s:d,e:d});});
+  const out=[];let cur=null;
+  runs.forEach(r=>{const key=THAI_MONTHS[r.s.getMonth()]+' '+(r.s.getFullYear()+543);
+    const t=r.s.getTime()===r.e.getTime()?String(r.s.getDate()):r.s.getDate()+' - '+r.e.getDate();
+    if(cur&&cur.k===key)cur.p.push(t);else{cur={k:key,p:[t]};out.push(cur);}});
+  return out.map(o=>o.p.join(' , ')+' '+o.k).join(' , ');
+}
+function disjointText(f){
+  if(!f.dateList?.length||f.half)return '';
+  const a=expandDates(f).join(','),b=rangeDates(f.start,f.end,f.weekend).join(',');
+  return a!==b?fmtDateList(expandDates(f)):'';
+}
+function addLvDate(){
+  const v=$('lv-pick').value;if(!v)return;
+  const base=LV.dateList?.length?LV.dateList:(gv('lv-start')?expandDates({start:gv('lv-start'),end:gv('lv-end')||gv('lv-start'),weekend:$('lv-weekend').checked}).map(x=>isoOf(isoD(x))):[]);
+  setLvDates([...new Set([...base,v])]);$('lv-pick').value='';
+}
+function removeLvDate(v){setLvDates((LV.dateList||[]).filter(x=>x!==v));}
+function setLvDates(list){
+  list=list.slice().sort();$('lv-half').checked=false;
+  if(!list.length){LV.dateList=null;sv('lv-start','');sv('lv-end','');}
+  else{LV.dateList=list;sv('lv-start',list[0]);sv('lv-end',list[list.length-1]);
+    if(list.some(s=>[0,6].includes(isoD(s).getDay())))$('lv-weekend').checked=true;}
+  LV.manual=false;autoDays();updateLeavePreview();
+}
+function renderLvChips(){
+  const el=$('lv-chips');if(!el)return;
+  const l=LV.dateList||[];
+  el.innerHTML=l.length?l.map(d=>'<span style="background:var(--bg,#eef);border:1px solid #ccd;border-radius:12px;padding:2px 8px;font-size:13px">'+esc(fmtDate(isoD(d)))+' <a href="javascript:void 0" onclick="removeLvDate(\''+d+'\')" style="color:#c00;text-decoration:none">✕</a></span>').join('')+'<span style="font-size:13px;color:var(--text-muted)">→ '+esc(fmtDateList(l))+'</span>':'';
+}
 function dParts(iso){
   const d=isoD(iso);
   return d?{d:String(d.getDate()),m:THAI_MONTHS[d.getMonth()],y:String(d.getFullYear()+543)}:{d:'',m:'',y:''};
@@ -2180,6 +2219,7 @@ function autoDays(){
     sv('lv-days',gv('lv-start')?.5:'');
     sv('lv-end',gv('lv-start'));$('lv-days-note').textContent='(ครึ่งวัน)';return;
   }
+  if(LV.dateList?.length){sv('lv-days',LV.dateList.length);$('lv-days-note').textContent='(ตามวันที่เลือก)';return;}
   const n=rangeDates(gv('lv-start'),gv('lv-end'),$('lv-weekend').checked).length;
   sv('lv-days',n||'');$('lv-days-note').textContent=n?'(คำนวณอัตโนมัติ)':'';
 }
@@ -2490,7 +2530,6 @@ function statTable2(F,d){
   [[277,'ลามาแล้ว'],[480,'ลาครั้งนี้'],[683,'รวมเป็น']].forEach(a=>{
     h+=F.tc(a[0],995,a[1],{b:1})+F.tc(a[0],1042,'(วันทำการ)',{b:1});
   });
-  h+=F.val(277,1083,fmtNum(d.statPrev))+F.val(480,1083,fmtNum(d.eff))+F.val(683,1083,fmtNum(d.total));
   return h;
 }
 function renderVacationForm(f){
@@ -2503,11 +2542,12 @@ function renderVacationForm(f){
   h+=F.t(208,360,'เรียน')+F.t(288,360,'ผู้อำนวยการโรงพยาบาลสวี');
   h+=F.t(345,432,'ข้าพเจ้า')+F.v(443,838,432,f.name)+F.t(853,432,'ตำแหน่ง')+F.v(962,1358,432,f.job);
   h+=F.t(205,480,'กลุ่มงาน/งาน')+F.v(357,838,480,f.workgroup)+F.t(858,480,'สังกัด')+F.v(925,1358,480,f.unit);
-  h+=F.t(203,527,'มีวันลาพักผ่อนสะสม')+F.v(430,478,527,f.vacAcc)+F.t(482,527,'วันทำการ')+F.t(600,527,'มีสิทธิลาพักผ่อนประจำปีนี้อีก')+F.val(940,527,f.vacRight)+F.t(962,527,'วันทำการ')+F.t(1085,527,'รวมเป็น')+F.v(1150,1245,527,fmtNum(acc+right))+F.t(1252,527,'วันทำการ');
-  h+=F.t(203,578,'ขอลาพักผ่อนตั้งแต่วันที่')+F.v(455,752,578,fdt(f.start))+F.t(757,578,'ถึงวันที่')+F.v(832,1140,578,fdt(f.end))+F.t(1145,578,'มีกำหนด')+F.v(1240,1320,578,f.days)+F.t(1325,578,'วัน');
+  h+=F.t(203,527,'มีวันลาพักผ่อนสะสม')+F.v(430,478,527,f.vacAcc)+F.t(482,527,'วันทำการ')+F.t(600,527,'มีสิทธิลาพักผ่อนประจำปีนี้อีก')+F.val(940,527,f.vacRight)+F.t(962,527,'วันทำการ')+F.t(1085,527,'รวมเป็น')+F.v(1150,1245,527,'')+F.t(1252,527,'วันทำการ');
+  const djv=disjointText(f);
+  h+=(djv?F.t(203,578,'ขอลาพักผ่อนในวันที่')+F.v(425,1140,578,djv):F.t(203,578,'ขอลาพักผ่อนตั้งแต่วันที่')+F.v(455,752,578,fdt(f.start))+F.t(757,578,'ถึงวันที่')+F.v(832,1140,578,fdt(f.end)))+F.t(1145,578,'มีกำหนด')+F.v(1240,1320,578,f.days)+F.t(1325,578,'วัน');
   const ad=F.wrap(f.addr,F.wpt(572,1355),F.wpt(203,710));
-  h+=F.t(203,607,'ในระหว่างลาจะติดต่อข้าพเจ้าได้ที่')+F.v(572,1355,607,ad[0],{left:1});
-  h+=F.v(203,710,657,ad[1],{left:1})+F.t(712,657,'หมายเลขโทรศัพท์')+F.v(915,1352,657,f.phone);
+  h+=F.t(203,629,'ในระหว่างลาจะติดต่อข้าพเจ้าได้ที่')+F.v(572,1355,629,ad[0],{left:1});
+  h+=F.v(203,710,680,ad[1],{left:1})+F.t(712,680,'หมายเลขโทรศัพท์')+F.v(915,1352,680,f.phone);
   h+=F.tc(860,728,'ขอแสดงความนับถือ');
   h+=F.d(745,978,826)+F.t(655,864,'(')+F.v(672,1038,864,f.name)+F.t(1048,864,')');
   h+=F.u(475,946,'สถิติการลาในปีงบประมาณนี้',{b:1})+statTable2(F,d);
@@ -2547,7 +2587,8 @@ function renderSickForm(f){
   h+=F.t(328,518,'ขอลา')+F.t(437,518,'(')+F.t(495,518,')')+F.t(517,518,'กิจส่วนตัว')+F.t(642,518,'เนื่องจาก')+F.v(742,1322,518,f.reason,{left:1});
   h+=F.t(437,560,'(')+F.t(495,560,')')+F.t(517,560,'คลอดบุตร');
   if(sick)h+=F.chk(466,475);if(pers)h+=F.chk(466,518);
-  h+=F.t(197,605,'ตั้งแต่วันที่')+F.v(312,652,605,fdt(f.start))+F.t(662,605,'ถึงวันที่')+F.v(748,1105,605,fdt(f.end))+F.t(1117,605,'มีกำหนด')+F.v(1222,1283,605,f.days)+F.t(1295,605,'วัน');
+  const djs=disjointText(f);
+  h+=(djs?F.t(197,605,'ในวันที่')+F.v(290,1105,605,djs):F.t(197,605,'ตั้งแต่วันที่')+F.v(312,652,605,fdt(f.start))+F.t(662,605,'ถึงวันที่')+F.v(748,1105,605,fdt(f.end)))+F.t(1117,605,'มีกำหนด')+F.v(1222,1283,605,f.days)+F.t(1295,605,'วัน');
   h+=F.t(195,648,'ข้าพเจ้าได้ลา')+F.t(385,648,'(')+F.t(442,648,')')+F.t(463,648,'ป่วย')+F.t(660,648,'(')+F.t(717,648,')')+F.t(738,648,'กิจส่วนตัว')+F.t(948,648,'(')+F.t(1010,648,')')+F.t(1030,648,'คลอดบุตร');
   if(d.hasPrev)h+=F.chk(sick?413:688,648);
   h+=F.t(193,688,'ครั้งสุดท้ายตั้งแต่วันที่')+F.v(420,718,688,fdt(d.ps))+F.t(730,688,'ถึงวันที่')+F.v(815,1110,688,fdt(d.pe))+F.t(1122,688,'มีกำหนด')+F.v(1230,1285,688,d.pd)+F.t(1297,688,'วัน');
@@ -2564,7 +2605,6 @@ function renderSickForm(f){
   [403,559,716].forEach(x=>h+=F.tc(x,1140,'(วันทำการ)',{b:1})+F.tc(x,1227,'(วันทำการ)',{b:1}));
   h+=F.tc(250,1185,'ป่วย',{b:1})+F.tc(237,1275,'กิจส่วนตัว',{b:1})+F.tc(250,1322,'คลอดบุตร',{b:1});
   const ry=sick?1180:pers?1268:0;
-  if(ry)h+=F.val(403,ry,fmtNum(d.statPrev))+F.val(559,ry,fmtNum(d.eff))+F.val(716,ry,fmtNum(d.total));
   h+=F.t(808,1095,'ความเห็นผู้บังคับบัญชา',{b:1});
   h+=F.d(850,1322,1142)+F.d(850,1322,1186);
   h+=F.t(808,1227,'(ลงชื่อ)')+F.d(888,1310,1227)+F.t(808,1272,'ตำแหน่ง')+F.d(905,1315,1272);
@@ -2582,6 +2622,7 @@ function renderSickForm(f){
   return h;
 }
 function updateLeavePreview(){
+  renderLvChips();
   if(LV.tab==='cancel'){
     $('leave-page').innerHTML=renderCancelForm({
       name:gv('cc-name'),job:gv('cc-job'),date:gv('cc-date'),kind:gv('cc-kind'),
