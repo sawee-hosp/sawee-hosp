@@ -205,7 +205,7 @@ lbf.appendChild(lbx);
 const inFrame=self!==top;
 const Z=(inFrame&&matchMedia('(pointer:coarse)').matches&&innerWidth>screen.width*1.15)?innerWidth/screen.width:(+new URLSearchParams(location.search).get('z')||1);
 if(Z>1){document.documentElement.style.zoom=Z;document.documentElement.classList.add('mob')}
-const sendH=()=>{if(inFrame)parent.postMessage({sawee55h:Math.ceil(document.documentElement.scrollHeight*Z)},'*')};
+const sendH=()=>{if(inFrame)parent.postMessage({sawee55h:Math.ceil(document.documentElement.scrollHeight)},'*')};
 new ResizeObserver(sendH).observe(document.body);addEventListener('load',sendH);
 addEventListener('message',e=>{if(e.data&&e.data.sawee55vp)vp=e.data});
 const docPos=el=>{let x=0,y=0;for(let n=el;n;n=n.offsetParent){x+=n.offsetLeft;y+=n.offsetTop}return{x,y,w:el.offsetWidth,h:el.offsetHeight}};
@@ -214,7 +214,7 @@ const set=(x,y,w,h,t)=>{lbf.style.left=x+'px';lbf.style.top=y+'px';lbf.style.wid
 const fromImg=()=>{const r=docPos(src);set(r.x-12,r.y-12,r.w+24,r.h+56,getComputedStyle(src.closest('.photo')).transform)};
 const openLb=async img=>{src=img;lbi.src=img.src;lbi.alt=img.alt;lbc.textContent=img.alt;
  if(inFrame){vp=null;parent.postMessage({sawee55q:1},'*');await new Promise(r=>setTimeout(r,120))}
- lb.style.height=document.documentElement.scrollHeight+'px';lb.style.display='block';lbf.style.transition='none';fromImg();lbf.offsetWidth;lbf.style.transition='';lb.classList.add('open');lb.setAttribute('aria-hidden','false');
+ lb.style.height=document.body.scrollHeight+'px';lb.style.display='block';lbf.style.transition='none';fromImg();lbf.offsetWidth;lbf.style.transition='';lb.classList.add('open');lb.setAttribute('aria-hidden','false');
  const W=document.body.clientWidth,r=docPos(img),v=view()||{top:r.y+r.h/2-Math.min(W,700)/2,h:Math.min(W*1.3,900)};
  const ar=(img.naturalWidth||4)/(img.naturalHeight||3);let w=Math.min(W*.92,1100)-24,h=w/ar;const mh=v.h*.84-56;if(h>mh){h=mh;w=h*ar}
  requestAnimationFrame(()=>set((W-w)/2-12,v.top+(v.h-h-56)/2-12,w+24,h+56,'none'));lbx.focus({preventScroll:true})};
