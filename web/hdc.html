@@ -153,8 +153,7 @@ const TYPEAREA = [
   ['type1', 'อยู่จริง มีชื่อในทะเบียนบ้านในเขต', '#0f3a6b'],
   ['type3', 'อยู่จริง แต่ทะเบียนบ้านอยู่นอกเขต', '#2f7fd1'],
   ['type2', 'มีชื่อในทะเบียน แต่ไม่ได้อยู่จริง', '#7cc0f2'],
-  ['type5', 'อื่น ๆ (มาอาศัยชั่วคราว ฯลฯ)', '#d8b45a'],
-  ['type4', 'อยู่นอกเขต แต่มารับบริการ', '#c9d6e6']
+  ['type5', 'อื่น ๆ (มาอาศัยชั่วคราว ฯลฯ)', '#d8b45a']
 ];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -280,7 +279,7 @@ async function load() {
       data: {labels: TYPEAREA.map(x => x[1]), datasets: [{data: vals, backgroundColor: TYPEAREA.map(x => x[2]), borderColor: '#fff', borderWidth: 2, hoverOffset: 8}]},
       options: {maintainAspectRatio: false, cutout: '64%', animation: {animateRotate: true, duration: 1500, easing: 'easeOutQuart'}, plugins: {legend: {display: false}, tooltip: {...tip, callbacks: {label: c => ` ${fmt(c.parsed)} คน`}}}}
     });
-    $('popLegend').innerHTML = TYPEAREA.map((x, i) => `<div><i style="background:${x[2]}"></i><span>${esc(x[1])}</span><span>${fmt(vals[i])}</span></div>`).join('');
+    $('popLegend').innerHTML = TYPEAREA.map((x, i) => `<div><i style="background:${x[2]}"></i><span>${esc(x[1])}</span><span>${fmt(vals[i])}</span></div>`).join('') + `<div style="border-top:1px solid var(--line);padding-top:6px;margin-top:2px"><i style="background:#c9d6e6"></i><span>อยู่นอกเขต แต่เคยมารับบริการ (ไม่รวมในกราฟ)</span><span>${fmt(sum(pop, 'type4'))}</span></div>`;
   } else { setHero('pop', null); $('popLegend').innerHTML = ''; }
 
   // ตัวชี้วัด
