@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>สมุดประจำตัวโรคเรื้อรัง จ.ชุมพร</title>
+<meta name="theme-color" content="#2f5fb3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<!-- LINE LIFF SDK (ยังไม่ใส่ LIFF ID — หน้าเว็บทำงานได้ปกติทั้งในและนอก LINE) -->
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+:root{
+  --blue:#2f5fb3; --navy:#1f3f86; --sky:#e8f1fb; --pink:#f7d9ea; --magenta:#d1307f;
+  --green:#3c9a46; --lime:#8cc63f; --orange:#f0802a; --red:#d7261e; --yellow:#ffd23f;
+  --gray:#4a4a4a; --paper:#fffdf8; --ink:#1d1d1f;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#d9dfe8;font-family:'Sarabun','Kanit',sans-serif;color:var(--ink);font-size:17px;line-height:1.55}
+h1,h2,h3,h4,.k{font-family:'Kanit',sans-serif;line-height:1.25}
+#app{max-width:520px;margin:0 auto;min-height:100vh;background:var(--paper);position:relative;overflow-x:hidden;box-shadow:0 0 24px rgba(0,0,0,.15)}
+.page{display:none;padding:18px 16px 110px;min-height:100vh}
+.page.active{display:block;animation:pageIn .45s ease}
+@keyframes pageIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.reveal{opacity:0;transform:translateY(18px);transition:.5s ease}
+.reveal.show{opacity:1;transform:none}
+img,svg{max-width:100%}
+
+/* ===== shared booklet pieces ===== */
+.ribbon{position:relative;background:var(--green);color:#fff;text-align:center;padding:10px 14px;margin:6px 14px 18px;border-radius:2px;font-family:'Kanit';font-weight:600;font-size:21px;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.ribbon:before,.ribbon:after{content:"";position:absolute;top:8px;border:20px solid #2d7a35;z-index:-1}
+.ribbon:before{left:-26px;border-left-color:transparent}
+.ribbon:after{right:-26px;border-right-color:transparent}
+.ribbon.navy{background:var(--navy)}.ribbon.navy:before,.ribbon.navy:after{border-color:#14295a;border-left-color:transparent}
+.ribbon.navy:after{border-color:#14295a;border-right-color:transparent}
+.ribbon.gray{background:#5b5b5b}.ribbon.gray:before{border-color:#333;border-left-color:transparent}.ribbon.gray:after{border-color:#333;border-right-color:transparent}
+.tab{display:inline-block;font-family:'Kanit';font-weight:600;color:#fff;padding:5px 16px;border-radius:20px;margin:10px 0 8px}
+.box{background:#fff;border-radius:14px;padding:12px 14px;margin:10px 0;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ic{display:flex;flex-direction:column;align-items:center;text-align:center;font-size:14px;line-height:1.3}
+.circle{width:74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:5px;background:#fff;border:3px solid currentColor}
+.num{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-family:'Kanit';font-weight:600;margin-right:8px;flex:none}
+.step{display:flex;align-items:flex-start;margin:9px 0}
+.note{font-size:14px;color:#555}
+.big{font-family:'Kanit';font-weight:700}
+.gray-page{background:linear-gradient(#f2f2f2,#e4e4e4)}
+.gray-page .box{background:#fafafa;border:1.5px solid #bdbdbd;box-shadow:none}
+.qr{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px dashed #999;border-radius:10px;padding:8px;margin:7px 0;font-size:15px}
+.qr .q{width:54px;height:54px;flex:none;background:repeating-conic-gradient(#222 0 25%,#fff 0 50%) 0 0/12px 12px;border:4px solid #fff;outline:2px solid #222;border-radius:3px}
+.qr a{color:var(--blue)}
+.pagefoot{text-align:right;font-size:12px;color:#888;margin-top:16px;font-style:italic}
+
+/* ===== TOC ===== */
+.toc-head{background:linear-gradient(135deg,#3b6fd0,#7fb2ee);color:#fff;border-radius:0 0 26px 26px;margin:-18px -16px 18px;padding:26px 18px 22px;text-align:center}
+.toc-head h1{font-size:25px}
+.toc-head p{opacity:.92;font-size:15px}
+.toc-sec{font-family:'Kanit';font-weight:600;color:#fff;background:#5b5b5b;display:inline-block;padding:4px 14px;border-radius:6px;margin:14px 0 6px}
+.toc-item{display:flex;align-items:center;gap:12px;padding:9px 10px;margin:6px 0;border-radius:14px;background:#fff;border:1px solid #e5e5e5;cursor:pointer;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.toc-item:active{transform:scale(.97);background:#f0f6ff}
+.toc-ic{width:46px;height:46px;border-radius:50%;border:2.5px solid #333;display:flex;align-items:center;justify-content:center;flex:none;background:#fff}
+.toc-ic svg{width:28px;height:28px}
+.toc-t{flex:1;font-family:'Kanit';font-size:16px}
+.toc-p{font-family:'Kanit';color:#999;font-size:13px}
+
+/* ===== nav bar ===== */
+#nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-top:1px solid #ddd;z-index:20}
+#nav button{flex:1;border:none;border-radius:12px;padding:11px 6px;font-family:'Kanit';font-size:15px;background:#eef2f8;color:var(--navy);cursor:pointer}
+#nav button.home{background:var(--blue);color:#fff;flex:1.1}
+#nav button:disabled{opacity:.35}
+#pg{position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;height:4px;z-index:21}
+#pg i{display:block;height:100%;background:var(--orange);transition:width .4s}
+
+/* ===== animations ===== */
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes ring{0%,100%{transform:rotate(0)}10%,30%{transform:rotate(-14deg)}20%,40%{transform:rotate(14deg)}50%{transform:rotate(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes press{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+.pulse{animation:pulse 1.8s ease-in-out infinite}
+.ring{animation:ring 1.6s ease-in-out infinite;display:inline-block}
+.float{animation:float 3s ease-in-out infinite}
+.blink{animation:blink 1.2s infinite}
+.press{animation:press .55s ease-in-out infinite}
+</style>
+</head>
+<body>
+<div id="pg"><i></i></div>
+<div id="app">
+
+<!-- ================= สารบัญ ================= -->
+<section class="page" id="toc" data-title="สารบัญ">
+  <div class="toc-head">
+    <div class="float" style="font-size:40px">📘</div>
+    <h1>สมุดประจำตัวโรคเรื้อรัง จ.ชุมพร</h1>
+    <p>ความรู้สำหรับผู้ป่วยและญาติ • แตะหัวข้อเพื่ออ่าน</p>
+  </div>
+  <div id="tocList"></div>
+</section>
+
+<!-- ================= ปก ================= -->
+<section class="page" id="cover" data-title="ปก" style="background:linear-gradient(#3e7fd9,#b9d5f3 45%,#eef4fb)">
+  <svg viewBox="0 0 360 300" class="reveal">
+    <g stroke="#fff" stroke-width="1.5" opacity=".7" fill="none">
+      <path d="M80 90 L180 60 L270 100 L300 190 L230 240 L110 240 L60 190Z"/><path d="M180 60 L180 150 L270 100 M180 150 L110 240 M180 150 L230 240"/>
+    </g>
+    <g font-family="Kanit" text-anchor="middle">
+      <circle cx="80" cy="90" r="38" fill="#fde7c8" stroke="#2f5fb3" stroke-width="4"/><text x="80" y="96" font-size="26">🍰</text>
+      <text x="80" y="42" font-size="15" fill="#1f3f86" font-weight="600">โรคเบาหวาน</text>
+      <circle cx="180" cy="60" r="30" fill="#fff" stroke="#2f5fb3" stroke-width="4"/><text x="180" y="68" font-size="22">🩸</text>
+      <circle cx="270" cy="100" r="38" fill="#fff" stroke="#f0802a" stroke-width="4"/><text x="270" y="108" font-size="24">⚖️</text>
+      <text x="275" y="50" font-size="14" fill="#c0392b" font-weight="600">ไขมันในเส้นเลือดสูง</text>
+      <circle cx="180" cy="150" r="42" fill="#fff" stroke="#7d3fa8" stroke-width="4"/>
+      <g class="pulse" style="transform-origin:180px 150px"><path d="M160 135 q-14 20 0 35 q14 0 18-15 v-25z M200 135 q14 20 0 35 q-14 0-18-15 v-25z" fill="#d23b3b"/></g>
+      <text x="180" y="108" font-size="15" fill="#1f3f86" font-weight="600">โรคหอบหืด</text>
+      <circle cx="300" cy="190" r="32" fill="#fff" stroke="#3c9a46" stroke-width="4"/><text x="300" y="198" font-size="22">💔</text>
+      <text x="300" y="240" font-size="14" fill="#1f3f86" font-weight="600">โรคหัวใจ</text>
+      <circle cx="230" cy="240" r="30" fill="#fff" stroke="#ccc" stroke-width="3"/><text x="230" y="248" font-size="22">🧠</text>
+      <text x="230" y="290" font-size="14" fill="#c0392b" font-weight="600">โรคหลอดเลือดสมอง</text>
+      <circle cx="110" cy="240" r="30" fill="#fff" stroke="#ccc" stroke-width="3"/><text x="110" y="248" font-size="22">🩺</text>
+      <text x="100" y="290" font-size="14" fill="#7d3fa8" font-weight="600">โรคความดันโลหิตสูง</text>
+    </g>
+  </svg>
+  <div class="reveal" style="text-align:center;margin:10px 0">
+    <svg viewBox="0 0 100 100" width="92" class="float"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#1e8a3c" stroke-width="4"/><circle cx="50" cy="50" r="32" fill="#1e8a3c"/><path d="M50 26v48M38 36q12 10 24 0M38 48q12 10 24 0M38 60q12 10 24 0" stroke="#fff" stroke-width="3" fill="none"/></svg>
+    <div class="note">กระทรวงสาธารณสุข • สำนักงานสาธารณสุขจังหวัดชุมพร</div>
+  </div>
+  <div class="box reveal" style="border:3px solid #1e8a3c;border-radius:20px">
+    <h2 style="color:#1e8a3c;text-align:center;font-size:21px">สมุดประจำตัวโรคเรื้อรัง จ.ชุมพร</h2>
+    <p class="k" style="color:var(--navy);margin-top:8px">เครือข่ายสุขภาพโรงพยาบาล.........................</p>
+    <p class="k">ชื่อ-สกุล.............................. HN..............</p>
+  </div>
+  <p class="reveal" style="text-align:center;font-weight:600;margin:12px 0">สมุดเล่มนี้ ใช้เพื่อบันทึกประวัติ การคัดกรอง การตรวจรักษาประจำตัวแต่ละคน รวมทั้งมีข้อมูลในการดูแล ปรับเปลี่ยนพฤติกรรมสำหรับผู้ป่วยและญาติ</p>
+  <div class="reveal" style="background:var(--red);color:#fff;text-align:center;padding:8px;border-radius:6px;font-family:Kanit"><b style="color:var(--yellow)">โปรดอย่าทำหาย</b> หากผู้ใดเก็บหรือพบสมุดเล่มนี้โปรดส่งคืนด้วย</div>
+</section>
+
+<!-- ================= ข้อควรปฏิบัติ ================= -->
+<section class="page" id="prep" data-title="ข้อควรปฏิบัติตัวก่อนมาโรงพยาบาล" style="background:#f7f6e8">
+  <div class="ribbon">ข้อควรปฏิบัติตัวก่อนมาโรงพยาบาล</div>
+  <div class="box reveal" style="border-left:8px solid #5b4fb0"><h3 style="background:#5b4fb0;color:#fff;padding:4px 10px;border-radius:6px">🩺 1. กรณีเป็น โรคความดันโลหิตสูง</h3><p>ให้กินยาลดความดันที่ท่านมีอยู่ก่อนมาโรงพยาบาล แม้ต้องงดอาหาร น้ำ เพื่อมาเจาะเลือดก็ต้องกินยาลดความดันกับน้ำเปล่าก่อนวัดความดันเสมอ</p></div>
+  <div class="box reveal" style="border-left:8px solid #3d84d6"><h3 style="background:#3d84d6;color:#fff;padding:4px 10px;border-radius:6px">🩸 2. กรณี โรคเบาหวาน</h3><p>ต้องงดอาหารก่อนมาเจาะเลือด 6-8 ชั่วโมง และห้ามฉีดยา กินยาลดน้ำตาล หรือยาเบาหวานก่อนเจาะเลือดเด็ดขาด</p></div>
+  <div class="box reveal" style="border-left:8px solid var(--lime)"><h3 style="background:var(--lime);color:#1d1d1f;padding:4px 10px;border-radius:6px">💊 3. นำยาที่เหลือ พร้อมกับนับเม็ดยาที่เหลือ</h3><p>เขียนไว้ที่หน้าซองและเตรียมถุงผ้ามารับยา มาโรงพยาบาลทุกครั้ง</p></div>
+  <div class="box reveal" style="border-left:8px solid var(--yellow)"><h3 style="background:var(--yellow);padding:4px 10px;border-radius:6px">📘 4. นำสมุดเล่มนี้มาด้วย</h3><p>และกรุณารักษา เก็บสมุดไว้ในที่เหมาะสม</p></div>
+  <div class="box reveal" style="border-left:8px solid var(--orange)"><h3 style="background:var(--orange);color:#fff;padding:4px 10px;border-radius:6px">🪪 5. นำบัตรประชาชน</h3><p>มาโรงพยาบาลด้วยทุกครั้ง</p></div>
+  <div class="box reveal" style="background:#e7effa;border:2px solid #4a6db5;text-align:center;border-radius:20px">
+    <h3 style="color:var(--navy)">ถ้าท่านไม่สามารถมาตรวจได้ตรงตามนัด</h3>
+    <p>ให้โทรศัพท์ มาเลื่อนก่อนถึงวันนัดได้ที่ ...........................</p><p>ในเวลาราชการ 8.30 -15.30 น.</p>
+  </div>
+</section>
+
+<!-- ================= เบาหวาน ================= -->
+<section class="page" id="dm" data-title="โรคเบาหวาน คือ อะไร" style="background:#fbf5ea">
+  <h2 style="font-size:28px;color:var(--orange)" class="reveal">โรคเบาหวาน <span style="color:var(--ink);font-size:22px">คือ อะไร</span></h2>
+  <div class="box reveal" style="background:#7a4a2a;color:#fff">เกิดจากความผิดปกติของร่างกายที่มีการผลิตฮอร์โมนอินซูลินไม่เพียงพอ ทำให้ระดับน้ำตาลในเลือดสูง</div>
+  <div class="reveal" style="display:flex;align-items:center;gap:14px">
+    <svg viewBox="0 0 80 120" width="80"><rect x="10" y="10" width="60" height="100" rx="12" fill="#2d3b55"/><rect x="18" y="20" width="44" height="34" rx="4" fill="#bfe3ff"/><text x="40" y="44" text-anchor="middle" font-family="Kanit" font-size="16" class="blink">126</text><circle cx="40" cy="80" r="9" fill="#5a6b8a"/></svg>
+    <div><div class="k" style="font-weight:600">ระดับน้ำตาลในเลือด</div><div class="big" style="font-size:20px">ตั้งแต่ <span style="background:var(--red);color:#fff;padding:2px 10px;border-radius:8px;font-size:30px">126</span> มก./ดล.</div><div class="note">(ต้องงดอาหารอย่างน้อย 8 ชั่วโมง)</div></div>
+  </div>
+  <div class="box reveal" style="border:2px solid var(--magenta)"><span class="tab" style="background:var(--magenta)">โรคเบาหวานชนิดที่ 2</span><p>เป็นชนิดที่พบบ่อยที่สุด (ร้อยละ 95 ของผู้ป่วยเบาหวานทั้งหมด) เกิดจากภาวะดื้อต่ออินซูลิน <b>มักพบในผู้ใหญ่ หรือ ผู้ที่มีน้ำหนักตัวเกิน หรือ อ้วน</b></p></div>
+  <div class="box reveal" style="background:#f6d9ef"><h3 style="background:var(--magenta);color:#fff;padding:5px 10px;border-radius:8px;text-align:center">บุคคลที่มีความเสี่ยงต่อโรคเบาหวาน</h3>
+  <ul style="padding-left:20px;margin-top:8px"><li>ผู้ที่อายุมากกว่า 35 ปีขึ้นไป</li><li>มีประวัติเป็นโรคเบาหวานขณะตั้งครรภ์</li><li>ผู้ที่มีค่าดัชนีมวลกายมากกว่า 25 และมีญาติสายตรงเป็นโรคเบาหวาน</li><li>มีโรคหัวใจและหลอดเลือด</li><li>มีโรคความดันโลหิตสูง หรือไขมันในเลือดสูง</li><li>สตรีที่มีภาวะถุงน้ำในรังไข่</li></ul></div>
+  <div class="pagefoot">2 | สมุดประจำตัวผู้ป่วยโรคเรื้อรัง</div>
+</section>
+
+<!-- ================= A1C ================= -->
+<section class="page" id="a1c" data-title="A1C (เอ วัน ซี) คืออะไร" style="background:#eceaf6">
+  <div class="reveal" style="background:#5b3fa0;color:#fff;border-radius:18px;padding:12px 16px;display:inline-block"><h2 style="font-size:26px">A1C (เอ วัน ซี)<br>คืออะไร</h2></div>
+  <div class="box reveal" style="background:#5b3fa0;color:#fff"><b>A1C คือ ระดับน้ำตาลสะสมในเลือด</b> ในช่วง 2-3 เดือนที่ผ่านมา ซึ่งผู้ป่วยจะต้องได้รับการตรวจเพื่อประเมินผลการรักษา ว่าสามารถคุมระดับน้ำตาลได้หรือไม่</div>
+  <div class="box reveal" style="background:var(--green);color:#fff;text-align:center"><div>สำหรับคนที่เป็นโรคเบาหวานแล้ว ควรควบคุมระดับ A1C</div><div class="big pulse" style="font-size:40px">ไม่เกิน 7%</div></div>
+  <div class="box reveal"><span class="tab" style="background:#3b3f8f">หากพบว่าค่า A1C...</span>
+    <div class="step"><span style="font-size:34px">😟</span><div><b style="color:var(--red)">มากกว่า 7 หรือสูงขึ้น</b><br>• ผู้ป่วยคุมระดับน้ำตาลได้ไม่ดีพอ<br>• มีโอกาสเสี่ยงต่อการเกิดโรคแทรกซ้อน<br>• ควรหาสาเหตุและแนวทางแก้ไข</div></div>
+    <div class="step"><span style="font-size:34px">😊</span><div><b style="color:var(--green)">น้อยกว่า 7 หรือลดลง</b><br>• เป็นสัญญาณที่ดี<br>• พยายามรักษาระดับ A1C ให้อยู่ในเกณฑ์เป้าหมาย</div></div></div>
+  <div class="box reveal"><h3 style="color:var(--red)">ยิ่ง A1C สูงยิ่งเสี่ยง<br><span style="color:var(--ink)">ภาวะแทรกซ้อนจากโรคเบาหวาน</span></h3>
+    <div class="grid2" style="margin-top:8px;font-size:15px"><div>🧠 เสี่ยงต่อการเกิดโรคหลอดเลือดสมอง</div><div>👁️ เบาหวานขึ้นจอประสาทตา</div><div>❤️ เสี่ยงต่อการเกิดโรคหลอดเลือดหัวใจ</div><div>🫘 โรคไตจากเบาหวาน</div><div>🦶 สูญเสียเท้าจากบาดแผลซึ่งเป็นผลจากเบาหวาน</div></div></div>
+  <div class="box reveal" style="text-align:center"><span class="tab" style="background:#3d84d6">ควรตรวจ A1C เมื่อไหร่?</span><p>ผู้ป่วยเบาหวานทุกรายควรได้รับ <b>การตรวจ A1C อย่างน้อยปีละ 1 ครั้ง</b></p></div>
+  <div class="pagefoot">สมุดประจำตัวผู้ป่วยโรคเรื้อรัง | 3</div>
+</section>
+
+<!-- ================= สโตรก ================= -->
+<section class="page" id="stroke" data-title="โรคหลอดเลือดสมองตีบ (สโตรก)" style="background:#e9f0fb">
+  <div class="reveal" style="background:var(--navy);color:#fff;border-radius:6px;padding:12px"><h2 style="color:var(--yellow);font-size:23px">โรคหลอดเลือดสมองตีบ (สโตรก)</h2><div class="k">รู้ทันก่อนก็รอด ปลอดจากอัมพาต</div></div>
+  <p class="reveal" style="margin:10px 0"><b style="color:var(--red)">โรคเส้นเลือดในสมองตีบ</b> นิยมเรียกกันว่า สโตรก โรคหลอดเลือดสมองทำให้เกิดอัมพฤกษ์ อัมพาต แขนขาอ่อนแรงครึ่งซีก มีปัญหาด้านการพูด สูญเสียความทรงจำ มีปัญหาด้านการคิด เนื่องจากสมองขาดเลือดหรือมีเลือดไปเลี้ยงสมองไม่เพียงพอทำให้เซลล์ในสมองและการทำงานของสมองหยุดชะงัก</p>
+  <div class="ribbon navy reveal" style="background:var(--red);font-size:18px">อาการและสัญญาณเตือน</div>
+  <div style="display:flex;gap:12px;align-items:center" class="reveal">
+    <svg viewBox="0 0 120 200" width="120"><circle cx="60" cy="40" r="26" fill="#f2c35a"/><g class="blink"><path d="M48 50 q12 -4 24 6" stroke="#a00" stroke-width="3" fill="none"/></g><text x="80" y="18" font-size="12" fill="#333">อ่า..อ่า..</text><rect x="38" y="70" width="44" height="70" rx="10" fill="#e9a6c8"/><rect x="38" y="120" width="44" height="40" fill="#2c4aa0"/><g style="transform-origin:40px 80px" class="ring"><rect x="20" y="78" width="12" height="55" rx="6" fill="#f2c35a"/></g><rect x="88" y="78" width="12" height="55" rx="6" fill="#f2c35a"/><rect x="44" y="160" width="12" height="36" fill="#f2c35a"/><rect x="64" y="160" width="12" height="36" fill="#f2c35a"/></svg>
+    <div style="flex:1"><div class="box" style="background:var(--red);color:#fff;text-align:center" class="k">ปากเบี้ยว</div><div class="box" style="background:var(--red);color:#fff;text-align:center">พูดไม่ชัด พูดไม่ออก</div><div class="box" style="background:var(--red);color:#fff;text-align:center">แขนขาอ่อนแรง ซีกเดียว</div></div>
+  </div>
+  <div class="box reveal"><h3 style="background:#a3242a;color:#fff;padding:4px 10px;border-radius:6px">เมื่อเกิดอาการเหล่านี้</h3>
+    <div class="step"><span class="num">1</span>โทร. 1669 บริการเรียกรถฉุกเฉิน 24 ชม.</div>
+    <div class="step"><span class="num">2</span>รีบไปห้องฉุกเฉินโรงพยาบาลที่ใกล้ที่สุด</div>
+    <div class="step"><span class="num">3</span>ห้ามบีบนวด 🚫</div></div>
+  <div class="reveal" style="background:var(--orange);color:#fff;text-align:center;padding:10px;border-radius:6px" ><div class="big" style="font-size:20px">ยิ่งเร็ว ยิ่งรอด ปลอดภัย</div><div class="big" style="color:var(--navy);font-size:19px">ส่ง รพ. ด่วน หรือ โทร. <span class="ring">📞</span> 1669</div></div>
+  <div class="pagefoot">6 | สมุดประจำตัวผู้ป่วยโรคเรื้อรัง</div>
+</section>
+
+<!-- ================= หัวใจ ================= -->
+<section class="page" id="heart" data-title="โรคหัวใจขาดเลือด" style="background:#fff8ef">
+  <h2 class="reveal" style="color:var(--orange);font-size:27px">โรคหัวใจขาดเลือด<br>(เหนื่อย – แน่น –วูบ)</h2>
+  <p class="reveal big" style="font-size:18px">เกิดขึ้นได้ทันทีแบบเฉียบพลัน ขณะทำงาน เล่นกีฬา หรืออยู่นิ่งๆ</p>
+  <div class="grid2 reveal" style="margin:10px 0">
+    <div class="box">↘ เกิดจากการอุดตันหรือตีบแคบของหลอดเลือดแดงที่ไปเลี้ยงหัวใจ</div>
+    <div class="box">↘ กล้ามเนื้อหัวใจที่ไม่มีเลือดไปเลี้ยง หากขาดเลือดเป็นเวลานานจะทำให้กล้ามเนื้อหัวใจถูกทำลายกลายเป็นเนื้อตาย หลอดเลือดนั้นหยุดชะงัก</div>
+  </div>
+  <p class="reveal" style="color:var(--red);font-weight:700">↘ ในรายที่มีอาการรุนแรงจะทำให้เสียชีวิตทันที</p>
+  <div class="reveal" style="background:var(--yellow);text-align:center;padding:8px;font-family:Kanit;font-weight:700;color:var(--red);margin:10px 0"><span class="blink">🚨</span> อาการและสัญญาณเตือน <span class="blink">🚨</span></div>
+  <div class="grid2 reveal">
+    <div class="box ic"><span style="font-size:36px" class="pulse">💔</span>เจ็บบริเวณกลางหน้าอก แน่นเหมือนหัวใจถูกบีบ หายใจไม่อิ่ม แน่นอึดอัด</div>
+    <div class="box ic"><span style="font-size:36px">⚡</span>เจ็บบริเวณลิ้นปี่ แน่นเหมือนลมตีน อาหารไม่ย่อย</div>
+    <div class="box ic"><span style="font-size:36px">💪</span>ปวดไหล่ แขน กราม สะบัก ต้นคอ ปวดฟัน</div>
+    <div class="box ic"><span style="font-size:36px">😵</span>อาการร่วมอย่างอื่น เช่น คลื่นไส้ อาเจียน หน้ามืด วิงเวียน เหงื่อออกมาก วูบ เป็นลมหมดสติ</div>
+  </div>
+  <div class="reveal" style="background:var(--navy);color:#fff;text-align:center;padding:10px;border-radius:6px;margin-top:10px;font-family:Kanit;font-size:20px">รู้ทัน ป้องกันได้</div>
+  <div class="pagefoot">สมุดประจำตัวผู้ป่วยโรคเรื้อรัง | 7</div>
+</section>
+
+<!-- ================= ไขมัน ================= -->
+<section class="page" id="lipid" data-title="ภาวะไขมันในเลือดสูง" style="background:#fbf7e6">
+  <div class="reveal" style="background:#7d2a2a;color:#fff;border-radius:40px;padding:10px 20px;text-align:center"><h2 style="font-size:25px">ภาวะไขมันในเลือด <span style="color:var(--yellow)">สูง</span></h2></div>
+  <div class="box reveal"><h3>โรคไขมันในเลือดสูง คืออะไร?</h3><p>ภาวะที่ร่างกายมีระดับไขมัน เช่น คอเลสเตอรอล ไตรกลีเซอไรด์ หรือ LDL ในเลือดสูงกว่าปกติ เป็นสาเหตุให้ หลอดเลือดแข็ง, ตีบ, อุดตัน ซึ่งเป็นปัจจัยเสี่ยงสำคัญที่ทำให้เกิดโรคหัวใจ และหลอดเลือด</p></div>
+  <div class="box reveal"><span class="tab" style="background:var(--yellow);color:#000">โรคที่เกิดจากไขมันในเลือดสูง</span>
+  <div class="grid2"><div>🧠 โรคหลอดเลือดสมอง อัมพฤกษ์, อัมพาต</div><div><span class="pulse" style="display:inline-block">❤️</span> โรคหลอดเลือดหัวใจตีบ</div><div>🩺 ความดันโลหิตสูง</div><div>🧬 โรคอัลไซเมอร์ พาร์กินสัน</div></div></div>
+  <div class="ribbon reveal" style="font-size:17px">การปฏิบัติตัวเพื่อห่างไกลโรคไขมันในเลือดสูง</div>
+  <div class="grid2 reveal">
+    <div class="box" style="background:#e2f2de"><b style="color:var(--green)">1. เลือกรับประทาน</b> ปลา เนื้อสัตว์ไม่ติดมัน ข้าว ธัญพืช ไม่ขัดสี ผักสด ผลไม้ตามฤดูกาล ชาเขียว ถั่ว</div>
+    <div class="box" style="background:#ddeaf8"><b style="color:var(--blue)">2. ควรหลีกเลี่ยง</b> เนื้อสัตว์ติดมัน อาหารฟาสต์ฟู้ด อาหารทะเล เครื่องในสัตว์ อาหารที่มีความมัน หรือความหวานสูง</div>
+    <div class="box" style="background:#e1f3f0"><b style="color:#178a7c">3. การดูแลสุขภาพ</b> ออกกำลังอย่างน้อยอาทิตย์ละ 3-5 วันต่อสัปดาห์ ครั้งละ 30 นาที และงดการสูบบุหรี่</div>
+    <div class="box" style="background:#e6f3d9"><b style="color:var(--green)">4. การประกอบอาหาร</b> ควรใช้วิธีการ อบ นึ่ง ต้ม แทนการทอดหรือย่าง และเลือกใช้น้ำมันพืชในการประกอบอาหารแทนน้ำมันหมู</div>
+  </div>
+  <div class="box reveal"><span class="tab" style="background:var(--red)">อาหารกลุ่มที่ควรหลีกเลี่ยง</span>
+  <div class="grid3" style="font-size:14px"><div class="ic"><span style="font-size:28px">🍪</span>ขนมหวาน คุกกี้ ขนมเค้ก เบเกอรี่</div><div class="ic"><span style="font-size:28px">🥤</span>น้ำหวาน น้ำอัดลม กาแฟ เหล้าเบียร์ ไวน์ เครื่องดื่มชูกำลัง</div><div class="ic"><span style="font-size:28px">🥭</span>ผลไม้สุกที่มีรสหวานจัด เช่น มะม่วง ขนุน ทุเรียน ผลไม้เชื่อม ผลไม้กวน</div></div></div>
+</section>
+
+<!-- ================= ตารางเป้าหมาย ================= -->
+<section class="page gray-page" id="target" data-title="เป้าหมายการควบคุมโรคเรื้อรัง">
+  <h2 class="reveal" style="text-align:center;font-size:28px">ส่วนที่ 1</h2>
+  <div class="reveal" style="background:#555;color:#fff;padding:8px;text-align:center;font-family:Kanit">บันทึกผลการตรวจ รักษา คัดกรอง<br>ภาวะแทรกซ้อน และการนัดหมาย</div>
+  <h3 class="reveal" style="text-align:center;margin:10px 0">เป้าหมายการควบคุมโรคเรื้อรัง</h3>
+  <table class="reveal" style="width:100%;border-collapse:collapse;font-size:14.5px;background:#fff">
+    <tr style="background:#444;color:#fff"><th style="padding:6px">การตรวจ</th><th>ค่าปกติ</th></tr>
+    <tbody id="tgt"></tbody>
+  </table>
+  <div class="pagefoot">สมุดประจำตัวผู้ป่วยโรคเรื้อรัง | 9</div>
+</section>
+
+<!-- ================= COPD ================= -->
+<section class="page gray-page" id="copd" data-title="โรคปอดอุดกั้นเรื้อรัง">
+  <h2 class="reveal" style="font-size:27px">โรคปอดอุดกั้นเรื้อรัง <span class="float" style="display:inline-block">🫁</span></h2>
+  <p class="reveal"><b>โรคปอดอุดกั้นเรื้อรัง</b> หมายถึง กลุ่มของโรคที่เกิดอาการอุดกั้นในระบบทางเดินหายใจส่วนล่างอย่างถาวร จากการเปลี่ยนแปลงของหลอดลมหรือเนื้อปอดจนเกิดอาการหลอดลมตีบ แคบ หรือตีบลง</p>
+  <span class="tab reveal" style="background:#444">สาเหตุและปัจจัยเสี่ยง</span>
+  <div class="grid3 reveal"><div class="box ic">🚬<br>การสูบบุหรี่ และผู้ที่ได้รับควันบุหรี่แม้จะไม่ได้สูบ</div><div class="box ic">🏭<br>มลพิษทางอากาศ เช่น ฝุ่นละออง ควันพิษ สารเคมีบางอย่าง</div><div class="box ic">🧬<br>โรคทางพันธุกรรม เช่นโรคพร่องสาร alpha-1-antitrypsin (AAT)</div></div>
+  <span class="tab reveal" style="background:#444">อาการของโรค</span>
+  <div class="box reveal">ในระยะเริ่มแรก ผู้ป่วยจะยังไม่มีอาการปรากฏ → ผู้ป่วยจะเริ่มมีอาการไอเรื้อรัง มีเสมหะมากโดยเฉพาะในช่วงเช้าหลังตื่นนอน → รู้สึกเหนื่อยหอบ หายใจลำบาก แน่นหน้าอก หายใจมีเสียงหวีด → เมื่อโรคลุกลามมากขึ้น มีอาการเหนื่อยหอบมาก เหนื่อยง่าย → ในระยะท้ายมีภาวะการติดเชื้อในระบบทางเดินหายใจ ภาวะหายใจวาย และหัวใจด้านขวาล้มเหลว น้ำหนักลดลงอย่างมาก</div>
+  <div class="ribbon gray reveal" style="font-size:16px">การรักษา การดูแล ป้องกันโรคปอดอุดกั้นเรื้อรัง</div>
+  <div class="grid2 reveal"><div class="box"><span class="num">1</span>ลด ละ เลิก การสูบบุหรี่</div><div class="box"><span class="num">2</span>ใช้หน้ากาก หรือเครื่องป้องกันฝุ่นละออง ที่มีความเสี่ยง เช่น โรงปั่นฝ้าย โรงสีข้าว ช่างเชื่อมโลหะ เป็นต้น</div><div class="box"><span class="num">3</span>รู้จักการใช้หน้ากากอนามัยป้องกันมลพิษทางอากาศ</div><div class="box"><span class="num">4</span>การรักษาด้วยยา</div></div>
+  <div class="pagefoot">สมุดประจำตัวผู้ป่วยโรคเรื้อรัง | 35</div>
+</section>
+
+<!-- ================= Asthma ================= -->
+<section class="page gray-page" id="asthma" data-title="โรคหอบหืด">
+  <div class="reveal" style="background:#3a3a3a;color:#fff;padding:12px;border-radius:0 30px 0 0"><h2 style="font-size:28px">โรคหอบหืด</h2></div>
+  <p class="reveal" style="margin:10px 0">โรคหืด (Asthma) เป็นโรคที่หลอดลมมีการอักเสบเรื้อรัง จึงทำให้หลอดลมตีบแคบ เนื่องจากหลอดลมมีการ<b>อักเสบเรื้อรัง</b> มีความไวต่อสารกระตุ้นต่างๆ เพิ่มมากขึ้น เช่น สารก่อภูมิแพ้และมลพิษ</p>
+  <span class="tab reveal" style="background:#444">อาการ</span>
+  <div class="grid3 reveal"><div class="box ic">😮‍💨<br>หายใจลำบาก</div><div class="box ic">😷<br>ไอแห้ง</div><div class="box ic">💢<br>เจ็บหน้าอก</div><div class="box ic">🌙<br>ไอตอนกลางคืน</div><div class="box ic">🤧<br>หายใจถี่</div><div class="box ic">🎵<br>หอบ หายใจเสียงดัง</div></div>
+  <span class="tab reveal" style="background:#444">สาเหตุ</span>
+  <div class="grid3 reveal"><div class="box ic">🧬<br>พันธุกรรม</div><div class="box ic">🏭<br>มลพิษทางอากาศ</div><div class="box ic">🦠<br>เชื้อโรค</div><div class="box ic">🐶<br>สัตว์เลี้ยง</div><div class="box ic">🌫️<br>ฝุ่น</div><div class="box ic">🌼<br>เกสรดอกไม้</div></div>
+  <div class="box reveal ic">🍔🚬 อาหารและเครื่องดื่มที่เรารับประทาน</div>
+  <span class="tab reveal" style="background:#444">วิธีรักษา</span>
+  <div class="grid2 reveal"><div class="box">🚭 งดของทำลายสุขภาพ เช่น เหล้า บุหรี่ สิ่งเสพติด</div><div class="box">🚲 หลีกเลี่ยงสิ่งที่แพ้ หมั่นออกกำลังกาย</div><div class="box">💨 ใช้ยาพ่น และรับประทานยาให้ถูกต้อง</div><div class="box">👨‍⚕️ ไปพบแพทย์เพื่อทำการวินิจฉัยและรักษาอย่างต่อเนื่อง</div></div>
+  <div class="pagefoot">36 | สมุดประจำตัวผู้ป่วยโรคเรื้อรัง</div>
+</section>
+
+<!-- ================= MDI ================= -->
+<section class="page gray-page" id="mdi" data-title="การใช้ยาพ่นสูด (MDI)">
+  <h2 class="reveal" style="font-size:24px"><span style="font-size:48px">4</span> ขั้นตอนง่ายๆ การใช้ยาพ่นสูด<br><span style="font-size:20px">Metered Dose Inhalers</span></h2>
+  <div style="text-align:center" class="reveal"><svg viewBox="0 0 120 120" width="120"><g class="ring" style="transform-origin:60px 100px"><rect x="45" y="10" width="30" height="70" rx="8" fill="#888"/><rect x="40" y="70" width="40" height="34" rx="6" fill="#555"/><rect x="62" y="88" width="34" height="14" rx="4" fill="#555"/></g></svg></div>
+  <div id="mdiSteps"></div>
+  <div class="box reveal" style="border:2px dashed #555"><b>คำแนะนำเพิ่มเติมการใช้ยาพ่น</b><br>กรณีต้องใช้ยาสูดพ่นร่วมกัน 2 ชนิด ต้องเว้นระยะในการพ่นยาแต่ละชนิด เช่น ยาสูดพ่นขยายหลอดลม และยาพ่นสเตียรอยด์ควรพ่นยาขยายหลอดลมก่อน และเว้นระยะ 5 นาที จึงค่อยพ่นสเตียรอยด์เพื่อให้หลอดลมขยายตัว ยาสเตียรอยด์เข้าสู่ปอดได้มากขึ้น</div>
+  <div class="pagefoot">สมุดประจำตัวผู้ป่วยโรคเรื้อรัง | 37</div>
+</section>
+
+<!-- ================= Accuhaler ================= -->
+<section class="page gray-page" id="accu" data-title="การใช้ยาสูด (Accuhaler)">
+  <h2 class="reveal" style="font-size:24px"><span style="font-size:48px">4</span> ขั้นตอนการใช้ยาสูด<br>Accuhaler</h2>
+  <div style="text-align:center" class="reveal"><svg viewBox="0 0 120 120" width="110"><circle cx="60" cy="60" r="40" fill="#6b3b5b"/><circle cx="60" cy="60" r="28" fill="#9b5b85"/><g style="transform-origin:60px 60px;animation:spin 4s linear infinite"><rect x="56" y="22" width="8" height="18" rx="3" fill="#fff"/></g><text x="96" y="28" font-family="Kanit" font-size="12">คลิก!</text></svg></div>
+  <div id="accuSteps"></div>
+  <div class="box reveal"><ul style="padding-left:18px;font-size:15px"><li>ยาพ่นชนิด ยาสเตียรอยด์ (พ่นเช้า-เย็น) หลังพ่นยาเสร็จ ให้กลั้วน้ำในปากและลำคอ หรือแปรงฟัน แปรงลิ้น บ้วนทิ้ง เพื่อลดอาการปากคอแห้ง ช่วยลดการเกิดเชื้อราในช่องปาก และการเกิดเสียงแหบ</li><li>ทำความสะอาด ก่อนพ่นยาควรกำจัดเสมหะออกจากลำคอก่อน</li><li>การลืมพ่นยา ให้พ่นทันทีที่นึกได้และพ่นครั้งต่อไปตามปกติ แต่ถ้านึกขึ้นได้ในระยะเวลาที่ใกล้กับเวลาของการพ่นยาครั้งต่อไป ให้พ่นครั้งต่อไปได้เลย โดยไม่ต้องเพิ่มขนาดการพ่นเป็น 2 เท่า</li><li>ยาพ่นที่เป็นยาขยายหลอดลม ใช้เมื่อมีอาการจับหืดฉับพลันเท่านั้น ส่วนยาพ่นที่เป็นยาสเตียรอยด์และยาอื่นๆ ไม่สามารถขยายหลอดลมได้</li></ul></div>
+  <div class="pagefoot">38 | สมุดประจำตัวผู้ป่วยโรคเรื้อรัง</div>
+</section>
+
+<!-- ================= Foot ================= -->
+<section class="page gray-page" id="foot" data-title="การดูแลรักษาเท้า">
+  <div class="ribbon gray reveal">การดูแลเท้าผู้ป่วยเบาหวาน</div>
+  <p class="reveal k" style="text-align:center">บัญญัติ 10 ประการ ในผู้ป่วยเบาหวานที่มีแผล</p>
+  <div class="grid2 reveal" id="footGrid"></div>
+  <div class="pagefoot">สมุดประจำตัวผู้ป่วยโรคเรื้อรัง | 39</div>
+</section>
+
+<!-- ================= Exercise ================= -->
+<section class="page gray-page" id="exercise" data-title="การออกกำลังกาย">
+  <div class="reveal" style="background:#555;color:#fff;border-radius:30px;padding:10px;text-align:center"><h3>พฤติกรรมเพื่อสุขภาพ<br>"การเพิ่มกิจกรรมทางกาย, ออกกำลังกาย" <span class="float" style="display:inline-block">🏃</span></h3></div>
+  <div class="box reveal">👣 ก้าวเดินสะสมให้ได้วันละ 10,000 ก้าว (จดจำนวนก้าวที่เดินสะสมได้ในแต่ละวัน)</div>
+  <div class="box reveal">🪜 เดินขึ้นบันไดแทนการใช้ลิฟท์หรือบันไดเลื่อน วันละ 2-3 ครั้ง</div>
+  <div class="box reveal">🚴 ออกกำลังกายแบบคาร์ดิโอ อย่างน้อยครั้งละ 10 นาที 3 ครั้ง หรือต่อเนื่อง 30 นาที เช่น วิ่งจ็อกกิ้ง, ปั่นจักรยาน, ว่ายน้ำ, เล่นกีฬาที่มีความเหนื่อยระดับปานกลาง หรือ ออกกำลังกายหน้าทีวี (Scan QR Code ดูวิดีโอตัวอย่าง)</div>
+  <div class="box reveal">🏋️ ออกกำลังกายแบบแรงต้าน เพื่อเสริมสร้างความแข็งแรงของกล้ามเนื้อ เน้นกล้ามเนื้อมัดใหญ่ ทำท่าละ 10-15 ครั้ง ต่อ 1 รอบ ทำ 3 รอบ (Scan QR Code ดูวิดีโอตัวอย่าง)</div>
+  <div class="box reveal">🧘 ยืดเหยียดกล้ามเนื้อส่วนต่างๆ ทั่วร่างกาย ทำแต่ละท่าค้างไว้ นับ 1-15 เป็น 1 รอบ ทำ 3 รอบ (Scan QR Code ดูวิดีโอตัวอย่าง)</div>
+  <div class="ribbon gray reveal" style="font-size:16px">มาออกกำลังกายกันเถอะ</div>
+  <p class="reveal" style="text-align:center">เลือกออกกำลังกายได้ตามถนัด และความเหมาะสมของแต่ละคน</p>
+  <div class="reveal" id="exQR"></div>
+  <div class="pagefoot">40-41 | สมุดประจำตัวผู้ป่วยโรคเรื้อรัง</div>
+</section>
+
+<!-- ================= Smoking ================= -->
+<section class="page gray-page" id="smoke" data-title="เทคนิคการเลิกบุหรี่">
+  <h2 class="reveal" style="font-size:28px"><span style="font-size:54px">4</span> เทคนิคการเลิกบุหรี่ 🚭</h2>
+  <p class="reveal note">รู้หรือไม่ ควันบุหรี่มีสารก่อมะเร็ง มากกว่า 50 ชนิด</p>
+  <div class="box reveal"><b>การใช้พฤติกรรมบำบัด</b><br>ปรับเปลี่ยนพฤติกรรมที่เคยชิน หลีกเลี่ยงอารมณ์ที่ทำให้เกิดความอยากสูบ และจะเสริมสร้างแรงจูงใจภายในเพื่อการเลิกบุหรี่</div>
+  <div class="box reveal"><b>วิธีหักดิบ</b> โดยการหยุดสูบทันที เริ่มจากการกำหนดวันเลิกสูบ และกำจัดบุหรี่ออกจากรอบตัวให้หมด</div>
+  <div class="box reveal"><b>การใช้ยาช่วย</b> ด้วยการใช้สารนิโคตินทดแทนในรูปแบบต่างๆ เช่น หมากฝรั่ง หรือ แผ่นแปะผิวหนังนิโคติน</div>
+  <div class="box reveal"><b>การฝังเข็ม</b> ช่วยลดอาการอยากบุหรี่และคลายอาการหงุดหงิด</div>
+  <div class="reveal" style="background:#333;color:#fff;padding:7px 12px;border-radius:8px;font-family:Kanit;margin-top:12px">เลิกบุหรี่ ได้ผลทันตาเห็น</div>
+  <div id="quitTL" class="reveal"></div>
+  <div class="box reveal"><b>ทำอย่างไรเมื่อรู้สึกอยากสูบบุหรี่</b><ol style="padding-left:20px"><li>อย่าสูบบุหรี่ทันทีที่อยากสูบ ควรประวิงเวลาของการสูบออกไปเรื่อยๆ</li><li>หากิจกรรมทำเพื่อเบี่ยงเบนความสนใจจากบุหรี่ เช่น การอ่านหนังสือ หรือเล่นกีฬา</li><li>ดื่มน้ำหรือล้างหน้าทันทีเมื่อรู้สึกหงุดหงิด</li></ol></div>
+  <div class="pagefoot">42 | สมุดประจำตัวผู้ป่วยโรคเรื้อรัง</div>
+</section>
+
+<!-- ================= Alcohol ================= -->
+<section class="page gray-page" id="alcohol" data-title="วิธีการเลิกดื่มสุรา">
+  <h2 class="reveal" style="background:#444;color:#fff;padding:10px;border-radius:8px">10 วิธีเลิกดื่มสุรา 🚫🍺</h2>
+  <div id="alc10" class="reveal"></div>
+  <div class="box reveal" style="text-align:center"><b>สายด่วนเลิกเหล้า <span class="ring">📞</span> 1413</b></div>
+  <div class="reveal" style="background:#555;color:#fff;padding:8px;border-radius:8px;font-family:Kanit;text-align:center">9 วิธีเอาตัวรอด แบบไม่เสียเพื่อน</div>
+  <div class="grid2 reveal" style="font-size:15px">
+    <div class="box"><b>เมื่อถูกชักชวน</b><ol style="padding-left:18px"><li>วันนี้มีนัด ประโยคคลาสสิกที่ใช้ได้ทุกสถานการณ์สำหรับปฏิเสธเหล้า</li><li>หมอสั่งงด อ้างเป็นผู้ป่วยไปเลยบอกกินเหล้าไม่ได้</li><li>ต้องการเก็บเงิน ช่วงนี้เก็บเงินเพื่อจุดหมายบางอย่าง หรือกำลังลำบาก</li><li>สัญญากับที่บ้านไว้ จะอ้างแม่หรือแฟน หรือที่บ้านรู้แล้วล่ะว่ามาไม่ได้</li></ol></div>
+    <div class="box"><b>เมื่ออยู่ในวงเหล้า</b><ol start="5" style="padding-left:18px"><li>เลือกที่นั่ง เลือกนั่งให้ห่างจากคนดื่มหนัก</li><li>สั่งม็อกเทล หรือน้ำผลไม้ ดูดี มีสีสันได้ไร้แอลกอฮอล์ด้วย</li><li>สนุกได้แม้ไม่ดื่ม ทำตัวสนุกให้เพื่อนๆ เห็นว่าแม้ไม่ดื่มก็สนุกได้</li><li>อาสาขับรถแทน เสนอตัวเป็นคนขับรถ แทนเพื่อนเลี่ยงการดื่มเหล้า</li><li>พูดตรงๆ บอกไปว่ากำลังงดเหล้า</li></ol></div>
+  </div>
+  <div class="pagefoot">สมุดประจำตัวผู้ป่วยโรคเรื้อรัง | 43</div>
+</section>
+
+<!-- ================= Stress vs Depression ================= -->
+<section class="page gray-page" id="stress" data-title="ความแตกต่างระหว่างโรคเครียด vs โรคซึมเศร้า">
+  <h2 class="reveal" style="text-align:center">ความแตกต่างระหว่าง<br><span style="font-size:24px">โรคเครียด vs โรคซึมเศร้า</span></h2>
+  <div class="box reveal"><span class="tab" style="background:#555">โรคเครียด</span><div class="grid2" style="font-size:15px"><div>• นอนไม่หลับ</div><div>• รู้สึกกังวล ประสาทเสีย</div><div>• รู้สึกกินจะทนไหว</div><div>• กระสับกระส่าย</div><div>• มีพฤติกรรมการกินเปลี่ยนไป</div><div>• รู้สึกว่าเราไม่มีอะไรยากๆ ในชีวิตไม่ไหวแล้ว</div><div>• มีปัญหาเรื่องความจำ</div><div>• ส่งผลต่อการเรียนและการใช้ชีวิต</div><div>• โกรธและไม่โมโหง่าย</div><div>• ไม่สามารถควบคุมได้ สมาธิสั้น</div></div></div>
+  <div class="box reveal" style="background:#4a4a4a;color:#fff"><b>โรคซึมเศร้า</b> ทำให้ผู้ป่วยมีอาการป่วยทั้งร่างกาย จิตใจ และความคิด <b>มีสาเหตุ</b>จากหลายปัจจัย ทั้งด้านกรรมพันธุ์ การเลี้ยงดูจากพ่อแม่ในวัยเด็ก พัฒนาการของจิตใจ รวมทั้งปัจจัยทางชีวภาพ
+    <ol style="padding-left:20px;margin-top:6px"><li>มีอารมณ์ซึมเศร้า</li><li>ความสนใจในกิจกรรมต่างๆ แทบทั้งหมดลดลงอย่างมาก</li><li>น้ำหนักลดลงหรือเพิ่มขึ้นมาก เบื่ออาหารหรือเจริญอาหารมาก</li><li>นอนไม่หลับ หรือ หลับมากไป</li><li>กระสับกระส่าย อยู่ไม่สุข หรือเชื่องช้าลง</li><li>อ่อนเพลีย ไร้เรี่ยวแรง</li><li>รู้สึกตนเองไร้ค่า</li><li>สมาธิลดลง ใจลอย หรือลังเลใจไปหมด</li><li>คิดเรื่องการตาย คิดอยากตาย</li></ol>
+    <p class="note" style="color:#ddd">* ต้องมีอาการในข้อ 1 หรือ 2 อย่างน้อย 1 ข้อ<br>* ต้องมีอาการเป็นอยู่นาน 2 สัปดาห์ขึ้นไป และต้องมีอาการเหล่านี้อยู่เกือบตลอดเวลา แทบทุกวัน ไม่ใช่เป็นๆ หายๆ เป็นเพียงแค่วันสองวัน หายไป แล้วกลับมาเป็นใหม่</p></div>
+  <div class="box reveal"><b>รักษาโรคซึมเศร้า ได้อย่างไร?</b><div class="grid2" style="margin-top:6px"><div>💊 รักษาด้วยยา</div><div>⚡ รักษาด้วยไฟฟ้า</div><div>🧠 เปลี่ยนความคิด</div><div>🔄 เปลี่ยนพฤติกรรม</div></div></div>
+  <div class="box reveal" style="text-align:center"><b>โรคซึมเศร้า สามารถรักษาให้หายได้</b><br>หากสงสัยว่าเป็น ควรรีบพบแพทย์</div>
+  <div class="pagefoot">44 | สมุดประจำตัวผู้ป่วยโรคเรื้อรัง</div>
+</section>
+
+<!-- ================= 9 วิธีจัดการความเครียด ================= -->
+<section class="page gray-page" id="stress9" data-title="9 วิธีจัดการความเครียด">
+  <h2 class="reveal"><span style="display:inline-flex;width:64px;height:64px;border-radius:50%;border:5px solid #333;align-items:center;justify-content:center;font-size:40px" class="pulse">9</span> เครียดได้...คลายเป็น<br>วิธี...จัดการความเครียด</h2>
+  <div id="s9" class="reveal"></div>
+  <div class="box reveal"><b>ปรึกษาผู้เชี่ยวชาญ</b><br>บริการคลินิกคลายเครียด หรือ สายด่วนสุขภาพจิต <span class="big ring" style="border:2px solid #333;padding:0 6px;border-radius:6px">1323</span></div>
+  <div class="pagefoot">สมุดประจำตัวผู้ป่วยโรคเรื้อรัง | 45</div>
+</section>
+
+<!-- ================= Insulin ================= -->
+<section class="page gray-page" id="insulin" data-title="การใช้ยาฉีด (อินซูลิน)">
+  <h2 class="reveal" style="font-size:25px">การฉีดยาอินซูลิน<br>ด้วยปากกา (Insulin)</h2>
+  <span class="tab reveal" style="background:#666">การฉีดอินซูลิน</span>
+  <p class="reveal">ชั้นใต้ผิวหนังตำแหน่งฉีดอินซูลินที่ดีที่สุด คือ บริเวณหน้าท้อง ห่างจากสะดือประมาณ 1 นิ้ว ไม่ฉีดซ้ำในตำแหน่งเดิม หมุนเวียนตำแหน่งฉีดในแต่ละจุดห่างกันประมาณ 1 นิ้ว ไม่ควรฉีดซ้ำๆ ในตำแหน่งเดียวกัน และแนะนำให้ฉีดหมุนเวียนตามเข็มนาฬิกาไปเรื่อยๆ</p>
+  <div class="reveal" style="text-align:center"><svg viewBox="0 0 200 130" width="230"><path d="M30 10 q-10 60 10 120 h120 q20-60 10-120" fill="#f3e2d3" stroke="#555"/><g stroke="#888"><path d="M50 40h100M50 60h100M50 80h100M50 100h100M70 30v80M90 30v80M110 30v80M130 30v80"/></g><circle cx="100" cy="70" r="4" fill="#333"/><circle r="6" fill="#d7261e"><animateMotion dur="5s" repeatCount="indefinite" path="M100 40 A30 30 0 1 1 99.9 40"/></circle></svg></div>
+  <div class="box reveal">🧴 ทำความสะอาดผิวหนังด้วยสำลีชุบแอลกอฮอล์ รอให้แอลกอฮอล์แห้งก่อนฉีดยา การเช็ดแอลกอฮอล์ทำได้ 2 วิธี<br>วิธีที่ 1 เช็ดวนเป็นก้นหอย<br>วิธีที่ 2 เช็ดลงในแนวดิ่ง 3 ครั้ง และไม่เช็ดย้อนไปมา</div>
+  <div id="insSteps" class="reveal"></div>
+  <div class="ribbon gray reveal" style="font-size:17px">การเก็บยาฉีดและการพกพา</div>
+  <div class="box reveal"><ol style="padding-left:20px"><li>ยาฉีดที่ยังไม่เปิดใช้ ให้เก็บไว้ในตู้เย็น อุณหภูมิ 2-8 องศาเซลเซียส มีอายุการใช้งานตามวันหมดอายุที่ระบุบนฉลากยา<ul style="padding-left:16px"><li>ตำแหน่งที่เก็บยาในตู้เย็น คือ ชั้นวางของในตู้เย็น</li><li>ห้ามเก็บยาในช่องแช่แข็ง กล่องเก็บของใต้ช่องแช่แข็ง ช่องเก็บผักและบานประตูตู้เย็น</li></ul></li><li>การเก็บยาฉีดที่เปิดใช้แล้วให้เก็บที่อุณหภูมิไม่เกิน 25-30 องศาเซลเซียส และไม่โดนแสงแดดส่องถึง ส่วนใหญ่จะหมดอายุในเวลา 28 วันนับจากวันแรกที่เปิดใช้ยา</li><li>อย่าวางยาฉีดทิ้งไว้ในรถ หรือตากแดด เพราะยาจะเสื่อมสภาพ</li></ol></div>
+  <div class="ribbon gray reveal" style="font-size:16px">👉 ชมวิดีโอสอนฉีดยาทั้งสองแบบ</div>
+  <div class="reveal"><div class="qr"><span class="q"></span><span>การฉีดอินซูลินแบบปากกา<br><a href="#" data-qr>(รอใส่ลิงก์วิดีโอ)</a></span></div><div class="qr"><span class="q"></span><span>การฉีดอินซูลินแบบเข็ม<br><a href="#" data-qr>(รอใส่ลิงก์วิดีโอ)</a></span></div></div>
+  <div class="pagefoot">46-47 | สมุดประจำตัวผู้ป่วยโรคเรื้อรัง</div>
+</section>
+
+<!-- ================= QR ================= -->
+<section class="page gray-page" id="qrline" data-title="วิธีสแกน คิว อาร์ โค๊ด">
+  <h2 class="reveal" style="font-size:22px">วิธีการสแกน คิว อาร์ โค๊ด<br><span style="font-size:15px">เพื่อการเรียนรู้ และพัฒนาตนเองในโรคเรื้อรัง</span></h2>
+  <h2 class="reveal" style="font-size:28px;margin:8px 0">" สุขภาพดีที่ปลายนิ้วคุณ "</h2>
+  <div class="reveal" style="text-align:center"><svg viewBox="0 0 120 160" width="110" class="float"><rect x="20" y="5" width="80" height="150" rx="12" fill="#444"/><rect x="27" y="20" width="66" height="110" fill="#fff"/><rect x="40" y="40" width="40" height="40" fill="none" stroke="#06c755" stroke-width="3"/><line x1="36" x2="84" y1="60" y2="60" stroke="#d7261e" stroke-width="2"><animate attributeName="y1" values="42;78;42" dur="2s" repeatCount="indefinite"/><animate attributeName="y2" values="42;78;42" dur="2s" repeatCount="indefinite"/></line></svg></div>
+  <h3 class="reveal">วิธีสแกน QR Code</h3>
+  <div class="grid2 reveal"><div class="box"><span class="num">1</span>เข้า Line Application <b style="color:#06c755">LINE</b></div><div class="box"><span class="num">3</span>เลือก QR Code</div><div class="box"><span class="num">2</span>เลือก Add friends 👤+</div><div class="box"><span class="num">4</span>สแกน QR Code</div></div>
+  <div class="ribbon gray reveal">ความรู้เพิ่มเติม</div>
+  <div class="reveal" id="moreQR"></div>
+  <div class="pagefoot">48 | สมุดประจำตัวผู้ป่วยโรคเรื้อรัง</div>
+</section>
+
+<!-- ================= BP ================= -->
+<section class="page" id="bp" data-title="การวัดความดันโลหิต" style="background:#fbeef5">
+  <div class="reveal" style="background:var(--magenta);color:#fff;padding:12px;border-radius:0 0 30px 0;margin:-18px -16px 12px"><h2 style="font-size:24px"><span style="font-size:50px;color:#ffe9a0">7</span> เคล็ดลับง่ายๆ ในการ<br><span style="color:var(--yellow)">วัดความดันโลหิตให้ถูกต้อง</span></h2></div>
+  <div class="box reveal" style="background:#fff3b8">ค่าความดันที่<b style="color:var(--magenta)">บ้าน</b> ตัวบนไม่เกิน 135 มิลลิเมตรปรอท ตัวล่างไม่เกิน 85 มิลลิเมตรปรอท</div>
+  <div class="box reveal" style="background:#a6d96a">ค่าความดันที่<b style="color:var(--magenta)">สถานพยาบาล</b> ตัวบนไม่เกิน 140 มิลลิเมตรปรอท ตัวล่างไม่เกิน 90 มิลลิเมตรปรอท</div>
+  <div class="reveal" style="text-align:center"><svg viewBox="0 0 140 90" width="160"><rect x="10" y="10" width="120" height="70" rx="12" fill="#ddd" stroke="#555"/><rect x="22" y="20" width="96" height="40" rx="5" fill="#1b2a3a"/><text x="70" y="38" fill="#7fe" text-anchor="middle" font-family="Kanit" font-size="16" id="bpSys">120</text><text x="70" y="56" fill="#7fe" text-anchor="middle" font-family="Kanit" font-size="14" id="bpDia">80</text><circle cx="45" cy="70" r="5" fill="#2f5fb3"/><circle cx="95" cy="70" r="5" fill="#2f5fb3"/></svg></div>
+  <div class="grid2 reveal" id="bp7"></div>
+</section>
+
+<!-- ================= Food ================= -->
+<section class="page" id="food" data-title="การรับประทานอาหาร" style="background:#e6f2fa">
+  <h2 class="reveal" style="color:var(--navy);font-size:26px">แต่ละมื้อกินแบบ <span style="color:#e8b800;font-size:36px">2:1:1</span></h2>
+  <div class="reveal" style="background:#2f9e8f;color:#fff;padding:6px 12px;border-radius:8px;display:inline-block">ให้ทุกมื้อของคุณเป็น 2:1:1 เพื่อลดพุง ลดโรค</div>
+  <div class="reveal" style="text-align:center;margin:10px 0"><svg viewBox="0 0 220 220" width="220"><circle cx="110" cy="110" r="104" fill="#fff" stroke="#ccc" stroke-width="4"/>
+    <path class="slice" d="M110 110 L110 14 A96 96 0 0 0 110 206Z" fill="#5fae4b"/>
+    <path class="slice" d="M110 110 L110 14 A96 96 0 0 1 206 110Z" fill="#c9a37a"/>
+    <path class="slice" d="M110 110 L206 110 A96 96 0 0 1 110 206Z" fill="#d89a4a"/>
+    <g font-family="Kanit" font-size="40" fill="#fff" font-weight="700"><text x="45" y="125">2</text><text x="148" y="80">1</text><text x="148" y="170">1</text></g></svg></div>
+  <div class="grid3 reveal" style="font-size:14px"><div class="box"><b style="color:var(--green)">ผัก 2 ส่วน</b><br>กินผักให้หลากหลาย ล้างให้สะอาดได้วิตามิน เกลือแร่ แร่ธาตุ ใยอาหาร ลดความเสี่ยงต่อโรค NCDs</div><div class="box"><b style="color:#a0723f">ข้าว 1 ส่วน</b><br>เลือกข้าวที่ไม่ขัดสี ข้าวกล้อง หรือ ข้าวซ้อมมือให้ใยอาหาร ช่วยคุมน้ำตาลและอิ่มท้องนานขึ้น</div><div class="box"><b style="color:#c47a2a">เนื้อ 1 ส่วน</b><br>เลือกเนื้อสัตว์ที่ไขมันต่ำ เช่น ไก่ไม่ติดหนัง ปลา หรือเต้าหู้ ได้โปรตีนสูง ช่วยเสริมสร้างร่างกาย</div></div>
+  <div class="box reveal" style="background:#dfeefa;text-align:center">💧 แต่ละมื้อควรมีผลไม้ขนาดเล็กๆ เสริมด้วย หลีกเลี่ยงอาหาร รสจัด ของทอด ของมัน และรับประทานอาหารที่หลากหลาย ดื่มน้ำให้เพียงพอ</div>
+  <h2 class="reveal" style="text-align:center;font-size:24px;color:var(--navy)">แต่ละวันไม่เกิน <span style="color:var(--orange);font-size:38px">6 : 6 : 1</span></h2>
+  <div class="grid3 reveal"><div class="box ic"><span style="font-size:30px" class="float">🍬</span><b style="color:var(--orange)">น้ำตาล หวาน</b>ไม่เกิน <b style="font-size:22px;color:#e8b800">6</b> ช้อนชา/วัน</div><div class="box ic"><span style="font-size:30px" class="float">🫗</span><b style="color:var(--orange)">น้ำมัน มัน</b>ไม่เกิน <b style="font-size:22px;color:#e8b800">6</b> ช้อนชา/วัน</div><div class="box ic"><span style="font-size:30px" class="float">🧂</span><b style="color:var(--orange)">เกลือ เค็ม</b>ไม่เกิน <b style="font-size:22px;color:#e8b800">1</b> ช้อนชา/วัน</div></div>
+  <div class="pagefoot">สมุดประจำตัวผู้ป่วยโรคเรื้อรัง | 51</div>
+</section>
+
+<!-- ================= IF ================= -->
+<section class="page" id="if" data-title="กินอย่างไร ให้ควบคุมโรค (IF)" style="background:#eef7f3">
+  <div class="reveal" style="background:#3aa58d;color:#fff;padding:10px;margin:-18px -16px 12px;text-align:center"><h2>กินอย่างไร ให้ควบคุมโรค</h2></div>
+  <h3 class="reveal" style="color:#e89a00">และควบคุม/ลดน้ำหนักได้ดี</h3>
+  <p class="reveal" style="color:#2a7e6c;font-weight:600">ในแต่ละวันควรแบ่งมื้ออาหาร ดังนี้</p>
+  <div class="reveal" style="text-align:center"><svg viewBox="0 0 260 260" width="260">
+    <circle cx="130" cy="130" r="100" fill="none" stroke="#f0a030" stroke-width="4"/>
+    <g stroke="#2aa55a" stroke-width="10" stroke-dasharray="6 10" fill="none"><circle cx="130" cy="130" r="118" style="transform-origin:130px 130px;animation:spin 30s linear infinite"/></g>
+    <text x="130" y="140" text-anchor="middle" font-family="Kanit" font-size="30" fill="#d7261e" font-weight="700">24 hr</text>
+    <g font-family="Kanit" font-size="12"><text x="125" y="48">12</text><text x="215" y="135">3</text><text x="125" y="222">6</text><text x="38" y="135">9</text></g>
+    <g font-family="Kanit" font-size="12" fill="#333">
+      <circle cx="172" cy="52" r="24" fill="#fff" stroke="#aaa"/><text x="172" y="57" text-anchor="middle" font-size="18">🥗</text><text x="210" y="45">มื้อที่ 2</text>
+      <circle cx="205" cy="195" r="24" fill="#fff" stroke="#aaa"/><text x="205" y="200" text-anchor="middle" font-size="18">🍲</text><text x="215" y="235">มื้อที่ 3</text>
+      <circle cx="60" cy="80" r="24" fill="#fff" stroke="#aaa"/><text x="60" y="85" text-anchor="middle" font-size="18">🍳</text><text x="4" y="48">มื้อที่ 1</text>
+      <text x="60" y="205" fill="#c7700a">อด/งดการกิน</text><text x="65" y="220">ตื่นนอน</text>
+    </g></svg></div>
+  <div class="box reveal">การทานอาหารแบบ Intermittent Fasting คืออะไร มีผลต่อร่างกายอย่างไร</div>
+  <div class="qr reveal"><span class="q"></span><span>สแกนเพื่ออ่านเพิ่มเติม<br><a href="#" data-qr>(รอใส่ลิงก์)</a></span></div>
+  <div class="pagefoot">50 | สมุดประจำตัวผู้ป่วยโรคเรื้อรัง</div>
+</section>
+
+<!-- ================= Hypo risk ================= -->
+<section class="page" id="hypo" data-title="ภาวะน้ำตาลในเลือดต่ำ" style="background:#f8e3ef">
+  <h2 class="reveal" style="color:#2f5fb3;font-size:30px">ภาวะ<br><span style="color:var(--magenta)">น้ำตาลในเลือดต่ำ</span></h2>
+  <div class="box reveal" style="background:#f2f2f2">เบาหวานมีน้ำตาลสูง แล้วทำไมจึงมีน้ำตาลต่ำ เพราะยาลดระดับน้ำตาลออกฤทธิ์ ในขณะที่น้ำตาลในเลือดไม่สูง</div>
+  <span class="tab reveal" style="background:#b5417f">ใครเสี่ยงต่อน้ำตาลต่ำ</span>
+  <div class="grid2 reveal k" style="font-size:15px;text-align:center">
+    <div class="box" style="background:#8b1a3e;color:#fff;grid-column:span 2">ฉีดยาอินซูลิน <span style="color:var(--yellow)">หรือได้รับยา ที่กระตุ้นการหลั่งอินซูลิน</span> + ร่วมกับความเสี่ยงอื่น เช่น</div>
+    <div class="box" style="background:#8b1a3e;color:#fff">โรคตับ โรคไต</div><div class="box" style="background:#45568e;color:#fff">ใช้ยาเกิน ใช้ยาผิดขนาด</div>
+    <div class="box" style="background:#2f6fb3;color:#fff">สมองเสื่อม</div><div class="box" style="background:#2f6fb3;color:#fff">น้ำหนักตัวลดลง</div>
+    <div class="box" style="background:#3c9a46;color:#fff">กินน้อยกว่าปกติ</div><div class="box" style="background:#7d2a6a;color:#fff">ดื่มเหล้า</div>
+    <div class="box" style="background:#4a3a7a;color:#fff">ออกกำลังกายมากเกินไป</div><div class="box" style="background:#8b1a3e;color:#fff">เคยมีน้ำตาลต่ำมาก่อน</div>
+    <div class="box" style="background:#2f6fb3;color:#fff;grid-column:span 2">ผู้สูงอายุ</div>
+  </div>
+  <div class="box reveal"><span class="tab" style="background:#b5417f">รู้ได้อย่างไรว่าน้ำตาลต่ำ และต้องรีบแก้ไข</span><br><b style="background:#8b1a3e;color:#fff;padding:2px 10px;border-radius:6px">อาการ</b><p><b>ใจสั่น</b> รู้สึกหิว รู้สึกร้อนทั้งที่มือเย็นและชื้น <b>เหงื่อออก มือสั่น</b> รู้สึกกังวล <b>กระสับกระส่าย</b> คลื่นไส้ ชา อ่อนเพลีย มึนงง สับสนไม่มีสมาธิ ตาพร่ามัว <b>ง่วงซึม หลงลืม</b> หากอาการมาก จะมีพฤติกรรมเปลี่ยนแปลง อัมพฤกษ์ อัมพาต คล้ายโรคหลอดเลือดสมอง <b style="color:var(--magenta)">หมดสติ หรือชัก</b></p></div>
+  <div class="box reveal"><b style="background:#8b1a3e;color:#fff;padding:2px 10px;border-radius:6px">พิสูจน์อย่างไร (Diagnosis)</b><ul style="padding-left:18px;margin-top:6px"><li><b>น้ำตาลน้อย</b>กว่า หรือ เท่ากับ 70 มก./ดล.</li><li>มีอาการของน้ำตาลต่ำ</li><li>อาการหายไปหลังได้รับการรักษา</li></ul></div>
+  <div class="pagefoot">52 | สมุดประจำตัวผู้ป่วยโรคเรื้อรัง</div>
+</section>
+
+<!-- ================= Hypo fix ================= -->
+<section class="page" id="hypofix" data-title="การแก้ไขภาวะน้ำตาลในเลือดต่ำ" style="background:#f8e3ef">
+  <h2 class="reveal" style="color:var(--ink);font-size:22px">การแก้ไข ภาวะ</h2>
+  <h2 class="reveal" style="color:var(--magenta);font-size:30px">น้ำตาลในเลือดต่ำ</h2>
+  <p class="reveal">เจาะน้ำตาลในเลือด น้อยกว่า 70 มก./ดล</p>
+  <div class="box reveal" style="background:#555;color:#fff;text-align:center">แนวทางการแก้ไขเบื้องต้น</div>
+  <div class="grid2 reveal" style="align-items:start">
+    <div>
+      <div class="box" style="background:#fffbd0"><b style="font-size:20px">อาการ<span style="color:var(--blue)">ไม่มาก</span></b><br>ได้แก่ ใจสั่น หิว เหงื่อแตก ตัวเย็น หวิวๆ</div>
+      <div class="arrow">⬇</div>
+      <div class="box" style="background:#fffbd0"><b>ตรวจน้ำตาลปลายนิ้ว</b><br><span class="note">(หากมีเครื่องตรวจ) หากไม่มีเครื่องตรวจให้ปฏิบัติตามขั้นตอนถัดไป</span></div>
+      <div class="arrow">⬇</div>
+      <div class="box" style="background:#fffbd0">กินลูกอมแบบมีน้ำตาล 3 เม็ด หรือ น้ำผลไม้ 180 ซีซี./ น้ำผึ้ง 3 ช้อนชา / น้ำหวานเฮลซ์บลูบอย 2 ช้อนโต๊ะ ผสมน้ำ 1 แก้ว <span class="float" style="display:inline-block">🍬🧃🍯</span></div>
+      <div class="arrow">⬇</div>
+      <div class="box" style="background:#fffbd0"><b style="color:var(--magenta)">หากอาการไม่ดีขึ้น</b><br>หรือตรวจน้ำตาลได้น้อยกว่า 80 มก./ดล. ให้กินแบบข้างต้นซ้ำ</div>
+      <div class="box" style="background:#fffbd0"><b style="color:var(--magenta)">หากอาการดีขึ้น</b><br>ให้รับประทานขนมปัง 1 แผ่นข้าวต้มหรือโจ๊ก ครึ่งถ้วย หรืออาหาร 1 มื้อ</div>
+    </div>
+    <div>
+      <div class="box" style="background:#fffbd0"><b style="font-size:20px">อาการ<span style="color:var(--red)">มาก</span></b><br>ช่วยเหลือตัวเองไม่ได้ ไม่รู้สึกตัว</div>
+      <div class="arrow" style="color:var(--red)">⬇</div>
+      <div class="box" style="background:#fffbd0"><b style="color:var(--red)">จัดท่าให้ศีรษะตะแคง</b> ผู้ช่วยเหลือเอานิ้วประคองทางเดินหายใจ เพื่อไม่ให้ลิ้นตกหรือทางเดินอาหารอุดกั้นทางเดินหายใจ</div>
+      <div class="arrow" style="color:var(--red)">⬇</div>
+      <div class="box" style="background:#fffbd0"><b style="color:var(--red)">ให้ญาติเอาน้ำหวาน น้ำผึ้ง หรือน้ำเชื่อม</b> เข้มข้น ป้ายกระพุ้งแก้ม ห้ามป้อน กรอกน้ำหรืออาหารเวลาผู้ป่วยไม่รู้สึกตัว จากนั้นจึงโทร <b class="ring">1669</b> เรียกรถฉุกเฉิน</div>
+      <div style="text-align:center;font-size:44px" class="float">🚑</div>
+    </div>
+  </div>
+  <div class="pagefoot">สมุดประจำตัวผู้ป่วยโรคเรื้อรัง | 53</div>
+</section>
+
+<!-- ================= Meds timing ================= -->
+<section class="page" id="meds" data-title="การรับประทานยา" style="background:#f3f7ee">
+  <div class="reveal" style="background:#5aa0e0;color:#fff;padding:8px 14px;border-radius:8px;display:inline-block;font-family:Kanit;font-size:20px">มีโรคประจำตัวควรกินยาอย่างไร</div>
+  <div id="medList" style="margin-top:12px"></div>
+  <div class="box reveal" style="background:var(--yellow);display:flex;gap:10px;align-items:center"><span style="font-size:42px" class="float">👨‍⚕️</span><b>หากลืมกินยา ให้กินทันทีที่นึกได้ แต่ถ้าเลยไปใกล้เวลาที่ต้องกินอีกทีแล้วให้ข้ามครั้งที่ลืมไปเลย โดยห้ามเพิ่มขนาดยาเป็น 2 เท่า</b></div>
+  <div class="pagefoot">54 | สมุดประจำตัวผู้ป่วยโรคเรื้อรัง</div>
+</section>
+
+<!-- ================= Meds share ================= -->
+<section class="page" id="share" data-title="ไม่ควรแบ่งยาให้คนอื่นกิน" style="background:#eef6f2">
+  <h2 class="reveal" style="font-size:24px;color:#e48b00;text-align:center">ไม่ควรแบ่งยาเรา<br>ให้คนอื่นกิน และ<br><span style="color:#2a8e3a">ไม่ควรกินยาที่คนอื่นแบ่งให้เรา</span></h2>
+  <div class="reveal" style="text-align:center;font-size:44px"><span class="float" style="display:inline-block">💊</span><span class="float" style="display:inline-block;animation-delay:.4s">🧴</span><span class="float" style="display:inline-block;animation-delay:.8s">💉</span></div>
+  <div class="box reveal"><span class="tab" style="background:#3d84d6">แต่ละคนมีโรคประจำตัวที่แตกต่างกัน</span><p>ยาบางชนิดห้ามใช้ในผู้ที่มีโรคประจำตัว เช่น ยาแก้ปวดกลุ่มเอ็นเสด (NSAIDs), ยากลุ่มสเตียรอยด์ ต้องใช้ยาตามแพทย์สั่งเท่านั้น</p><div class="grid2 note" style="margin-top:6px"><div>🦠 โรคหอบหืด</div><div>🦠 โรคเบาหวาน</div><div>🦠 โรคหัวใจ</div></div></div>
+  <div class="box reveal"><span class="tab" style="background:var(--orange)">แต่ละคนมีน้ำหนัก เชื้อชาติ แตกต่างกัน</span><p>ยาบางชนิด การดูดซึมและผลข้างเคียงของยาจะขึ้นอยู่กับสีผิวหรือเชื้อชาติด้วย จึงมีผลวิจัยพบว่าการรับประทานยาบางชนิดนั้น บางคนได้รับผลการรักษาปกติ ไม่มีผลข้างเคียง แต่บางคนระดับยาสูงเกินไปจะเป็นพิษ และเกิดอันตรายจากผลข้างเคียงได้</p></div>
+  <div class="box reveal"><span class="tab" style="background:var(--green)">แต่ละคนกินยาสมุนไพร หรือ อาหารเสริมอื่นๆ ต่างกัน</span><p>เนื่องจากยาสมุนไพรหรืออาหารเสริม อาจมีผลต่อการออกฤทธิ์ของยาทั้งเสริมฤทธิ์และต้านฤทธิ์ยา หรืออาจทำให้เกิดอาการข้างเคียงที่ร้ายแรงมากขึ้นได้</p></div>
+  <div class="pagefoot">สมุดประจำตัวผู้ป่วยโรคเรื้อรัง | 55</div>
+</section>
+
+<!-- ================= Emergency ================= -->
+<section class="page" id="emerg" data-title="อาการเจ็บป่วยฉุกเฉิน" style="background:#e6ecf8">
+  <div class="reveal" style="background:var(--navy);color:#fff;padding:12px;border-radius:0 0 20px 20px;margin:-18px -16px 12px"><h2 style="font-size:24px"><span class="blink">🚨</span> <span style="color:var(--yellow)">อาการเจ็บป่วยฉุกเฉิน</span> คืออะไร?</h2><p style="font-size:15px">การเจ็บป่วยฉุกเฉิน หมายถึง การได้รับบาดเจ็บหรืออาการเจ็บป่วยกะทันหัน ที่เป็นภัยต่อชีวิตหรือการทำงานของอวัยวะสำคัญ จำเป็นต้องได้รับการตรวจและรักษาอย่างทันท่วงที เพื่อป้องกันการเสียชีวิตหรือการเจ็บป่วย มากขึ้นรุนแรงขึ้น</p></div>
+  <div class="reveal" style="background:#3550a8;color:#fff;border-radius:30px;text-align:center;padding:8px;font-family:Kanit;font-size:18px">ลักษณะอาการฉุกเฉินที่ควรโทรแจ้ง <span style="background:#fff;color:var(--red);padding:0 8px;border-radius:10px">1669</span> <span class="ring">📞</span></div>
+  <div class="grid3 reveal" id="em9" style="margin-top:10px"></div>
+  <div class="reveal" style="background:#3550a8;color:#fff;border-radius:30px;text-align:center;padding:8px;font-family:Kanit;font-size:18px;margin-top:14px">ขั้นตอนการแจ้งเหตุ 1669 <span class="ring">📞</span></div>
+  <div class="reveal" id="emSteps"></div>
+  <div class="pagefoot">56 | สมุดประจำตัวผู้ป่วยโรคเรื้อรัง</div>
+</section>
+
+<!-- ================= Call 1669 ================= -->
+<section class="page" id="call" data-title="วิธีการโทรเรียก 1669" style="background:#eaf4fb">
+  <div class="reveal" style="background:var(--red);color:#fff;border-radius:30px;padding:10px 16px;text-align:center"><h2 style="font-size:26px"><span class="ring">☎️</span> วิธีการโทรเรียก 1669</h2></div>
+  <div class="reveal" style="text-align:center;margin:14px 0"><div class="pulse" style="display:inline-flex;width:110px;height:110px;border-radius:50%;background:var(--yellow);align-items:center;justify-content:center;font-size:56px;box-shadow:0 0 0 10px rgba(255,210,63,.35)">📱</div></div>
+  <div class="box reveal"><b style="font-size:19px">1. กดโทรศัพท์เลข <span class="big" style="background:#222;color:#fff;border-radius:50%;padding:1px 7px">1</span> <span class="big" style="background:#222;color:#fff;border-radius:50%;padding:1px 7px">6</span> <span class="big" style="background:#222;color:#fff;border-radius:50%;padding:1px 7px">6</span> <span class="big" style="background:#222;color:#fff;border-radius:50%;padding:1px 7px">9</span> กดโทรออก</b></div>
+  <div class="box reveal" style="background:#7fc4ec;color:#0b2f6b"><b style="font-size:18px">2. จะมีคนรับสาย เป็นศูนย์สั่งการ สอบถาม...</b> <span style="background:#fff;padding:2px 8px;border-radius:6px">"1669 ครับ"</span></div>
+  <div class="box reveal"><b>3. ให้ข้อมูลลักษณะเหตุการณ์</b> เช่น มีรถชน มีคนช็อค มีคนหมดสติ</div>
+  <div class="box reveal"><b>4. บอกสถานที่เกิดเหตุ จุดสังเกต</b><br>ตัวอย่าง บ้านอยู่ที่... อยู่ใกล้กับ... อยู่ข้างธนาคาร... ตรงข้าม... มีต้นมะม่วงอยู่หน้าบ้าน...</div>
+  <div class="box reveal"><b>5. บอกระดับความรู้สึกของผู้บาดเจ็บ</b><br>ตัวอย่าง เรียกไม่รู้สึกตัว... เรียกยังตอบรู้เรื่อง... ยังหายใจ...ร้องเจ็บปวด</div>
+  <div class="box reveal"><b>6. บอกเพศ ช่วงอายุ จำนวนและอาการผู้บาดเจ็บ</b><br>ตัวอย่าง คนเจ็บเป็นผู้ชายอายุประมาณ 50 ปี มีจำนวน 1 คน แขนขา อ่อนแรง นอนอยู่</div>
+  <div class="box reveal"><b>7. ชื่อผู้แจ้ง และเบอร์ติดต่อ</b> ผมชื่อ... เบอร์โทร...</div>
+  <div class="box reveal"><b>8. บอกความเสี่ยงซ้ำ</b><br>ตัวอย่าง มีใครอยู่บ้านบ้าง รถเข้ามาลำบากทางแคบ</div>
+</section>
+
+<!-- ================= CPR ================= -->
+<section class="page" id="cpr" data-title="การช่วยฟื้นคืนชีพขั้นพื้นฐาน CPR" style="background:linear-gradient(#5d8ee0,#dfe9f8 40%,#eef3fb)">
+  <div class="reveal" style="background:#2a3fb0;color:#fff;padding:12px;text-align:center;border-radius:4px"><h2 style="font-size:28px">การช่วยฟื้นคืนชีพ</h2><div class="big" style="font-size:20px">ขั้นพื้นฐาน <span style="font-size:32px">CPR</span></div></div>
+  <p class="reveal k" style="text-align:center;color:var(--navy);margin:10px 0;font-weight:600">การช่วยฟื้นคืนชีพพื้นฐาน สำหรับประชาชน<br>ควรอ่าน ทบทวนให้เข้าใจ และฝึก อย่างสม่ำเสมอ</p>
+  <div id="cprSteps"></div>
+  <div class="box reveal" style="text-align:center">
+    <svg viewBox="0 0 200 110" width="220"><rect x="10" y="80" width="180" height="20" rx="8" fill="#f2c35a"/><ellipse cx="40" cy="78" rx="18" ry="14" fill="#f2c35a"/><g class="press"><rect x="90" y="20" width="20" height="50" rx="8" fill="#1f3f86"/><rect x="88" y="62" width="24" height="12" rx="4" fill="#f2c35a"/></g><text x="150" y="40" font-family="Kanit" font-size="12" fill="#d7261e">100-120</text><text x="150" y="55" font-family="Kanit" font-size="11">ครั้ง/นาที</text></svg>
+    <div class="note">จังหวะการกด (ภาพเคลื่อนไหวประกอบ)</div>
+  </div>
+  <div class="reveal" style="background:var(--red);color:#fff;text-align:center;padding:10px;border-radius:6px"><div class="k" style="color:var(--yellow)">เจ็บป่วยฉุกเฉินหรือเกิดอุบัติเหตุ</div><div class="big pulse" style="font-size:40px">โทร.1669</div></div>
+  <p class="note" style="text-align:right;margin-top:8px">พิมพ์ที่ หจก.ชุมพรการพิมพ์ อ.เมือง จ.ชุมพร โทร. 077-501467</p>
+</section>
+
+</div>
+
+<nav id="nav"><button id="prev">‹ ก่อนหน้า</button><button class="home" id="home">☰ สารบัญ</button><button id="next">ถัดไป ›</button></nav>
+
+<script>
+/* ================== CONFIG ================== */
+const LIFF_ID = "";   // ใส่ LIFF ID ภายหลัง เช่น "2000000000-xxxxxxx"
+
+/* ลิงก์ QR (ยังไม่มี — ใส่ภายหลัง) */
+const LINKS = {};
+
+/* ================== DATA ================== */
+const ORDER = ["cover","prep","dm","a1c","stroke","heart","lipid","target","copd","asthma","mdi","accu","foot","exercise","smoke","alcohol","stress","stress9","insulin","qrline","bp","if","food","hypo","hypofix","meds","share","emerg","call","cpr"];
+const TOC = [
+ {sec:"ส่วนหน้า"},
+ ["cover","📘","ปกสมุด",""],["prep","📋","ข้อควรปฏิบัติตัวก่อนมาโรงพยาบาล",""],
+ ["dm","🩸","โรคเบาหวาน คือ อะไร","2"],["a1c","📊","A1C (เอ วัน ซี) คืออะไร","3"],
+ ["stroke","🧠","โรคหลอดเลือดสมองตีบ (สโตรก)","6"],["heart","❤️","โรคหัวใจขาดเลือด","7"],
+ ["lipid","🍔","ภาวะไขมันในเลือดสูง",""],["target","🎯","เป้าหมายการควบคุมโรคเรื้อรัง","9"],
+ {sec:"ส่วนที่ 2 ความรู้โรคเรื้อรังที่สำคัญ"},
+ ["copd","🫁","โรคปอดอุดกั้นเรื้อรัง","35"],["asthma","😮‍💨","โรคหอบหืด","36"],
+ ["mdi","💨","การใช้ยาพ่นสูด","37"],["accu","⭕","การใช้ยาสูด","38"],
+ ["foot","🦶","การดูแลรักษาเท้า","39"],["exercise","💪","การออกกำลังกาย","40"],
+ ["smoke","🚭","เทคนิคการเลิกบุหรี่","42"],["alcohol","🚫","วิธีการเลิกดื่มสุรา","43"],
+ ["stress","😟","การจัดการภาวะเครียด","44"],["stress9","🧘","9 วิธีจัดการความเครียด","45"],
+ ["insulin","💉","การใช้ยาฉีด","46"],["qrline","🔳","วิธีสแกน คิว อาร์ โค๊ด","48"],
+ ["bp","🩺","การวัดความดันโลหิต","49"],["if","⏰","กินอย่างไร ให้ควบคุมโรค","50"],
+ ["food","🍽️","การรับประทานอาหาร 2:1:1","51"],
+ ["hypo","🧊","ภาวะน้ำตาลต่ำหรือสูงในเลือด","52"],["hypofix","🍬","วิธีป้องกันแก้ไข น้ำตาลต่ำ","53"],
+ ["meds","💊","การรับประทานยา","54"],["share","🤝","ไม่ควรแบ่งยาให้คนอื่น","55"],
+ {sec:"เจ็บป่วยฉุกเฉิน"},
+ ["emerg","🚨","อาการเจ็บป่วยฉุกเฉิน คืออะไร?","56"],["call","☎️","วิธีการโทรเรียก 1669",""],["cpr","🫀","การช่วยฟื้นคืนชีพขั้นพื้นฐาน CPR",""]
+];
+const $=s=>document.querySelector(s);
+const h=(id,html)=>{const e=document.getElementById(id);if(e)e.innerHTML=html};
+
+h("tocList",TOC.map(t=>t.sec?`<div class="toc-sec">${t.sec}</div>`:
+ `<div class="toc-item reveal" data-go="${t[0]}"><div class="toc-ic"><span style="font-size:24px">${t[1]}</span></div><div class="toc-t">${t[2]}</div><div class="toc-p">${t[3]?'หน้า '+t[3]:''} ›</div></div>`).join(""));
+
+h("tgt",[
+ ["ระดับน้ำตาลในเลือด (ก่อนอาหาร)","70 - 130 มก./ดล."],["ระดับน้ำตาลเฉลี่ยสะสม","น้อยกว่า 7 %"],
+ ["ระดับไขมันคอเลสเตอรอล","น้อยกว่า 200 มก./ดล."],["ระดับไขมันไตรกลีเซอไรด์","น้อยกว่า 150 มก./ดล."],
+ ["ระดับไขมันเอชดีแอล","มากกว่า 40 มก./ดล. (ในผู้ชาย)<br>มากกว่า 50 มก./ดล. (ในผู้หญิง)"],["ระดับไขมันแอลดีแอล","น้อยกว่า 100 มก./ดล."],
+ ["ระดับครีเอตินิน","0.7-1.4 มก./ดล."],["ความดันโลหิต","น้อยกว่า 140/90 มม.ปรอท"],["ระดับยูริค","น้อยกว่า 7"],
+ ["ระดับ eGFR","ลดลงน้อยกว่า 5 ml/min/1.73 m² ต่อปี"],["ไข่ขาวในปัสสาวะ","ไม่มี"],
+ ["วัดความดันที่สถานพยาบาล","• ความดันตัวบนไม่เกิน 140<br>• ความดันตัวล่างไม่เกิน 90"],
+ ["วัดความดันที่บ้าน","• ความดันตัวบนไม่เกิน 135<br>• ความดันตัวล่างไม่เกิน 85"],
+ ["น้ำหนัก (ดัชนีมวลกาย)","น้อยกว่า 25"],["รอบเอว","น้อยกว่าส่วนสูงหาร 2"],["ระดับออกซิเจนในเลือด","มากกว่า 95 %"],
+ ["บุหรี่","ไม่สูบ/เลิกสูบ"],["สุรา","ไม่ดื่ม/เลิกดื่ม"],
+ ["ตรวจภาวะแทรกซ้อน ตา, เท้า, คลื่นหัวใจ, เอกซเรย์","อยู่ในเกณฑ์ปกติ หรือ เสี่ยงต่ำ"]
+].map((r,i)=>`<tr style="background:${i%2?'#f4f4f4':'#fff'}"><td style="padding:6px;border-bottom:1px solid #ddd">${r[0]}</td><td style="padding:6px;border-bottom:1px solid #ddd">${r[1]}</td></tr>`).join(""));
+
+const steps=(arr)=>arr.map((s,i)=>`<div class="box step reveal"><span class="num" style="width:38px;height:38px;border-radius:8px;font-size:20px">${i+1}</span><div>${s}</div></div>`).join("");
+h("mdiSteps",steps(["เปิดฝาครอบหลอดพ่นยา และเขย่าในแนวตั้ง 3-4 ครั้ง","หายใจออกให้สุดแล้วอ้าปากให้หลอดพ่นยาห่างจากปาก 3-4 เซนติเมตร หรือใช้ริมฝีปากอมปลายหลอดพ่นยา เอนศีรษะไปด้านหลัง","กดที่พ่นยา พร้อมหายใจเข้าทางปากลึกๆ นำหลอดยาพ่นออก กลั้นหายใจนานที่สุด แล้วผ่อนลมหายใจออกช้าๆ","ทำความสะอาดแล้วปิดฝา หลอดพ่นยา ถ้าพ่นต่อควรเว้นห่างจากครั้งแรก 1-2 นาที"]));
+h("accuSteps",steps(["ถือเครื่องขนานกับพื้น จับตัวเครื่องใช้นิ้วโป้งวางตรงร่อง ผลักเปิดออกจากนั้นดันแกนให้ได้ยินเสียงคลิก","หายใจออกทางปากให้มากที่สุด ถือเครื่องขนานกับพื้นแล้วอมปากกระบอกให้สนิท","หลังจากสูดยาเข้าทางปากแล้วนำเครื่องออก กลั้นหายใจนานที่สุด ค่อยๆ ผ่อนลมหายใจออกทางปาก","วางนิ้วหัวแม่มือบนร่องแล้วเลื่อนกลับมาหาตัวจนสุดจนได้ยินเสียงคลิก"]));
+h("footGrid",[["🫧","ล้างเท้าและเช็ดทำความสะอาดให้แห้งทุกวัน"],["🩴","ใส่รองเท้าตลอดเวลาแม้อยู่ในบ้าน"],["👣","ตรวจเท้าทุกวัน โดยคลำหาตาปลา หรือหนังเท้า"],["👟","ตรวจสอบภายในรองเท้าก่อนสวมทุกครั้ง"],["🧴","ทาครีมหรือน้ำมันมะกอกที่เท้าเป็นประจำ"],["👞","ใส่รองเท้าที่เหมาะสมกับเท้า"],["✂️","ดูแลผิวหนังและตัดเล็บอย่างถูกวิธีและให้สะอาดอยู่เสมอ"],["🚫","หลีกเลี่ยงการแช่เท้าหรือย่ำน้ำที่อาจมีเชื้อโรค"],["🧦","ใส่ถุงเท้าก่อนใส่รองเท้าทุกครั้ง"],["🦵","ออกกำลังกายเท้าเพื่อให้เท้าแข็งแรงอยู่เสมอ"]].map(f=>`<div class="box ic"><div class="circle" style="color:#666;font-size:32px">${f[0]}</div>${f[1]}</div>`).join(""));
+const qrItem=t=>`<div class="qr"><span class="q"></span><span>${t}<br><a href="#" data-qr>(รอใส่ลิงก์วิดีโอ)</a></span></div>`;
+h("exQR",["7 ท่า สมาธิบำบัด SKT ทางเลือกใหม่ไร้โรค","โยคะบำบัด : โยคะสำหรับผู้สูงวัย","ปรับสมดุลร่างกายคลายโรคด้วย \"มณีเวช 5 ท่า\"","ออกกำลังกายแกว่งแขนแบบโต๊ะเปล่าเต็ม 100","การเดินเพื่อแก้ของการลดน้ำหนัก","ออกกำลังกายยางยืดลดพุง ลดโรค","วิธีการเดินออกกำลังกาย ง่ายๆ ลดไขมัน","การออกกำลังกายสำหรับผู้เป็นเบาหวานและสูงอายุ"].map(qrItem).join(""));
+h("moreQR",["7 เทคนิค ลดการกินเค็ม","วิธีกินลดหวาน ลดมัน ลดเค็ม","วิธีอ่านฉลากโภชนาการ","สุขภาพดีเริ่มที่...ลดเค็ม ลดโซเดียม","ไขมันที่ไม่ดี...ก่อให้เกิดโทษต่อร่างกาย","ไขมันที่ดี...มีประโยชน์ต่อร่างกาย"].map(qrItem).join(""));
+h("quitTL",[["15 นาที","หัวใจเต้นช้าลง"],["12 ชั่วโมง","ระดับก๊าซคาร์บอนมอนอกไซด์ลดลงสู่ภาวะปกติ"],["14 วัน","ระบบไหลเวียนดีขึ้น หายใจโล่งขึ้น รู้สึกสดชื่น"],["1 ปี","ความเสี่ยงโรคหัวใจวายลดลง 50 %"],["5 ปี","ลดความเสี่ยงโรคสมอง 50%"]].map((t,i)=>`<div class="box step" style="transition-delay:${i*.1}s"><span style="background:#333;color:#fff;border-radius:8px;padding:2px 8px;font-family:Kanit;margin-right:8px;white-space:nowrap">${t[0]}</span>${t[1]}</div>`).join(""));
+h("alc10",["ตั้งใจจริง ถ้ามีความตั้งใจมุ่งมั่นที่แรงกล้า ความสำเร็จย่อมไม่ไกลเกินเอื้อม","ตั้งเป้าหมาย จะเลิกเหล้าเพื่อใคร เพราะเหตุใด","ขอกำลังใจ จากคนรอบข้าง คนใกล้ตัว","หลีกเลี่ยง สถานที่เสี่ยง การอยู่ในกลุ่มสังสรรค์ให้มากที่สุด","หากิจกรรม เบี่ยงเบนความสนใจ","สร้างแรงจูงใจ หาแรงบันดาลใจ เช่น คุยกับคนที่เคยติดเหล้าแล้วเลิกได้สำเร็จ","ปฏิเสธให้เด็ดขาด เช่น หมอสั่งห้ามดื่ม ไม่ว่างมีธุระ","คบเพื่อนใหม่ 🚴","ปรับเปลี่ยนนิสัยการดื่ม ลดปริมาณการดื่มลง และเปลี่ยนมาดื่มอย่างอื่นแทน เช่น น้ำเปล่า น้ำผลไม้","ปรึกษาหน่วยงาน สายด่วนเลิกเหล้า 1413"].map((t,i)=>`<div class="box step"><span class="num">${i+1}</span>${t}</div>`).join(""));
+h("s9",[["😌","ผ่อนคลาย","ผ่อนคลายความเครียดด้วยวิธีที่คุ้นเคย เช่น คลายกล้ามเนื้อ ฝึกหายใจ ทำสมาธิ"],["👀","สังเกต","หมั่นสังเกตความผิดปกติของร่างกายจิตใจและพฤติกรรมขณะที่มีความเครียด"],["🔑","หาวิธีแก้ปัญหา","หากรู้ว่าเครียดจากปัญหาใด ให้พยายามหาวิธีการแก้ไขปัญหานั้นโดยเร็ว"],["🏃","ทำกิจกรรม","ทำกิจกรรมที่ชอบ เช่น ออกกำลังกาย เล่นกีฬา ท่องเที่ยว สังสรรค์ ทำบุญ เล่นดนตรี ฯลฯ"],["💡","คิดบวก","ปรับเปลี่ยนความคิด ทัศนคติ มุมมองจากแง่ลบเป็นบวก"],["🗣️","ฝึกทักษะ","เช่น การสื่อสาร การสร้างสัมพันธภาพ การแก้ไขปัญหาอย่างเป็นระบบ"],["💬","ชวนพูดคุย","ระบายความรู้สึก ความทุกข์ในจิตใจ ผู้ฟังรับฟังอย่างตั้งใจ และให้กำลังใจกัน"],["🏡","สร้างบรรยากาศ","จัดสิ่งแวดล้อมรอบๆ ตัว ให้สบายตา เป็นระเบียบ น่าอยู่ น่าทำงาน"]].map(s=>`<div class="box step"><span style="font-size:30px;margin-right:10px">${s[0]}</span><div><b style="font-size:19px">${s[1]}</b><br>${s[2]}</div></div>`).join(""));
+h("insSteps",steps(["ใช้มือข้างที่ถนัดจับปากกาด้วยนิ้วทั้ง 4 นิ้ว โดยให้หัวแม่มืออยู่ตำแหน่งปุ่มกด","ใช้นิ้วหัวแม่มือและนิ้วชี้จับผิวหนังยกขึ้นในคนผอม หรือดึงผิวให้ตึงในคนอ้วน และหลีกเลี่ยงการดึงและบีบผิวหนังจนแน่นเพื่อป้องกันการไหลย้อนกลับของยาเมื่อถอนเข็มออก","แทงเข็มตั้งฉากกับผิวหนังจนสุดเข็มเปิด ดันยาอย่างช้าๆ และละลงน้ำหนักมือที่กด จนสุดถึงเลข 0 แล้วค้างไว้ นับ 1-10 ช้าๆ ก่อนดึงเข็มออก เพื่อให้ได้รับอินซูลินครบตามจำนวนที่ฉีด","ดึงเข็มออก โดยใช้สำลีแห้งกดบริเวณที่ฉีดอินซูลินไว้สักครู่ ห้ามคลึงบริเวณที่ฉีดอินซูลิน","สวมปลอกเข็มกลับอย่างระมัดระวัง","ปิดปลอกปากกา เก็บไว้ในที่สะอาด"]));
+h("bp7",[["🤫","ห้องเงียบสงบ ไม่มีเสียงรบกวน"],["💪","วางแขนไว้บนพื้นโต๊ะเรียบ ให้ arm cuff อยู่ระดับเดียวกับหัวใจ"],["🤐","งดการพูดคุยระหว่างวัดความดันโลหิต"],["☕","ไม่ดื่มชาหรือกาแฟ และไม่สูบบุหรี่ก่อนทำการวัด 30 นาที"],["🪑","นั่งบนเก้าอี้หลังพิงพนักและหลังตรง"],["🦵","ไม่เกร็งแขนและไม่กำมือขณะวัดความดันโลหิต"],["🦶","เท้าทั้งสองวางราบกับพื้นไม่ไขว่ห้าง"]].map((b,i)=>`<div class="box ic" style="background:#cfe3f5;border-radius:50px;transition-delay:${i*.08}s"><span style="font-size:28px">${b[0]}</span>${b[1]}</div>`).join(""));
+h("medList",[["30<br><small>min</small>","#8cc63f","ยาก่อนอาหาร","รับประทานยาก่อนอาหาร อย่างน้อย 30 นาที"],["15-30<br><small>min</small>","#3c9a46","ยาหลังอาหาร","รับประทานยาหลังอาหารอย่างน้อย15-30 นาที"],["Z z z","#d6b52a","ยาก่อนนอน","รับประทานยาก่อนเข้านอน 15-30 นาที"],["💊","#8a5a2b","ยาตามอาการต่างๆ","เมื่อมีอาการรับประทานยาได้เลย โดยไม่ต้องคำนึงถึงมื้ออาหาร เมื่อหายแล้วสามารถหยุดยาได้เลย"],["🍽️","#2f6fb3","ยาหลังอาหารทันที","รับประทานยาหลังอาหารทันที หรือ พร้อมมื้ออาหาร เนื่องจากยาบางตัวอาจระคายเคืองต่อระบบทางเดินอาหาร"]].map(m=>`<div class="box reveal" style="display:flex;gap:12px;align-items:center;border-radius:50px 14px 14px 50px"><div class="pulse" style="width:72px;height:72px;border-radius:50%;background:${m[1]};color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Kanit;font-weight:700;font-size:20px;line-height:1;flex:none;border:5px solid #fff;box-shadow:0 0 0 3px ${m[1]}">${m[0]}</div><div><div class="k" style="background:${m[1]};color:#fff;padding:3px 10px;border-radius:6px;font-size:19px;display:inline-block">${m[2]}</div><div>${m[3]}</div></div></div>`).join(""));
+h("em9",[["😵","หมดสติ ซึม สับสน เรียกไม่รู้สึกตัว"],["💢","เจ็บหน้าอก หายใจเหนื่อย"],["😶","สิ่งแปลกปลอมอุดกั้นทางเดินหายใจ"],["😧","ปากเบี้ยว อ่อนแรงฉับพลัน"],["⚡","ชักเกร็ง ชักกระตุก"],["🤕","ปวดท้องรุนแรง"],["🩸","ตกเลือด เลือดออกทางช่องคลอด"],["🤰","เจ็บท้องคลอดฉุกเฉิน"],["🚗","บาดเจ็บจากอุบัติเหตุ เช่น รถชน จมน้ำ ไฟฟ้าช็อต ไฟไหม้ สัตว์มีพิษกัดต่อย"]].map((e,i)=>`<div class="ic"><div class="circle" style="color:#d7261e;font-size:32px;position:relative">${e[0]}<span style="position:absolute;top:-6px;left:-6px;background:#d7261e;color:#fff;border-radius:50%;width:24px;height:24px;font-size:14px;display:flex;align-items:center;justify-content:center;font-family:Kanit">${i+1}</span></div>${e[1]}</div>`).join(""));
+h("emSteps",[["📞","กดเบอร์ แจ้งเหตุ"],["🎧","ศูนย์รับแจ้งเหตุและสั่งการ"],["🚑","พาหนะฉุกเฉินออกปฏิบัติการ"],["🩺","ดูแลรักษาขณะนำส่ง"],["🏥","นำส่งโรงพยาบาลที่เหมาะสม"]].map((s,i)=>`<div class="box step" style="background:#ffe9a8"><span class="num" style="background:#d7261e">${i+1}</span><span style="font-size:26px;margin-right:8px">${s[0]}</span><b>${s[1]}</b></div>${i<4?'<div style="text-align:center;color:#3550a8">»</div>':''}`).join(""));
+h("cprSteps",[["🗣️","มีสติหรือไม่"],["🙋","เรียกขอความช่วยเหลือ"],["📞","โทรเรียก 1669"],["👂","ตรวจดูว่าผู้ป่วยหายใจหรือไม่"],["✋","ให้วางมือประสานกัน บนกึ่งกลางหน้าอก"],["🧎","ศอกตั้งตรง โน้มตัว ให้หัวไหล่อยู่เหนือผู้หมดสติ"],["⬇️","ให้กดลงตรงๆ ให้ลึก ประมาณ 5-6 cm ด้วยความเร็ว 100-120 ครั้ง/นาที อย่างสม่ำเสมอ"]].map((s,i)=>`<div class="box step reveal" style="transition-delay:${i*.12}s"><span class="num">${i+1}</span><span style="font-size:28px;margin-right:8px">${s[0]}</span><b>${s[1]}</b></div>${i<6?'<div style="text-align:center;color:#d7261e;font-size:20px">➜</div>':''}`).join(""));
+document.querySelectorAll('[data-qr]').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
+
+/* ================== ROUTER ================== */
+let cur="toc", obs;
+function show(id){
+  const el=document.getElementById(id)||document.getElementById("toc");
+  id=el.id;
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  el.classList.add("active"); cur=id; window.scrollTo(0,0);
+  document.title=(id==="toc"?"":el.dataset.title+" | ")+"สมุดประจำตัวโรคเรื้อรัง";
+  const i=ORDER.indexOf(id);
+  $("#prev").disabled = id==="toc";
+  $("#next").disabled = i===ORDER.length-1;
+  $("#next").textContent = id==="toc" ? "เริ่มอ่าน ›" : "ถัดไป ›";
+  $("#pg i").style.width = (id==="toc"?0:((i+1)/ORDER.length*100))+"%";
+  el.querySelectorAll(".reveal").forEach(r=>{r.classList.remove("show");obs?obs.observe(r):r.classList.add("show")});
+  if(location.hash.slice(1)!==id) history.replaceState(null,"","#"+id);
+}
+function go(id){ if(id!==cur){history.pushState(null,"","#"+id);show(id);} }
+if("IntersectionObserver" in window){
+  obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("show");obs.unobserve(e.target)}}),{threshold:.08});
+}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-go]");if(t)go(t.dataset.go)});
+$("#home").onclick=()=>go("toc");
+$("#prev").onclick=()=>{const i=ORDER.indexOf(cur);go(i<=0?"toc":ORDER[i-1])};
+$("#next").onclick=()=>{const i=ORDER.indexOf(cur);if(i<ORDER.length-1)go(ORDER[i+1])};
+window.addEventListener("popstate",()=>show(location.hash.slice(1)||"toc"));
+/* swipe */
+let sx=0,sy=0;
+document.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+document.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+  if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5){dx<0?$("#next").click():$("#prev").click()}},{passive:true});
+/* BP meter animation */
+setInterval(()=>{const s=document.getElementById("bpSys");if(s&&cur==="bp"){const v=+s.textContent;s.textContent=v>=120?100:v+4;}},180);
+
+show(location.hash.slice(1)||"toc");
+
+/* ================== LIFF (ไม่บังคับ) ================== */
+if(LIFF_ID && window.liff){ liff.init({liffId:LIFF_ID}).catch(err=>console.warn("LIFF init:",err)); }
+</script>
+</body>
+</html>
