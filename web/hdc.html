@@ -3,186 +3,310 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>สถิติสุขภาพ อำเภอสวี จาก HDC</title>
-<meta name="claude:search" content="แดชบอร์ดสถิติสุขภาพของโรงพยาบาลสวีและเครือข่าย รพ.สต. อำเภอสวี ดึงข้อมูลสดจาก HDC ผ่านบริการข้อมูลเปิด กระทรวงสาธารณสุข แสดงร้อยละการคัดกรองและควบคุมเบาหวาน ความดัน ฝากครรภ์ หลังคลอด มะเร็งปากมดลูก เลือกปีงบและดูรายหน่วยบริการได้">
+<title>สถิติโรงพยาบาลสวี จาก HDC</title>
+<meta name="claude:search" content="แดชบอร์ดสถิติโรงพยาบาลสวี ดึงข้อมูลสดจาก HDC กระทรวงสาธารณสุข จำนวนผู้ป่วยนอก ผู้ป่วยใน วันนอน ประชากรในเขตรับผิดชอบ และตัวชี้วัดเบาหวาน ความดัน แม่และเด็ก พร้อมกราฟรายเดือน">
 <link rel="icon" type="image/png" href="sawee-favicon.png">
-<link href="https://fonts.googleapis.com/css2?family=Chonburi&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chonburi&family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-:root{--bg:#f4f7fb;--card:#fff;--ink:#14263f;--soft:#5a6f8c;--navy:#0f3a6b;--sky:#3d8fd6;--ice:#e3eefa;--line:#d3e0ef;--gold:#d8b45a;--good:#1f8a5b;--mid:#c98a14;--low:#c2413a}
+:root{--bg:#f3f7fc;--card:#fff;--ink:#132640;--soft:#5b6f8b;--navy:#0f3a6b;--blue:#2f7fd1;--sky:#7cc0f2;--ice:#e4eefa;--line:#d6e2f0;--gold:#d8b45a;--good:#1f8a5b;--mid:#d08b12;--low:#c8443c}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Sarabun,system-ui,sans-serif}
-.wrap{max-width:1100px;margin:auto;padding:0 16px}
+.wrap{max-width:1120px;margin:auto;padding:0 18px}
 button,select{font:inherit}
-:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.reveal{opacity:1;transform:none}}
 </style>
 </head>
 <body>
 
 <style>
-header{background:linear-gradient(150deg,#0a2747,#0f3a6b 60%,#2a6fb5);color:#fff;border-bottom:4px double var(--gold)}
-header .wrap{display:flex;gap:18px;align-items:center;padding-block:24px}
-header img{width:56px;background:#fff;border-radius:12px;padding:6px}
-header h1{font:400 clamp(22px,4vw,32px)/1.2 Chonburi,serif;margin:0}
-header p{margin:4px 0 0;color:#cfe0f5;font-size:15px}
-.live{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border-radius:99px;padding:2px 10px;font-size:13px;margin-left:6px}
+header{position:relative;overflow:hidden;background:linear-gradient(150deg,#08223f,#0f3a6b 55%,#2a73bd);color:#fff;border-bottom:4px double var(--gold)}
+header .wrap{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:18px;align-items:center;padding-block:30px 34px}
+header img{width:62px;background:#fff;border-radius:14px;padding:6px}
+header h1{font:400 clamp(24px,4.4vw,36px)/1.2 Chonburi,serif;margin:0}
+header p{margin:6px 0 0;color:#cfe0f5;font-size:15px}
+.live{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border-radius:99px;padding:2px 10px;font-size:13px;margin-left:6px;white-space:nowrap}
 .live i{width:8px;height:8px;border-radius:50%;background:#5ee39b;animation:pulse 1.6s infinite}
-@keyframes pulse{50%{opacity:.3}}
+@keyframes pulse{50%{opacity:.25}}
+.hctl{margin-left:auto;display:flex;gap:10px;align-items:center}
+.hctl select{padding:8px 14px;border-radius:12px;border:0;background:#fff;color:var(--navy);font-weight:700;min-height:44px}
+.waves{position:absolute;inset:auto 0 0 0;height:90px;opacity:.18}
+.waves path{animation:drift 14s linear infinite}
+@keyframes drift{to{transform:translateX(-50%)}}
 </style>
-<header><div class="wrap">
- <img src="sawee-favicon.png" alt="ตราโรงพยาบาลสวี">
- <div><h1>สถิติสุขภาพ อำเภอสวี</h1><p>ข้อมูลจาก HDC กระทรวงสาธารณสุข ดึงอัตโนมัติทุกครั้งที่เปิดหน้า<span class="live"><i></i>ข้อมูลสด</span></p></div>
-</div></header>
-
-<style>
-.bar{position:sticky;top:0;z-index:5;background:rgba(244,247,251,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
-.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:10px}
-.seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:12px;padding:3px}
-.seg button{border:0;background:none;padding:7px 14px;border-radius:9px;cursor:pointer;font-weight:600;color:var(--soft);min-height:38px}
-.seg button.on{background:var(--navy);color:#fff}
-select{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;min-height:42px}
-.asof{margin-left:auto;color:var(--soft);font-size:14px}
-</style>
-<div class="bar"><div class="wrap">
- <div class="seg" id="scope" role="group" aria-label="ขอบเขตข้อมูล">
-  <button data-s="hosp" class="on">โรงพยาบาลสวี</button><button data-s="amp">ทั้งอำเภอสวี</button>
+<header>
+ <svg class="waves" viewBox="0 0 2400 90" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 50 Q150 10 300 50 T600 50 T900 50 T1200 50 T1500 50 T1800 50 T2100 50 T2400 50 V90 H0Z" fill="#fff"/>
+ </svg>
+ <div class="wrap">
+  <img src="sawee-favicon.png" alt="ตราโรงพยาบาลสวี">
+  <div>
+   <h1>สถิติโรงพยาบาลสวี</h1>
+   <p>ข้อมูลจาก HDC กระทรวงสาธารณสุข ดึงอัตโนมัติทุกครั้งที่เปิดหน้า<span class="live"><i></i>ข้อมูลสด</span></p>
+  </div>
+  <div class="hctl"><select id="year" aria-label="ปีงบประมาณ"></select></div>
  </div>
- <select id="year" aria-label="ปีงบประมาณ"></select>
- <span class="asof" id="asof"></span>
-</div></div>
+</header>
 
 <style>
-main{padding:22px 0 40px}
-.load{color:var(--soft);margin:0 0 14px;font-size:15px}
-.prog{height:4px;background:var(--ice);border-radius:9px;overflow:hidden;margin-bottom:18px}
-.prog i{display:block;height:100%;width:0;background:var(--sky);transition:width .3s}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;cursor:pointer;text-align:left;transition:transform .2s,box-shadow .2s;display:flex;flex-direction:column;gap:6px}
-.kpi:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(15,58,107,.1)}
-.kpi.sel{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy) inset}
-.kpi .cat{font-size:12.5px;color:var(--sky);font-weight:700}
-.kpi .name{font-weight:600;line-height:1.35;min-height:2.7em}
-.kpi .pct{font:700 38px/1 Sarabun}
-.kpi .pct small{font-size:18px}
-.kpi .frac{color:var(--soft);font-size:14px}
-.meter{height:8px;background:var(--ice);border-radius:9px;overflow:hidden}
-.meter i{display:block;height:100%;border-radius:9px;width:0;transition:width .8s cubic-bezier(.2,.8,.2,1)}
-.na{color:var(--soft);font-size:14px}
+main{padding:26px 0 10px}
+.status{color:var(--soft);font-size:14px;margin:0 0 16px;display:flex;gap:12px;flex-wrap:wrap}
+.status b{color:var(--navy)}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin-bottom:22px}
+.stat{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px}
+.stat::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:var(--ice);z-index:0}
+.stat>*{position:relative;z-index:1}
+.stat .ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--navy);color:#fff;margin-bottom:10px}
+.stat .ico svg{width:24px;height:24px}
+.stat .lbl{color:var(--soft);font-size:14px;font-weight:600}
+.stat .num{font:800 clamp(28px,4vw,36px)/1.1 Sarabun;color:var(--navy);font-variant-numeric:tabular-nums}
+.stat .unit{font-size:15px;color:var(--soft);font-weight:600;margin-left:4px}
+.stat .sub{font-size:13.5px;color:var(--soft);margin-top:4px}
+.stat .sub b{color:var(--ink)}
+.skel{display:inline-block;width:90px;height:30px;border-radius:8px;background:linear-gradient(90deg,var(--ice),#f5f9fe,var(--ice));background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
 </style>
 <main class="wrap">
- <p class="load" id="load">กำลังดึงข้อมูลจาก HDC…</p>
- <div class="prog"><i id="prog"></i></div>
- <div class="grid" id="grid"></div>
+ <p class="status" id="status">กำลังดึงข้อมูลจาก HDC…</p>
+ <div class="hero" id="hero"></div>
 </main>
 
 <style>
-.detail{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-top:18px}
-.detail h2{font-size:20px;margin:0 0 4px}
-.detail .sub{color:var(--soft);font-size:14px;margin:0 0 14px}
-.row{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) 120px;gap:12px;align-items:center;padding:6px 0;font-size:15px}
-.row .b{height:18px;background:var(--ice);border-radius:9px;overflow:hidden}
-.row .b i{display:block;height:100%;border-radius:9px;transition:width .8s}
-.row .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.row.me{font-weight:700}
-.row.tot{border-top:1px solid var(--line);margin-top:6px;padding-top:10px;font-weight:700}
-@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 100px}.row .b{grid-column:1/-1;order:3}}
-footer{color:var(--soft);font-size:13px;padding:10px 0 30px;line-height:1.7}
+.panels{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.panel h2{font-size:19px;margin:0}
+.panel .note{color:var(--soft);font-size:13.5px;margin:2px 0 12px}
+.p8{grid-column:span 8}.p4{grid-column:span 4}.p6{grid-column:span 6}.p12{grid-column:span 12}
+@media(max-width:860px){.p8,.p4,.p6{grid-column:span 12}}
+.cbox{position:relative;height:290px}
+.cbox.sm{height:250px}
+.legend{display:grid;gap:6px;margin-top:10px;font-size:14px}
+.legend div{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center}
+.legend i{width:12px;height:12px;border-radius:3px}
+.legend span:last-child{font-variant-numeric:tabular-nums;font-weight:700}
+.empty{color:var(--soft);display:grid;place-items:center;height:100%;font-size:15px}
+</style>
+<section class="wrap panels">
+ <div class="panel p8 reveal">
+  <h2>ผู้ป่วยนอกรายเดือน</h2>
+  <p class="note" id="opdNote">จำนวนครั้งที่มารับบริการ เทียบกับปีงบก่อนหน้า</p>
+  <div class="cbox"><canvas id="cOpd" aria-label="กราฟผู้ป่วยนอกรายเดือน"></canvas></div>
+ </div>
+ <div class="panel p4 reveal">
+  <h2>ประชากรตามสถานะการอยู่อาศัย</h2>
+  <p class="note">บุคคลในฐานข้อมูลของ รพ. (TYPEAREA)</p>
+  <div class="cbox sm"><canvas id="cPop" aria-label="กราฟประชากรตาม TYPEAREA"></canvas></div>
+  <div class="legend" id="popLegend"></div>
+ </div>
+ <div class="panel p12 reveal">
+  <h2>ผู้ป่วยในรายเดือน</h2>
+  <p class="note">แท่ง = จำนวนผู้ป่วยใน (ราย) · เส้น = วันนอนรวม</p>
+  <div class="cbox"><canvas id="cIpd" aria-label="กราฟผู้ป่วยในรายเดือน"></canvas></div>
+ </div>
+</section>
+
+<style>
+.kpis{margin-top:16px}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:14px;margin-top:8px}
+.ring{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:8px 4px}
+.ring svg{width:118px;height:118px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:11}
+.ring .bg{stroke:var(--ice)}
+.ring .fg{stroke-linecap:round;transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)}
+.ring .wrapc{position:relative}
+.ring .val{position:absolute;inset:0;display:grid;place-items:center;font:800 24px/1 Sarabun;font-variant-numeric:tabular-nums}
+.ring .nm{font-size:14px;font-weight:600;line-height:1.35}
+.ring .fr{font-size:12.5px;color:var(--soft)}
+footer{color:var(--soft);font-size:13px;padding:22px 0 34px;line-height:1.75}
 footer a{color:var(--navy)}
 </style>
-<section class="wrap"><div class="detail" id="detail" hidden></div></section>
+<section class="wrap">
+ <div class="panel kpis reveal">
+  <h2>ตัวชี้วัดสุขภาพของโรงพยาบาล</h2>
+  <p class="note">ผลงานสะสมตั้งแต่ต้นปีงบประมาณ เทียบกับกลุ่มเป้าหมาย · เขียว ≥80% · เหลือง ≥50% · แดง &lt;50%</p>
+  <div class="kgrid" id="kgrid"></div>
+ </div>
+</section>
 <footer class="wrap">
- แหล่งข้อมูล: <a href="https://opendata.moph.go.th/" target="_blank" rel="noopener">บริการข้อมูลเปิด สำนักงานปลัดกระทรวงสาธารณสุข</a> (ประมวลผลจาก HDC) ·
- ตัวเลขเป็นไปตามนิยามตัวชี้วัดของ HDC และจะเปลี่ยนตามการส่งข้อมูล 43 แฟ้มของหน่วยบริการ · ร้อยละคำนวณจาก ผลงาน ÷ เป้าหมาย สะสมตั้งแต่ต้นปีงบประมาณ
+ แหล่งข้อมูล: <a href="https://opendata.moph.go.th/" target="_blank" rel="noopener">บริการข้อมูลเปิด สำนักงานปลัดกระทรวงสาธารณสุข</a> ประมวลผลจาก HDC (43 แฟ้ม) เฉพาะหน่วยบริการรหัส 11383 โรงพยาบาลสวี ·
+ HDC ประมวลผลวันละครั้ง ตัวเลขจึงเปลี่ยนตามการส่งข้อมูลของโรงพยาบาล · ปีงบประมาณเริ่ม 1 ตุลาคม
 </footer>
 
 <script>
 {
-const API = 'https://opendata.moph.go.th/api/report_data';
-const PROVINCE = '86', AMP = '8607', HOSP = '11383';
-// ชื่อหน่วยบริการ แก้/เติมได้ที่นี่ (รหัส 5 หลัก : ชื่อ)
-const NAMES = {'11383': 'โรงพยาบาลสวี'};
+const API = 'https://opendata.moph.go.th/api/report_data', PROVINCE = '86', HOSP = '11383';
+const MONTHS = ['10','11','12','01','02','03','04','05','06','07','08','09'];
+const MLABEL = ['ต.ค.','พ.ย.','ธ.ค.','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.'];
 const KPI = [
-  {id: 'dm_screen', cat: 'โรคไม่ติดต่อเรื้อรัง', name: 'ประชาชนอายุ 35 ปีขึ้นไป ได้รับการคัดกรองเบาหวาน', t: 's_dm_screen', tgt: 'target', res: 'result'},
-  {id: 'ht_screen', cat: 'โรคไม่ติดต่อเรื้อรัง', name: 'ประชาชนอายุ 35 ปีขึ้นไป ได้รับการคัดกรองความดันโลหิตสูง', t: 's_ht_screen', tgt: 'target', res: 'result'},
-  {id: 'dm_control', cat: 'โรคไม่ติดต่อเรื้อรัง', name: 'ผู้ป่วยเบาหวานควบคุมระดับน้ำตาลได้ดี', t: 's_dm_control', tgt: 'target', res: 'result'},
-  {id: 'ht_control', cat: 'โรคไม่ติดต่อเรื้อรัง', name: 'ผู้ป่วยความดันโลหิตสูงควบคุมความดันได้ดี', t: 's_ht_control', tgt: 'target', res: 'result'},
-  {id: 'dm_hba1c', cat: 'โรคไม่ติดต่อเรื้อรัง', name: 'ผู้ป่วยเบาหวานได้รับการตรวจ HbA1c', t: 's_dm_hba1c', tgt: 'target', res: 'result'},
-  {id: 'anc5', cat: 'แม่และเด็ก', name: 'หญิงตั้งครรภ์ได้รับการฝากครรภ์ครบ 5 ครั้งตามเกณฑ์', t: 's_anc5', tgt: 'target', res: 'result'},
-  {id: 'postnatal', cat: 'แม่และเด็ก', name: 'มารดาหลังคลอดได้รับการดูแลครบตามเกณฑ์', t: 's_postnatal', tgt: 'target', res: 'result'},
-  {id: 'cervix', cat: 'มะเร็ง', name: 'สตรีได้รับการคัดกรองมะเร็งปากมดลูก', t: 's_ca_cervix_pop_age', tgt: r => [1,2,3,4,5].reduce((s, i) => s + (+r['pop_group' + i] || 0), 0), res: r => [1,2,3,4,5].reduce((s, i) => s + (+r['result_group' + i] || 0), 0)}
+  {t: 's_dm_screen', name: 'คัดกรองเบาหวาน (35 ปีขึ้นไป)'},
+  {t: 's_ht_screen', name: 'คัดกรองความดันโลหิตสูง (35 ปีขึ้นไป)'},
+  {t: 's_dm_control', name: 'ผู้ป่วยเบาหวานคุมน้ำตาลได้ดี'},
+  {t: 's_ht_control', name: 'ผู้ป่วยความดันคุมความดันได้ดี'},
+  {t: 's_dm_hba1c', name: 'ผู้ป่วยเบาหวานได้ตรวจ HbA1c'},
+  {t: 's_anc5', name: 'ฝากครรภ์ครบ 5 ครั้งตามเกณฑ์'},
+  {t: 's_postnatal', name: 'ดูแลมารดาหลังคลอดครบเกณฑ์'}
+];
+const TYPEAREA = [
+  ['type1', 'อยู่จริง มีชื่อในทะเบียนบ้านในเขต', '#0f3a6b'],
+  ['type3', 'อยู่จริง แต่ทะเบียนบ้านอยู่นอกเขต', '#2f7fd1'],
+  ['type2', 'มีชื่อในทะเบียน แต่ไม่ได้อยู่จริง', '#7cc0f2'],
+  ['type5', 'อื่น ๆ (มาอาศัยชั่วคราว ฯลฯ)', '#d8b45a'],
+  ['type4', 'อยู่นอกเขต แต่มารับบริการ', '#c9d6e6']
 ];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt = n => n.toLocaleString('th-TH');
-const val = (r, f) => typeof f === 'function' ? f(r) : (+r[f] || 0);
-const color = p => p >= 80 ? 'var(--good)' : p >= 50 ? 'var(--mid)' : 'var(--low)';
-const unitName = c => NAMES[c] || (c.startsWith('0') || c.startsWith('14') ? 'รพ.สต. ' + c : 'หน่วยบริการ ' + c);
-const thStamp = s => { if (!s || s.length < 8) return ''; const mon = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'].at(+s.slice(4, 6) - 1); return `${+s.slice(6, 8)} ${mon} ${+s.slice(0, 4) + 543}` + (s.length >= 12 ? ` ${s.slice(8, 10)}:${s.slice(10, 12)} น.` : ''); };
+const fmt = n => Math.round(n).toLocaleString('th-TH');
+const color = p => p >= 80 ? '#1f8a5b' : p >= 50 ? '#d08b12' : '#c8443c';
+const sum = (rows, f) => rows.reduce((s, r) => s + (+r[f] || 0), 0);
+const thStamp = s => { if (!s || s.length < 8) return ''; const m = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][+s.slice(4,6)-1]; return `${+s.slice(6,8)} ${m} ${+s.slice(0,4)+543}` + (s.length >= 12 ? ` ${s.slice(8,10)}:${s.slice(10,12)} น.` : ''); };
+const ICON = {
+  opd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M17 8v6M14 11h6"/></svg>',
+  person: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="3.5"/><path d="M5 20c.9-3.8 3.7-5.8 7-5.8s6.1 2 7 5.8"/></svg>',
+  ipd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/></svg>',
+  day: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>'
+};
 
 const now = new Date(), fyNow = now.getFullYear() + 543 + (now.getMonth() >= 9 ? 1 : 0);
-$('year').innerHTML = [0, 1, 2, 3].map(i => `<option>${fyNow - i}</option>`).join('');
-let scope = 'hosp', sel = 'dm_control', cache = {}, res = {};
+$('year').innerHTML = [0,1,2,3].map(i => `<option value="${fyNow-i}">ปีงบประมาณ ${fyNow-i}</option>`).join('');
 
-async function fetchTable(t, y) {
+// คิวคำขอ: เว้นระยะเพื่อไม่ให้ชน rate limit ของ OpenData
+const cache = {}; let chain = Promise.resolve();
+function get(t, y) {
   const k = t + y;
-  if (!cache[k]) cache[k] = fetch(API, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({tableName: t, year: String(y), province: PROVINCE, type: 'json'})})
-    .then(r => r.ok ? r.json() : {data: []}).then(j => (j.data || []).filter(r => String(r.areacode || '').startsWith(AMP))).catch(() => { delete cache[k]; return null; });
-  return cache[k];
+  if (cache[k]) return cache[k];
+  const p = chain.then(() => new Promise(r => setTimeout(r, 220))).then(async () => {
+    for (let i = 0; i < 3; i++) {
+      const r = await fetch(API, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({tableName: t, year: String(y), province: PROVINCE, type: 'json'})}).catch(() => null);
+      if (r && r.ok) { const j = await r.json(); return (j.data || []).filter(x => x.hospcode === HOSP); }
+      await new Promise(res => setTimeout(res, 1500 * (i + 1)));
+    }
+    delete cache[k]; return null;
+  });
+  chain = p.catch(() => {});
+  return cache[k] = p;
 }
+
+// ตัวเลขวิ่ง
+function countUp(el, to, dec = 0) {
+  const t0 = performance.now(), d = 1400;
+  const step = t => { const k = Math.min((t - t0) / d, 1), e = 1 - Math.pow(1 - k, 3); el.textContent = (to * e).toLocaleString('th-TH', {minimumFractionDigits: dec, maximumFractionDigits: dec}); if (k < 1) requestAnimationFrame(step); };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) el.textContent = to.toLocaleString('th-TH', {maximumFractionDigits: dec}); else requestAnimationFrame(step);
+}
+
+const HERO = [
+  {id: 'opdv', ico: 'opd', lbl: 'ผู้ป่วยนอก', unit: 'ครั้ง'},
+  {id: 'opdp', ico: 'person', lbl: 'ผู้มารับบริการผู้ป่วยนอก', unit: 'คน'},
+  {id: 'ipd', ico: 'ipd', lbl: 'ผู้ป่วยใน', unit: 'ราย'},
+  {id: 'los', ico: 'day', lbl: 'วันนอนเฉลี่ย', unit: 'วัน/ราย', dec: 1},
+  {id: 'pop', ico: 'home', lbl: 'ประชากรในเขตรับผิดชอบ', unit: 'คน'}
+];
+function heroSkeleton() {
+  $('hero').innerHTML = HERO.map(h => `<div class="stat reveal in"><div class="ico">${ICON[h.ico]}</div><div class="lbl">${h.lbl}</div><div><span class="num" id="h_${h.id}"><span class="skel"></span></span><span class="unit">${h.unit}</span></div><div class="sub" id="s_${h.id}">&nbsp;</div></div>`).join('');
+}
+function setHero(id, val, sub) {
+  const h = HERO.find(x => x.id === id), el = $('h_' + id);
+  if (val == null) { el.textContent = '–'; } else countUp(el, val, h.dec || 0);
+  $('s_' + id).innerHTML = sub || '&nbsp;';
+}
+
+Chart.defaults.font.family = 'Sarabun, system-ui, sans-serif';
+Chart.defaults.font.size = 13;
+Chart.defaults.color = '#5b6f8b';
+const charts = {};
+function chart(id, cfg) { charts[id]?.destroy(); charts[id] = new Chart($(id), cfg); }
+const gridOpt = {grid: {color: '#e8eff8'}, border: {display: false}, ticks: {callback: v => v.toLocaleString('th-TH')}};
+const tip = {backgroundColor: '#0f3a6b', padding: 10, titleFont: {weight: '700'}, callbacks: {label: c => ` ${c.dataset.label}: ${fmt(c.parsed.y ?? c.parsed)}`}};
 
 async function load() {
-  const y = $('year').value;
-  $('load').textContent = `กำลังดึงข้อมูลปีงบประมาณ ${y} จาก HDC…`; $('prog').style.width = '5%';
-  let done = 0, stamps = [];
-  res = {};
-  await Promise.all(KPI.map(async k => {
-    const rows = await fetchTable(k.t, y);
-    done++; $('prog').style.width = (done / KPI.length * 100) + '%';
-    if (!rows) { res[k.id] = null; return; }
-    const byUnit = {};
-    rows.forEach(r => { const u = byUnit[r.hospcode] ||= {t: 0, r: 0}; u.t += val(r, k.tgt); u.r += val(r, k.res); stamps.push(r.date_fz || r.date_com || ''); });
-    res[k.id] = byUnit;
-    draw();
+  const y = +$('year').value;
+  heroSkeleton(); $('kgrid').innerHTML = '';
+  $('status').textContent = `กำลังดึงข้อมูลปีงบประมาณ ${y} จาก HDC…`;
+  const stamps = [];
+  const stamp = rows => rows && rows.forEach(r => stamps.push(r.date_fz || r.date_com || ''));
+
+  // ผู้ป่วยนอก
+  const [opd, opdPrev] = await Promise.all([get('s_opd_all', y), get('s_opd_all', y - 1)]);
+  stamp(opd);
+  if (opd && opd.length) {
+    const visits = sum(opd, 'result'), persons = sum(opd, 'target');
+    const mon = MONTHS.map(m => sum(opd, 'result' + m));
+    const done = mon.filter(v => v > 0).length;
+    setHero('opdv', visits, done ? `เฉลี่ย <b>${fmt(visits / done)}</b> ครั้ง/เดือน` : '');
+    setHero('opdp', persons, persons ? `เฉลี่ย <b>${(visits / persons).toFixed(1)}</b> ครั้งต่อคน` : '');
+    const prev = opdPrev && opdPrev.length ? MONTHS.map(m => sum(opdPrev, 'result' + m)) : null;
+    chart('cOpd', {
+      type: 'bar',
+      data: {labels: MLABEL, datasets: [
+        {label: `ปีงบ ${y}`, data: mon.map((v, i) => i < done || v ? v : null), backgroundColor: ctx => { const g = ctx.chart.ctx.createLinearGradient(0, 0, 0, 290); g.addColorStop(0, '#2f7fd1'); g.addColorStop(1, '#0f3a6b'); return g; }, borderRadius: 8, maxBarThickness: 38, order: 2},
+        ...(prev ? [{label: `ปีงบ ${y - 1}`, data: prev, type: 'line', borderColor: '#d8b45a', backgroundColor: '#d8b45a', borderWidth: 2.5, pointRadius: 3, tension: .35, order: 1}] : [])
+      ]},
+      options: {maintainAspectRatio: false, animation: {duration: 1200, easing: 'easeOutQuart', delay: c => c.dataIndex * 70}, interaction: {mode: 'index', intersect: false}, plugins: {legend: {position: 'bottom', labels: {usePointStyle: true, boxWidth: 8}}, tooltip: tip}, scales: {x: {grid: {display: false}}, y: gridOpt}}
+    });
+  } else { setHero('opdv', null); setHero('opdp', null); }
+
+  // ผู้ป่วยใน
+  const ipd = await get('s_ipd_all', y);
+  stamp(ipd);
+  if (ipd && ipd.length) {
+    const adm = MONTHS.map(m => sum(ipd, 'target' + m)), days = MONTHS.map(m => sum(ipd, 'result' + m));
+    const A = adm.reduce((a, b) => a + b, 0), D = days.reduce((a, b) => a + b, 0);
+    setHero('ipd', A, `วันนอนรวม <b>${fmt(D)}</b> วัน`);
+    setHero('los', A ? D / A : null, 'วันนอนรวม ÷ จำนวนผู้ป่วยใน');
+    const last = Math.max(...adm.map((v, i) => v ? i : -1));
+    chart('cIpd', {
+      type: 'bar',
+      data: {labels: MLABEL, datasets: [
+        {label: 'ผู้ป่วยใน (ราย)', data: adm.map((v, i) => i <= last ? v : null), backgroundColor: '#7cc0f2', borderRadius: 8, maxBarThickness: 40, yAxisID: 'y', order: 2},
+        {label: 'วันนอน (วัน)', data: days.map((v, i) => i <= last ? v : null), type: 'line', borderColor: '#0f3a6b', backgroundColor: 'rgba(15,58,107,.08)', fill: true, borderWidth: 2.5, pointRadius: 3, tension: .35, yAxisID: 'y2', order: 1}
+      ]},
+      options: {maintainAspectRatio: false, animation: {duration: 1200, easing: 'easeOutQuart', delay: c => c.dataIndex * 70}, interaction: {mode: 'index', intersect: false}, plugins: {legend: {position: 'bottom', labels: {usePointStyle: true, boxWidth: 8}}, tooltip: tip},
+        scales: {x: {grid: {display: false}}, y: {...gridOpt, title: {display: true, text: 'ราย'}}, y2: {...gridOpt, position: 'right', grid: {display: false}, title: {display: true, text: 'วัน'}}}}
+    });
+  } else { setHero('ipd', null); setHero('los', null); }
+
+  // ประชากร
+  const pop = await get('s_persontype', y);
+  stamp(pop);
+  if (pop && pop.length) {
+    const vals = TYPEAREA.map(([f]) => sum(pop, f));
+    const inArea = vals[0] + vals[1];
+    setHero('pop', inArea, `อยู่จริงในเขต (TYPEAREA 1 และ 3)`);
+    chart('cPop', {
+      type: 'doughnut',
+      data: {labels: TYPEAREA.map(x => x[1]), datasets: [{data: vals, backgroundColor: TYPEAREA.map(x => x[2]), borderColor: '#fff', borderWidth: 2, hoverOffset: 8}]},
+      options: {maintainAspectRatio: false, cutout: '64%', animation: {animateRotate: true, duration: 1500, easing: 'easeOutQuart'}, plugins: {legend: {display: false}, tooltip: {...tip, callbacks: {label: c => ` ${fmt(c.parsed)} คน`}}}}
+    });
+    $('popLegend').innerHTML = TYPEAREA.map((x, i) => `<div><i style="background:${x[2]}"></i><span>${esc(x[1])}</span><span>${fmt(vals[i])}</span></div>`).join('');
+  } else { setHero('pop', null); $('popLegend').innerHTML = ''; }
+
+  // ตัวชี้วัด
+  const C = 2 * Math.PI * 48;
+  $('kgrid').innerHTML = KPI.map((k, i) => `<div class="ring" id="k${i}"><div class="wrapc"><svg viewBox="0 0 118 118"><circle class="bg" cx="59" cy="59" r="48"/><circle class="fg" cx="59" cy="59" r="48" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg><div class="val"><span class="skel" style="width:50px;height:22px"></span></div></div><div class="nm">${esc(k.name)}</div><div class="fr">&nbsp;</div></div>`).join('');
+  await Promise.all(KPI.map(async (k, i) => {
+    const rows = await get(k.t, y); stamp(rows);
+    const box = $('k' + i); if (!box) return;
+    const T = rows ? sum(rows, 'target') : 0, R = rows ? sum(rows, 'result') : 0;
+    if (!T) { box.querySelector('.val').innerHTML = '<span style="font-size:14px;color:var(--soft)">ไม่มีข้อมูล</span>'; return; }
+    const p = R / T * 100, fg = box.querySelector('.fg');
+    fg.style.stroke = color(p); box.querySelector('.val').style.color = color(p);
+    requestAnimationFrame(() => fg.style.strokeDashoffset = C * (1 - Math.min(p, 100) / 100));
+    const v = box.querySelector('.val'); v.textContent = '0'; const sp = document.createElement('span'); v.replaceChildren(sp);
+    countUp(sp, p, 1); sp.insertAdjacentHTML('afterend', '<small style="font-size:14px">%</small>');
+    box.querySelector('.fr').textContent = `${fmt(R)} / ${fmt(T)} คน`;
   }));
+
   const st = stamps.filter(Boolean).sort().at(-1);
-  $('asof').textContent = st ? `ข้อมูล HDC ประมวลผลล่าสุด ${thStamp(st)}` : '';
-  $('load').textContent = Object.values(res).some(v => v === null) ? 'บางตัวชี้วัดดึงข้อมูลไม่สำเร็จ ลองรีเฟรชอีกครั้ง' : '';
-  setTimeout(() => $('prog').parentNode.style.visibility = 'hidden', 600);
+  $('status').innerHTML = st ? `HDC ประมวลผลล่าสุด <b>${thStamp(st)}</b> · ปีงบประมาณ ${y} (ต.ค. ${y - 1} – ก.ย. ${y})` : `ยังไม่มีข้อมูลปีงบประมาณ ${y}`;
 }
 
-function agg(byUnit) {
-  if (!byUnit) return null;
-  const units = scope === 'hosp' ? [HOSP] : Object.keys(byUnit);
-  return units.reduce((a, u) => ({t: a.t + (byUnit[u]?.t || 0), r: a.r + (byUnit[u]?.r || 0)}), {t: 0, r: 0});
-}
-
-function draw() {
-  $('grid').innerHTML = KPI.map(k => {
-    const a = agg(res[k.id]);
-    const body = !(k.id in res) ? '<span class="na">กำลังโหลด…</span>'
-      : !a ? '<span class="na">ดึงข้อมูลไม่สำเร็จ</span>'
-      : !a.t ? '<span class="na">ยังไม่มีข้อมูลในปีนี้</span>'
-      : (p => `<div class="pct" style="color:${color(p)}">${p.toFixed(1)}<small>%</small></div><div class="meter"><i style="width:${Math.min(p, 100)}%;background:${color(p)}"></i></div><div class="frac">${fmt(a.r)} จาก ${fmt(a.t)} คน</div>`)(a.r / a.t * 100);
-    return `<button class="kpi${k.id === sel ? ' sel' : ''}" data-k="${k.id}" aria-pressed="${k.id === sel}"><span class="cat">${esc(k.cat)}</span><span class="name">${esc(k.name)}</span>${body}</button>`;
-  }).join('');
-  detail();
-}
-
-function detail() {
-  const k = KPI.find(x => x.id === sel), by = res[k.id], box = $('detail');
-  if (!by || !Object.keys(by).length) { box.hidden = true; return; }
-  const rows = Object.entries(by).filter(([, v]) => v.t > 0).map(([u, v]) => ({u, ...v, p: v.r / v.t * 100})).sort((a, b) => b.p - a.p);
-  const tot = rows.reduce((a, r) => ({t: a.t + r.t, r: a.r + r.r}), {t: 0, r: 0});
-  box.hidden = false;
-  box.innerHTML = `<h2>${esc(k.name)}</h2><p class="sub">เปรียบเทียบรายหน่วยบริการในอำเภอสวี ปีงบประมาณ ${esc($('year').value)}</p>` +
-    rows.map(r => `<div class="row${r.u === HOSP ? ' me' : ''}"><span>${esc(unitName(r.u))}</span><span class="b"><i style="width:${Math.min(r.p, 100)}%;background:${color(r.p)}"></i></span><span class="v">${r.p.toFixed(1)}% <small>(${fmt(r.r)}/${fmt(r.t)})</small></span></div>`).join('') +
-    (tot.t ? `<div class="row tot"><span>รวมทั้งอำเภอ</span><span class="b"><i style="width:${Math.min(tot.r / tot.t * 100, 100)}%;background:var(--navy)"></i></span><span class="v">${(tot.r / tot.t * 100).toFixed(1)}%</span></div>` : '');
-}
-
-$('grid').addEventListener('click', e => { const b = e.target.closest('.kpi'); if (!b) return; sel = b.dataset.k; draw(); $('detail').scrollIntoView({behavior: 'smooth', block: 'nearest'}); });
-$('scope').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; scope = b.dataset.s; [...$('scope').children].forEach(x => x.classList.toggle('on', x === b)); draw(); });
-$('year').addEventListener('change', () => { $('prog').parentNode.style.visibility = 'visible'; load(); });
-draw(); load();
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .12});
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+$('year').addEventListener('change', load);
+load();
 }
 </script>
 </body>
