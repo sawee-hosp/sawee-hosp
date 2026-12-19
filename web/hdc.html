@@ -247,7 +247,9 @@ function get(t, y) {
 function countUp(el, to, dec = 0) {
   const t0 = performance.now(), d = 1400;
   const step = t => { const k = Math.min((t - t0) / d, 1), e = 1 - Math.pow(1 - k, 3); el.textContent = (to * e).toLocaleString('th-TH', {minimumFractionDigits: dec, maximumFractionDigits: dec}); if (k < 1) requestAnimationFrame(step); };
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) el.textContent = to.toLocaleString('th-TH', {maximumFractionDigits: dec}); else requestAnimationFrame(step);
+  const fin = () => el.textContent = to.toLocaleString('th-TH', {minimumFractionDigits: dec, maximumFractionDigits: dec});
+  setTimeout(fin, d + 200);
+  if (document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) el.textContent = to.toLocaleString('th-TH', {maximumFractionDigits: dec}); else requestAnimationFrame(step);
 }
 
 const HERO = [
