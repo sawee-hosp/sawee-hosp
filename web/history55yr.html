@@ -42,6 +42,12 @@ h1,h2,h3{font-family:Chonburi,serif;font-weight:400;line-height:1.15;margin:0}
 @keyframes drift{from{transform:translateY(110%)}to{transform:translateY(-40px);opacity:0}}
 @container (max-width:760px){.hero .wrap{grid-template-columns:1fr;text-align:center}.hero p{margin-inline:auto}.badge{width:240px}}
 </style>
+<style>
+.mobgo{display:block;background:#d8b45a;color:#0a2747;text-align:center;text-decoration:none;font-family:Chonburi,serif;font-size:44px;line-height:1.3;padding:34px 20px}
+.mobgo small{display:block;font-family:Sarabun,sans-serif;font-size:30px}
+.mobgo[hidden]{display:none}
+</style>
+<a class="mobgo" id="mobgo" hidden href="https://sawee-hosp.github.io/sawee-hosp/web/history55yr.html" target="_top">📱 แตะเพื่ออ่านแบบเต็มจอ<small>อ่านง่ายกว่าบนมือถือ</small></a>
 <header class="hero">
  <div class="dots" id="dots"></div>
  <div class="wrap">
@@ -150,6 +156,28 @@ nav a:hover,nav a:focus-visible,nav a.on{background:var(--navy);color:#fff;outli
 
 
 <style>
+.dir{padding:64px 0;background:var(--deep);color:#e8f1fb}
+.dir h2{font-size:clamp(26px,3.6vw,38px);text-align:center;color:#fff}
+.dir .sub{text-align:center;color:#a9c4e2;margin:6px 0 30px}
+.dl{list-style:none;margin:0 auto;padding:0;max-width:820px;display:grid;gap:8px}
+.dl li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 18px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);opacity:0;transform:translateY(16px);transition:opacity .6s,transform .6s,background .3s}
+.in .dl li{opacity:1;transform:none}
+.dl li:hover{background:rgba(255,255,255,.1)}
+.dl .n{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(61,143,214,.3);font-weight:700;font-size:15px}
+.dl b{font-weight:600}
+.dl em{font-style:normal;color:#a9c4e2;font-size:15px;text-align:right}
+.dl li.now{background:linear-gradient(90deg,rgba(216,180,90,.3),rgba(216,180,90,.08));border-color:var(--gold)}
+.dl li.now .n{background:var(--gold);color:#0a2747}
+.dl li.now em{color:var(--gold);font-weight:700}
+@container (max-width:560px){.dl li{grid-template-columns:36px minmax(0,1fr)}.dl em{grid-column:2;text-align:left;margin-top:-6px}}
+</style>
+<section class="dir" id="dir" aria-label="ทำเนียบผู้อำนวยการ"><div class="wrap rv">
+ <h2>ทำเนียบผู้บริหาร / ผู้อำนวยการ</h2>
+ <p class="sub">ผู้นำที่ร่วมพัฒนาโรงพยาบาลสวีตลอด 55 ปี</p>
+ <ol class="dl"><li style="transition-delay:0.10s"><span class="n">1</span><b>นายอำนวย ศรีคช</b><em>2514–2517</em></li><li style="transition-delay:0.16s"><span class="n">2</span><b>นพ.พินัย รุโจปการ</b><em>2517–2518</em></li><li style="transition-delay:0.22s"><span class="n">3</span><b>นพ.ประเวศ บุญเลี้ยง</b><em>2518–2521</em></li><li style="transition-delay:0.28s"><span class="n">4</span><b>นพ.ประพนธ์ ดำรงวงศ์</b><em>2521–2522</em></li><li style="transition-delay:0.34s"><span class="n">5</span><b>นพ.สุนทร บุษราเทพกุล</b><em>2523–2524</em></li><li style="transition-delay:0.40s"><span class="n">6</span><b>นพ.นฤมิตร เกียรติกำจร</b><em>2524–2526</em></li><li style="transition-delay:0.46s"><span class="n">7</span><b>นพ.วัฒนาวงศ์ สัตยารักษ์</b><em>2526–2527</em></li><li style="transition-delay:0.52s"><span class="n">8</span><b>นพ.ประหยัด เล็กวิไล</b><em>2527–2529</em></li><li style="transition-delay:0.58s"><span class="n">9</span><b>นพ.เทียนชัย พันธุ์พิพัฒน์</b><em>2529–2530</em></li><li style="transition-delay:0.64s"><span class="n">10</span><b>นพ.วัฒนา อารีย์</b><em>2530–2531</em></li><li style="transition-delay:0.70s"><span class="n">11</span><b>นพ.เสวก วีระเกียรติ</b><em>2531–2534</em></li><li style="transition-delay:0.76s"><span class="n">12</span><b>นพ.สุริยเดว ทริปาตี</b><em>2534–2535</em></li><li style="transition-delay:0.82s"><span class="n">13</span><b>นพ.พินัย รุโจปการ</b><em>2535–2537</em></li><li style="transition-delay:0.88s"><span class="n">14</span><b>นพ.พงษ์เธียร พันธ์พิพัฒไพบูลย์</b><em>2537 – ต.ค. 2551</em></li><li style="transition-delay:0.94s"><span class="n">15</span><b>นพ.อนุ ทองแดง</b><em>ต.ค. 2551 – ก.พ. 2552</em></li><li class=now style="transition-delay:1.00s"><span class="n">16</span><b>นพ.พงษ์เธียร พันธ์พิพัฒไพบูลย์</b><em>ก.พ. 2552 – ปัจจุบัน</em></li></ol>
+</div></section>
+
+<style>
 .close{background:linear-gradient(160deg,#0f3a6b,#2a6fb5);color:#fff;text-align:center;padding:72px 0;border-top:5px double var(--gold)}
 .close .script{color:var(--gold);font-size:28px}
 .close h2{font-size:clamp(28px,4vw,44px)}
@@ -186,7 +214,7 @@ const eras=[
 const beds=[['2515',10],['2526',20],['2528',30],['2544',60],['ปัจจุบัน',70]];
 const ph=c=>`<div class="ph">พื้นที่สำหรับภาพ<br>“${c}”</div>`;
 window.fb=ph;
-document.getElementById('nav').innerHTML=eras.map(e=>`<a href="#${e.id}">${e.yr}</a>`).join('');
+document.getElementById('nav').innerHTML=eras.map(e=>`<a href="#${e.id}">${e.yr}</a>`).join('')+'<a href="#dir">ทำเนียบผู้อำนวยการ</a>';
 document.getElementById('beds').innerHTML=beds.map(b=>`<div class="bed"><span>${b[0]}</span><div class="bar"><i data-w="${b[1]/70*100}"></i></div><b>${b[1]} เตียง</b></div>`).join('');
 document.getElementById('eras').innerHTML=eras.map(e=>`
 <section class="era" id="${e.id}"><div class="wrap rv">
@@ -203,8 +231,8 @@ const links=[...document.querySelectorAll('nav a')];
 const lb=document.getElementById('lb'),lbf=document.getElementById('lbf'),lbi=document.getElementById('lbi'),lbc=document.getElementById('lbc'),lbx=document.getElementById('lbx');let src=null,vp=null;
 lbf.appendChild(lbx);
 const inFrame=self!==top;
-const Z=(inFrame&&matchMedia('(pointer:coarse)').matches&&innerWidth>screen.width*1.15)?innerWidth/screen.width:(+new URLSearchParams(location.search).get('z')||1);
-if(Z>1){document.documentElement.style.zoom=Z;document.documentElement.classList.add('mob')}
+const Z=1;
+if(inFrame&&matchMedia('(pointer:coarse)').matches&&innerWidth>screen.width*1.15)document.getElementById('mobgo').hidden=false;
 const sendH=()=>{if(inFrame)parent.postMessage({sawee55h:Math.ceil(document.documentElement.scrollHeight)},'*')};
 new ResizeObserver(sendH).observe(document.body);addEventListener('load',sendH);
 addEventListener('message',e=>{if(e.data&&e.data.sawee55vp)vp=e.data});
