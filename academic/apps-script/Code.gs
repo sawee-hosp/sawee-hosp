@@ -965,6 +965,7 @@ function runJob_(doSync) {
   c.put('jobBusy', '1', 360);
   try {
     const sync = doSync ? syncAll_(t0) : {};
+    if (doSync) { try { sync.grouped = autoGroup_(true).groups.length; } catch (e) { sync.groupError = e.message; } }
     sync.media = prepMissingMedia_(t0);
     const ocr = processQueue_(t0);
     clearCatalog_();
@@ -1133,24 +1134,43 @@ function officeText_(blob, mime) {
     .sort(function (a, b) { return Number(a.getName().match(/\d+/)[0]) - Number(b.getName().match(/\d+/)[0]); });
   return slides.map(function (f) { return xmlText_(f.getDataAsString('UTF-8'), 'a:t', 'a:p').trim(); }).join('\n\n').trim();
 }
-/** จัดกลุ่มอัตโนมัติ: ไฟล์ที่อยู่ในโฟลเดอร์ย่อยเดียวกัน (ลึกกว่าโฟลเดอร์ประเภท และมี 2–8 ไฟล์) = ผลงานเดียวกัน */
+/** จัดกลุ่มอัตโนมัติ: ไฟล์ที่อยู่ในโฟลเดอร์ย่อย "ชั้นในสุด" เดียวกัน (ไม่มีโฟลเดอร์ย่อยที่มีไฟล์อยู่ข้างใน และมี 2–8 ไฟล์) = ผลงานเดียวกัน
+ *  เช่น "CQI 17 - Smart Procurement 4.0" มี PDF 2 ไฟล์ → 1 ผลงาน
+ *  PDF ที่มีข้อความน้อยกว่า (เป็นภาพ) = โปสเตอร์ใช้แสดงผล · PDF ที่มีข้อความมากกว่า = เอกสาร/แถวหลัก ใช้ดึงข้อความ */
 function autoGroup_(apply) {
-  const rows = table_('Works').rows.filter(function (w) { return str_(w.folderId) && str_(w.ocrStatus) !== 'missing' && !(str_(w.ocrStatus) === 'ignored' && !str_(w.dupOf)); });
+  const all = table_('Works').rows;
+  const rows = all.filter(function (w) { return str_(w.folderId) && str_(w.ocrStatus) !== 'missing' && !(str_(w.ocrStatus) === 'ignored' && !str_(w.dupOf)); });
+  const paths = rows.map(function (w) { return str_(w.folderPath); });
+  const chars = textChars_();
   const by = {};
   rows.forEach(function (w) { (by[str_(w.folderId)] = by[str_(w.folderId)] || []).push(w); });
-  const groups = [];
+  const groups = [], roleSet = [];
   Object.keys(by).forEach(function (fid) {
     const l = by[fid], path = str_(l[0].folderPath), last = path.split(' / ').pop();
     const depth = path.split(' / ').length - 1;
-    if (l.length < 2 || l.length > 8 || depth < 2 || last === 'ส่งผลงาน' || guessCat_(last)) return;
+    const isLeaf = !paths.some(function (x) { return x.indexOf(path + ' / ') === 0; });
+    if (l.length < 2 || l.length > 8 || depth < 1 || !isLeaf || last === 'ส่งผลงาน') return;
     const already = l.filter(function (x) { return !str_(x.dupOf); });
     if (already.length <= 1) return; // จัดกลุ่มแล้ว
-    const prim = l.filter(function (x) { return bool_(x.reviewed) && !str_(x.dupOf); })[0] || l.filter(function (x) { return roleOf_(x) === 'source'; })[0] ||
-      l.filter(function (x) { return roleOf_(x) === 'poster'; })[0] || l[0];
-    groups.push({ folder: path, primary: str_(prim.id), title: str_(prim.title) || cleanTitle_(prim.fileName), files: l.map(function (x) { return str_(x.fileName); }),
+    const isPdf = function (x) { return str_(x.mimeType) === 'application/pdf'; };
+    const txt = function (x) { return chars[str_(x.id)] || 0; };
+    const pdfs = l.filter(isPdf);
+    // เดาโปสเตอร์: ถ้ายังไม่มีไฟล์ไหนเป็น poster และมี PDF ≥ 2 → PDF ที่ข้อความน้อยสุด (เท่ากัน = ไฟล์ใหญ่สุด)
+    let poster = l.filter(function (x) { return roleOf_(x) === 'poster'; })[0];
+    if (!poster && pdfs.length >= 2) {
+      poster = pdfs.slice().sort(function (a, b) { return (txt(a) - txt(b)) || (num_(b.sizeMB) - num_(a.sizeMB)); })[0];
+      roleSet.push(str_(poster.id));
+    }
+    const docs = l.filter(function (x) { return x !== poster; });
+    const prim = l.filter(function (x) { return bool_(x.reviewed) && !str_(x.dupOf); })[0] || docs.filter(function (x) { return roleOf_(x) === 'source'; })[0] ||
+      docs.filter(isPdf).sort(function (a, b) { return txt(b) - txt(a); })[0] || docs[0] || l[0];
+    groups.push({ folder: path, primary: str_(prim.id), poster: poster ? str_(poster.fileName) : '', title: str_(prim.title) || cleanTitle_(prim.fileName), files: l.map(function (x) { return str_(x.fileName); }),
       members: l.filter(function (x) { return x !== prim; }).map(function (x) { return str_(x.id); }) });
   });
-  if (apply) groups.forEach(function (g) { setGroup_(g.primary, g.members); });
+  if (apply) {
+    if (roleSet.length) mutate_('Works', function (rs) { roleSet.forEach(function (id) { const w = findWork_(rs, id); if (w) w.fileRole = 'poster'; }); });
+    groups.forEach(function (g) { setGroup_(g.primary, g.members); });
+  }
   return { groups: groups, applied: apply };
 }
 
