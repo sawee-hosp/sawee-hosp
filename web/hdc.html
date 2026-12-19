@@ -45,7 +45,7 @@ header p{margin:6px 0 0;color:#cfe0f5;font-size:15px}
   <img src="sawee-favicon.png" alt="ตราโรงพยาบาลสวี">
   <div>
    <h1>สถิติโรงพยาบาลสวี</h1>
-   <p>ข้อมูลจาก HDC กระทรวงสาธารณสุข ดึงอัตโนมัติทุกครั้งที่เปิดหน้า<span class="live"><i></i>ข้อมูลสด</span></p>
+   <p>ข้อมูลจาก HDC กระทรวงสาธารณสุข<span class="live"><i></i>ข้อมูลสด</span></p>
   </div>
   <div class="hctl"><select id="year" aria-label="ปีงบประมาณ"></select></div>
  </div>
@@ -120,19 +120,40 @@ main{padding:26px 0 10px}
 .ring .val{position:absolute;inset:0;display:grid;place-items:center;font:800 24px/1 Sarabun;font-variant-numeric:tabular-nums}
 .ring .nm{font-size:14px;font-weight:600;line-height:1.35}
 .ring .fr{font-size:12.5px;color:var(--soft)}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+.tabs button{border:1px solid var(--line);background:#fff;color:var(--soft);border-radius:99px;padding:7px 16px;font-weight:700;cursor:pointer;min-height:40px;transition:all .2s}
+.tabs button:hover{border-color:var(--blue);color:var(--navy)}
+.tabs button[aria-selected=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.tabs .n{font-weight:600;opacity:.7;margin-left:4px}
+.klist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:10px}
+.kr{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;animation:pop .5s both}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}}
+.kr .nm{font-size:14.5px;font-weight:600;line-height:1.4}
+.kr .pc{font:800 22px/1 Sarabun;font-variant-numeric:tabular-nums;text-align:right}
+.kr .pc small{font-size:13px}
+.kr .bar{grid-column:1/-1;height:8px;background:var(--ice);border-radius:9px;overflow:hidden}
+.kr .bar i{display:block;height:100%;width:0;border-radius:9px;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.kr .fr{grid-column:1/-1;font-size:12.5px;color:var(--soft);display:flex;justify-content:space-between;gap:8px}
+.tag{background:#fff4dc;color:#8a5a00;border-radius:6px;padding:0 6px;font-size:11.5px;font-weight:700;white-space:nowrap}
 footer{color:var(--soft);font-size:13px;padding:22px 0 34px;line-height:1.75}
 footer a{color:var(--navy)}
 </style>
 <section class="wrap">
  <div class="panel kpis reveal">
+  <h2>ผู้ป่วยโรคเรื้อรังรายใหม่ในปีงบประมาณ</h2>
+  <p class="note">ประชากรในเขตรับผิดชอบที่ได้รับการวินิจฉัยครั้งแรก (ราย)</p>
+  <div class="cbox sm"><canvas id="cNew" aria-label="กราฟผู้ป่วยรายใหม่"></canvas></div>
+ </div>
+ <div class="panel kpis reveal">
   <h2>ตัวชี้วัดสุขภาพของโรงพยาบาล</h2>
-  <p class="note">ผลงานสะสมตั้งแต่ต้นปีงบประมาณ เทียบกับกลุ่มเป้าหมาย · เขียว ≥80% · เหลือง ≥50% · แดง &lt;50%</p>
-  <div class="kgrid" id="kgrid"></div>
+  <p class="note">ผลงานสะสมตั้งแต่ต้นปีงบประมาณ เทียบกับกลุ่มเป้าหมาย · <span style="color:#1f8a5b">●</span> ≥80% <span style="color:#d08b12">●</span> 50–79% <span style="color:#c8443c">●</span> &lt;50% · ตัวชี้วัดที่มีป้าย “ยิ่งน้อยยิ่งดี” ใช้สีกลับกัน</p>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div id="klist" class="klist"></div>
  </div>
 </section>
 <footer class="wrap">
- แหล่งข้อมูล: <a href="https://opendata.moph.go.th/" target="_blank" rel="noopener">บริการข้อมูลเปิด สำนักงานปลัดกระทรวงสาธารณสุข</a> ประมวลผลจาก HDC (43 แฟ้ม) เฉพาะหน่วยบริการรหัส 11383 โรงพยาบาลสวี ·
- HDC ประมวลผลวันละครั้ง ตัวเลขจึงเปลี่ยนตามการส่งข้อมูลของโรงพยาบาล · ปีงบประมาณเริ่ม 1 ตุลาคม
+ แหล่งข้อมูล: <a href="https://opendata.moph.go.th/" target="_blank" rel="noopener">บริการข้อมูลเปิด สำนักงานปลัดกระทรวงสาธารณสุข</a> ประมวลผลจาก HDC (43 แฟ้ม) เฉพาะหน่วยบริการรหัส 11383 โรงพยาบาลสวี
 </footer>
 
 <script>
@@ -140,15 +161,48 @@ footer a{color:var(--navy)}
 const API = 'https://opendata.moph.go.th/api/report_data', PROVINCE = '86', HOSP = '11383';
 const MONTHS = ['10','11','12','01','02','03','04','05','06','07','08','09'];
 const MLABEL = ['ต.ค.','พ.ย.','ธ.ค.','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.'];
-const KPI = [
-  {t: 's_dm_screen', name: 'คัดกรองเบาหวาน (35 ปีขึ้นไป)'},
-  {t: 's_ht_screen', name: 'คัดกรองความดันโลหิตสูง (35 ปีขึ้นไป)'},
-  {t: 's_dm_control', name: 'ผู้ป่วยเบาหวานคุมน้ำตาลได้ดี'},
-  {t: 's_ht_control', name: 'ผู้ป่วยความดันคุมความดันได้ดี'},
-  {t: 's_dm_hba1c', name: 'ผู้ป่วยเบาหวานได้ตรวจ HbA1c'},
-  {t: 's_anc5', name: 'ฝากครรภ์ครบ 5 ครั้งตามเกณฑ์'},
-  {t: 's_postnatal', name: 'ดูแลมารดาหลังคลอดครบเกณฑ์'}
+const GROUPS = [
+ ['ncd','เบาหวาน ความดัน',[
+  ['s_dm_screen','คัดกรองเบาหวาน ประชากร 35 ปีขึ้นไป'],['s_ht_screen','คัดกรองความดันโลหิตสูง ประชากร 35 ปีขึ้นไป'],
+  ['s_dm_control','ผู้ป่วยเบาหวานควบคุมระดับน้ำตาลได้ดี'],['s_ht_control','ผู้ป่วยความดันโลหิตสูงควบคุมความดันได้ดี'],
+  ['s_dm_hba1c','ผู้ป่วยเบาหวานได้ตรวจ HbA1c อย่างน้อยปีละครั้ง'],['s_dm_visit','ผู้ป่วยเบาหวานมารับการรักษาต่อเนื่อง'],['s_ht_visit','ผู้ป่วยความดันมารับการรักษาต่อเนื่อง'],
+  ['s_dm_retina_kpi','ผู้ป่วยเบาหวานได้ตรวจภาวะแทรกซ้อนทางตา'],['s_dm_foot','ผู้ป่วยเบาหวานได้ตรวจภาวะแทรกซ้อนทางเท้า'],['s_dm_ckd1','ผู้ป่วยเบาหวานได้ตรวจภาวะแทรกซ้อนทางไต'],
+  ['s_ncd_ldl_n1','ผู้ป่วยเบาหวานได้ตรวจไขมัน LDL'],['s_ncd_ldl_n2','ผู้ป่วยเบาหวานคุม LDL ได้ตามเกณฑ์'],['s_kpi_cvd_risk','ผู้ป่วยเบาหวาน/ความดัน ได้ประเมินความเสี่ยงโรคหัวใจและหลอดเลือด (CVD Risk)'],
+  ['s_cvd_change20','ผู้ป่วยที่ CVD Risk ≥ 20% มีความเสี่ยงลดลง'],['s_ncd_screen_repleate1','กลุ่มสงสัยป่วยเบาหวานได้ตรวจยืนยัน'],['s_ht_screen_follow','กลุ่มสงสัยป่วยความดันได้ตรวจยืนยัน'],
+  ['s_home_bp','กลุ่มสงสัยป่วยความดันได้วัดความดันที่บ้าน'],['s_ncd_screen_repleate','กลุ่ม Pre-DM ได้ตรวจน้ำตาลซ้ำ'],['s_hosp_bp180_4','ผู้ป่วยนอกที่ความดัน ≥180/110 ได้รับการวินิจฉัย'],
+  ['s_dm_hypo','ผู้ป่วยเบาหวานเกิดภาวะแทรกซ้อนเฉียบพลัน',1],['s_pre_dm_diag','กลุ่ม Pre-DM ป่วยเป็นเบาหวานรายใหม่',1],['s_pre_ht_diag','กลุ่มเสี่ยงความดันป่วยเป็นความดันรายใหม่',1]]],
+ ['ckd','โรคไต',[
+  ['s_kpi_ckd_screen','ผู้ป่วยเบาหวาน/ความดัน ได้คัดกรองโรคไตเรื้อรัง'],['s_dm_ckd','ผู้ป่วยเบาหวานที่ยังไม่มีภาวะไตเสื่อม ได้ตรวจไต'],['s_kpi_ckd_bp','ผู้ป่วยไตเรื้อรัง ความดัน < 140/90'],
+  ['s_kpi_ckd_acei_arb','ผู้ป่วยไตเรื้อรังได้รับยา ACEi/ARB'],['s_dmht_ckd_acei_arb','ผู้ป่วยเบาหวาน/ความดันที่เป็นไตระยะ 1-4 ได้รับยา ACEi/ARB'],['s_kpi_ckd_statin','ผู้ป่วยไตกลุ่มเสี่ยงหัวใจได้รับยา Statin'],
+  ['s_kpi_ckd_hb','ผู้ป่วยไตเรื้อรัง ระดับ Hb ตามเกณฑ์'],['s_kpi_ckd_hba1c','ผู้ป่วยไตที่เป็นเบาหวาน HbA1c ตามเกณฑ์'],['s_kpi_ckd_urine_protein','ผู้ป่วยไตได้ตรวจโปรตีนในปัสสาวะ'],
+  ['s_kpi_ckd_serum_hco3','ผู้ป่วยไต ค่า HCO3 > 22 mEq/L'],['s_kpi_ckd_serum_po4','ผู้ป่วยไต ค่าฟอสเฟต ≤ 4.6 mg%'],['s_kpi_ckd_upcr','ผู้ป่วยไตได้ประเมิน UPCR'],
+  ['s_kpi_ckd_egfr','ผู้ป่วยไตเรื้อรัง ชะลอการลดลงของ eGFR ได้'],['s_dmht_ckd_egfr','ผู้ป่วยเบาหวาน/ความดันที่เป็นไตระยะ 3-4 ชะลอ eGFR ได้'],['s_kpi_ckd_incidence','ผู้ป่วยเบาหวาน/ความดัน เป็นโรคไตรายใหม่',1]]],
+ ['cvd','หัวใจ หลอดเลือด ปอด',[
+  ['s_kpi_stemi','ผู้ป่วย STEMI ได้รับการรักษาตามมาตรฐานเวลา'],['s_kpi_stemi_death','ผู้ป่วย STEMI เสียชีวิตในโรงพยาบาล',1],['s_i2025_ldl','ผู้ป่วยหลอดเลือดหัวใจ LDL < 100'],
+  ['s_i6069_ldl','ผู้ป่วยหลอดเลือดสมองตีบ LDL < 100'],['s_i6069imc','ผู้ป่วยหลอดเลือดสมองระยะกลางได้รับการดูแล (IMC)'],['s_i2025_ciga','ผู้ป่วยหลอดเลือดหัวใจที่สูบบุหรี่ เลิกได้สำเร็จ'],
+  ['s_i6069_ciga','ผู้ป่วยหลอดเลือดสมองที่สูบบุหรี่ เลิกได้สำเร็จ'],['s_asthma_admit','ผู้ป่วยโรคหืดกำเริบจนต้องนอนโรงพยาบาล',1]]],
+ ['mch','แม่และเด็ก',[
+  ['s_kpi_anc12','ฝากครรภ์ครั้งแรกภายใน 12 สัปดาห์'],['s_anc5','ฝากครรภ์ครบ 5 ครั้งตามเกณฑ์'],['s_anc8','ฝากครรภ์ครบ 8 ครั้งตามเกณฑ์'],['s_anc_quality','ได้รับบริการฝากครรภ์คุณภาพ'],
+  ['s_postnatal','หญิงหลังคลอดได้รับการดูแลครบ 3 ครั้ง'],['s_kpi_labor_fp_normal','หญิงอายุ < 20 ปี ได้คุมกำเนิดหลังคลอด/หลังแท้ง'],['s_kpi_labor_fp_semi_pm','หญิงอายุ < 20 ปี ได้คุมกำเนิดแบบกึ่งถาวร'],
+  ['s_st5_anc','หญิงตั้งครรภ์ได้คัดกรองความเครียด (ST-5)'],['s_2q_anc','หญิงตั้งครรภ์ได้คัดกรองซึมเศร้า (2Q)'],['s_anc_hl','หญิงตั้งครรภ์ได้ประเมินความรอบรู้ด้านสุขภาพ'],['s_preterm6','หญิงตั้งครรภ์ได้ตรวจวัดความยาวปากมดลูก'],
+  ['s_child','ทารกแรกเกิดน้ำหนักน้อยกว่า 2,500 กรัม',1],['s_stillbirth','ทารกเกิดไร้ชีพ',1],['s_death28th','ทารกแรกเกิดเสียชีวิตภายใน 28 วัน',1],
+  ['s_child_hct','เด็กอายุ 12 เดือน มีภาวะโลหิตจาง',1],['s_child4_hct','เด็กอายุ 5 ปี มีภาวะโลหิตจาง',1]]],
+ ['dental','สุขภาพช่องปาก',[
+  ['s_kpi_dental1','ประชากรในเขตใช้บริการทันตกรรม (ทุกสิทธิ)'],['s_kpi_dental3','ประชากรในเขตได้รับบริการส่งเสริมป้องกันทางทันตกรรม'],['s_kpi_dental5','ประชากรในเขตใช้บริการทันตกรรมเฉพาะทาง'],
+  ['s_kpi_dental17','หญิงตั้งครรภ์ได้ตรวจสุขภาพช่องปาก'],['s_kpi_dental62','หญิงตั้งครรภ์ได้ตรวจช่องปากและขัดทำความสะอาดฟัน'],['s_kpi_dental18','หญิงตั้งครรภ์ได้ฝึกแปรงฟัน'],
+  ['s_kpi_dental20','เด็ก 0-2 ปี ได้ตรวจสุขภาพช่องปาก'],['s_kpi_dental22','เด็ก 0-2 ปี ได้ทาฟลูออไรด์'],['s_kpi_dental21','ผู้ปกครองเด็ก 0-2 ปี ได้ฝึกแปรงฟัน'],
+  ['s_kpi_dental24','เด็ก 3-5 ปี ได้ตรวจช่องปาก'],['s_kpi_dental25','เด็ก 3-5 ปี ได้ทาฟลูออไรด์'],['s_kpi_dental27','เด็ก 6-12 ปี ได้ตรวจช่องปาก'],
+  ['s_kpi_dental63','เด็ก 4-12 ปี ได้ทาฟลูออไรด์'],['s_kpi_dental28','เด็ก 6 ปี ได้เคลือบหลุมร่องฟันแท้'],['s_kpi_dental64','เด็ก 6-12 ปี ได้เคลือบหลุมร่องฟันกรามแท้'],
+  ['s_dental_caries_free','เด็กอายุ 12 ปี ฟันดีไม่มีผุ'],['s_kpi_dental44','ประชาชน 15-59 ปี ได้รับบริการทันตกรรม'],['s_kpi_dental31','ผู้ป่วยเบาหวานได้คัดกรองสุขภาพช่องปาก'],['s_kpi_dental32','ผู้ป่วยเบาหวานได้รับบริการทันตกรรม'],
+  ['s_kpi_dental33','ผู้สูงอายุได้ตรวจช่องปาก'],['s_kpi_dental45','ผู้สูงอายุได้รับบริการทันตกรรม'],['s_kpi_dental40','ผู้สูงอายุมีฟันแท้ใช้งานได้ ≥ 20 ซี่'],['s_kpi_dental41','ผู้สูงอายุมีฟันหลังใช้งานได้ ≥ 4 คู่สบ'],
+  ['s_kpi_dental34','ผู้สูงอายุใส่ฟันเทียมตามความจำเป็น'],['s_kpi_dental54','ก่อนวัยสูงอายุ มีฟันแท้ใช้งานได้ ≥ 20 ซี่'],['s_kpi_dental58','ผู้พิการได้รับบริการสุขภาพช่องปาก'],
+  ['s_kpi_dental35','เด็ก 18 เดือน มีฟันน้ำนมผุ',1],['s_kpi_dental36','เด็ก 3 ปี มีฟันน้ำนมผุ',1],['s_kpi_dental37','เด็ก 6 ปี มีฟันแท้ผุ',1],['s_kpi_dental47','เด็ก 9 ปี มีฟันแท้ผุ',1],['s_kpi_dental38','เด็ก 12 ปี มีฟันแท้ผุ',1]]],
+ ['health','สุขภาพประชาชน',[
+  ['s_breast_screen','สตรี 30-70 ปี ได้คัดกรองมะเร็งเต้านม'],['s_2q_adl','ผู้สูงอายุได้คัดกรองซึมเศร้า (2Q)'],['s_st5_adl','ผู้สูงอายุได้คัดกรองความเครียด (ST-5)'],['s_aged4','ผู้สูงอายุที่มีภาวะถดถอย ได้จัดทำ Care Plan'],
+  ['s_f20visit6m','ผู้ป่วยจิตเภทได้รับการรักษาต่อเนื่องภายใน 6 เดือน'],['s_kpi_waist1859','วัยทำงาน 19-59 ปี มีรอบเอวปกติ'],['s_kpi_waist60c','ผู้สูงอายุ 60 ปีขึ้นไป มีรอบเอวปกติ'],
+  ['s_kpi_waist80','ผู้สูงอายุ 80 ปีขึ้นไป มีรอบเอวปกติ'],['s_kpi_bmi','วัยทำงาน 30-44 ปี มีดัชนีมวลกายปกติ'],['s_ttm32','สัดส่วนการสั่งจ่ายยาสมุนไพร ต่อการสั่งจ่ายยาทั้งหมด']]]
 ];
+const NEWCASE = [['s_dm_incidence','เบาหวาน'],['s_ht_incidence','ความดันโลหิตสูง'],['s_coronary_incidence','หัวใจและหลอดเลือด'],['s_copd_incidence','ปอดอุดกั้นเรื้อรัง'],['s_asthma_incidence','โรคหืด']];
 const TYPEAREA = [
   ['type1', 'อยู่จริง มีชื่อในทะเบียนบ้านในเขต', '#0f3a6b'],
   ['type3', 'อยู่จริง แต่ทะเบียนบ้านอยู่นอกเขต', '#2f7fd1'],
@@ -177,7 +231,7 @@ const cache = {}; let chain = Promise.resolve();
 function get(t, y) {
   const k = t + y;
   if (cache[k]) return cache[k];
-  const p = chain.then(() => new Promise(r => setTimeout(r, 220))).then(async () => {
+  const p = chain.then(() => new Promise(r => setTimeout(r, 300))).then(async () => {
     for (let i = 0; i < 3; i++) {
       const r = await fetch(API, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({tableName: t, year: String(y), province: PROVINCE, type: 'json'})}).catch(() => null);
       if (r && r.ok) { const j = await r.json(); return (j.data || []).filter(x => x.hospcode === HOSP); }
@@ -222,7 +276,7 @@ const tip = {backgroundColor: '#0f3a6b', padding: 10, titleFont: {weight: '700'}
 
 async function load() {
   const y = +$('year').value;
-  heroSkeleton(); $('kgrid').innerHTML = '';
+  heroSkeleton();
   $('status').textContent = `กำลังดึงข้อมูลปีงบประมาณ ${y} จาก HDC…`;
   const stamps = [];
   const stamp = rows => rows && rows.forEach(r => stamps.push(r.date_fz || r.date_com || ''));
@@ -282,26 +336,39 @@ async function load() {
     $('popLegend').innerHTML = TYPEAREA.map((x, i) => `<div><i style="background:${x[2]}"></i><span>${esc(x[1])}</span><span>${fmt(vals[i])}</span></div>`).join('') + `<div style="border-top:1px solid var(--line);padding-top:6px;margin-top:2px"><i style="background:#c9d6e6"></i><span>อยู่นอกเขต แต่เคยมารับบริการ (ไม่รวมในกราฟ)</span><span>${fmt(sum(pop, 'type4'))}</span></div>`;
   } else { setHero('pop', null); $('popLegend').innerHTML = ''; }
 
-  // ตัวชี้วัด
-  const C = 2 * Math.PI * 48;
-  $('kgrid').innerHTML = KPI.map((k, i) => `<div class="ring" id="k${i}"><div class="wrapc"><svg viewBox="0 0 118 118"><circle class="bg" cx="59" cy="59" r="48"/><circle class="fg" cx="59" cy="59" r="48" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg><div class="val"><span class="skel" style="width:50px;height:22px"></span></div></div><div class="nm">${esc(k.name)}</div><div class="fr">&nbsp;</div></div>`).join('');
-  await Promise.all(KPI.map(async (k, i) => {
-    const rows = await get(k.t, y); stamp(rows);
-    const box = $('k' + i); if (!box) return;
-    const T = rows ? sum(rows, 'target') : 0, R = rows ? sum(rows, 'result') : 0;
-    if (!T) { box.querySelector('.val').innerHTML = '<span style="font-size:14px;color:var(--soft)">ไม่มีข้อมูล</span>'; return; }
-    const p = R / T * 100, fg = box.querySelector('.fg');
-    fg.style.stroke = color(p); box.querySelector('.val').style.color = color(p);
-    requestAnimationFrame(() => fg.style.strokeDashoffset = C * (1 - Math.min(p, 100) / 100));
-    const v = box.querySelector('.val'); v.textContent = '0'; const sp = document.createElement('span'); v.replaceChildren(sp);
-    countUp(sp, p, 1); sp.insertAdjacentHTML('afterend', '<small style="font-size:14px">%</small>');
-    box.querySelector('.fr').textContent = `${fmt(R)} / ${fmt(T)} คน`;
-  }));
+  // ผู้ป่วยรายใหม่
+  const nc = await Promise.all(NEWCASE.map(([t]) => get(t, y)));
+  nc.forEach(stamp);
+  const ncv = nc.map(r => r ? sum(r, 'result') : 0);
+  chart('cNew', {type: 'bar', data: {labels: NEWCASE.map(x => x[1]), datasets: [{label: 'ผู้ป่วยรายใหม่ (ราย)', data: ncv, backgroundColor: ['#0f3a6b','#2f7fd1','#c8443c','#7cc0f2','#d8b45a'], borderRadius: 8, maxBarThickness: 46}]},
+    options: {indexAxis: 'y', maintainAspectRatio: false, animation: {duration: 1300, easing: 'easeOutQuart', delay: c => c.dataIndex * 120}, plugins: {legend: {display: false}, tooltip: tip}, scales: {x: gridOpt, y: {grid: {display: false}, ticks: {font: {weight: '700'}}}}}});
 
+  YEAR = y; showGroup(curGroup);
+  for (const g of GROUPS) for (const [t] of g[2]) get(t, y).then(stamp);
+  await Promise.all(GROUPS.flatMap(g => g[2].map(([t]) => get(t, y))));
   const st = stamps.filter(Boolean).sort().at(-1);
   $('status').innerHTML = st ? `HDC ประมวลผลล่าสุด <b>${thStamp(st)}</b> · ปีงบประมาณ ${y} (ต.ค. ${y - 1} – ก.ย. ${y})` : `ยังไม่มีข้อมูลปีงบประมาณ ${y}`;
 }
 
+
+let YEAR, curGroup = 'ncd';
+$('tabs').innerHTML = GROUPS.map(g => `<button role="tab" data-g="${g[0]}" aria-selected="${g[0] === curGroup}">${esc(g[1])}<span class="n">${g[2].length}</span></button>`).join('');
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; curGroup = b.dataset.g; [...$('tabs').children].forEach(x => x.setAttribute('aria-selected', x === b)); showGroup(curGroup); });
+function showGroup(id) {
+  const g = GROUPS.find(x => x[0] === id), y = YEAR;
+  $('klist').innerHTML = g[2].map(([t, name, rev], i) => `<div class="kr" id="kr_${t}" style="animation-delay:${i * 35}ms"><span class="nm">${esc(name)}${rev ? ' <span class="tag">ยิ่งน้อยยิ่งดี</span>' : ''}</span><span class="pc"><span class="skel" style="width:56px;height:22px"></span></span><span class="bar"><i></i></span><span class="fr"><span></span></span></div>`).join('');
+  g[2].forEach(([t, , rev]) => get(t, y).then(rows => {
+    if (YEAR !== y || curGroup !== id) return;
+    const el = $('kr_' + t); if (!el) return;
+    const T = rows ? sum(rows, 'target') : 0, R = rows ? sum(rows, 'result') : 0;
+    if (!T) { el.querySelector('.pc').innerHTML = '<span style="font-size:13px;color:var(--soft);font-weight:600">ยังไม่มีข้อมูล</span>'; return; }
+    const p = R / T * 100, c = rev ? (p <= 10 ? '#1f8a5b' : p <= 30 ? '#d08b12' : '#c8443c') : color(p);
+    const pc = el.querySelector('.pc'); pc.style.color = c; pc.innerHTML = '<span></span><small>%</small>';
+    countUp(pc.firstChild, p, 1);
+    const bar = el.querySelector('.bar i'); bar.style.background = c; requestAnimationFrame(() => requestAnimationFrame(() => bar.style.width = Math.min(p, 100) + '%'));
+    el.querySelector('.fr').innerHTML = `<span>ผลงาน ${fmt(R)} จากเป้าหมาย ${fmt(T)}</span>`;
+  }));
+}
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .12});
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 $('year').addEventListener('change', load);
