@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ITA โรงพยาบาลสวี</title>
+<meta name="claude:search" content="หน้าเผยแพร่ข้อมูลการประเมินคุณธรรมและความโปร่งใส (ITA) ของโรงพยาบาลสวี แยกตามปีงบประมาณและตัวชี้วัด EB/MOIT ค้นหาเอกสารและเปิดไฟล์หลักฐานได้ โทนน้ำเงินขาว">
+<link rel="icon" type="image/png" href="sawee-favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Chonburi&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#14263f;--soft:#5a6f8c;--navy:#0f3a6b;--sky:#3d8fd6;--ice:#e3eefa;--line:#d3e0ef;--gold:#d8b45a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Sarabun,system-ui,sans-serif}
+a{color:var(--navy)}
+.wrap{max-width:1000px;margin:auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:linear-gradient(150deg,#0a2747,#0f3a6b 60%,#2a6fb5);color:#fff;border-bottom:4px double var(--gold)}
+header .wrap{display:flex;gap:18px;align-items:center;padding-block:26px}
+header img{width:58px;height:auto;background:#fff;border-radius:12px;padding:6px}
+header h1{font:400 clamp(24px,4vw,34px)/1.2 Chonburi,serif;margin:0}
+header p{margin:2px 0 0;color:#cfe0f5;font-size:15px}
+</style>
+<header><div class="wrap">
+ <img src="sawee-favicon.png" alt="ตราโรงพยาบาลสวี">
+ <div><h1>ITA โรงพยาบาลสวี</h1><p>การประเมินคุณธรรมและความโปร่งใสในการดำเนินงานของหน่วยงานภาครัฐ (Integrity &amp; Transparency Assessment)</p></div>
+</div></header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:rgba(244,247,251,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:10px}
+.years{display:flex;gap:6px;overflow-x:auto;flex:1 1 auto}
+.years button{flex:none;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:8px 16px;font:600 15px Sarabun;cursor:pointer;min-height:40px}
+.years button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.search{flex:1 1 220px;display:flex}
+.search input{width:100%;font:16px Sarabun;padding:9px 14px;border:1px solid var(--line);border-radius:10px;min-height:40px}
+.search input:focus,.years button:focus-visible{outline:3px solid var(--sky);outline-offset:1px}
+</style>
+<div class="bar"><div class="wrap">
+ <div class="years" id="years" role="tablist" aria-label="ปีงบประมาณ"></div>
+ <label class="search"><input id="q" type="search" placeholder="ค้นหาชื่อเอกสารหรือหัวข้อ…" aria-label="ค้นหา"></label>
+</div></div>
+
+<style>
+main{padding:20px 0 40px}
+.sum{color:var(--soft);font-size:15px;margin:0 0 14px}
+.topic{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.topic>button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px;cursor:pointer}
+.topic>button:focus-visible{outline:3px solid var(--sky);outline-offset:-3px}
+.code{font:700 14px Sarabun;background:var(--ice);color:var(--navy);border-radius:8px;padding:4px 10px;white-space:nowrap}
+.tname{font-weight:600}
+.tname small{display:block;color:var(--soft);font-weight:400;font-size:14px}
+.cnt{color:var(--soft);font-size:14px;white-space:nowrap}
+.cnt::after{content:" ▾";display:inline-block;transition:transform .25s}
+.topic.open .cnt::after{transform:rotate(180deg)}
+.body{display:none;border-top:1px solid var(--line);padding:6px 16px 14px}
+.topic.open .body{display:block}
+.grp{font:700 14px Sarabun;color:var(--sky);margin:12px 0 4px}
+.file{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line);text-decoration:none;color:var(--ink)}
+.file:last-child{border-bottom:0}
+.file:hover .ft{color:var(--sky);text-decoration:underline}
+.file svg{width:24px;height:28px}
+.fd{color:var(--soft);font-size:13px;white-space:nowrap}
+.empty{text-align:center;color:var(--soft);padding:40px 0}
+footer{color:var(--soft);font-size:13px;text-align:center;padding:20px 0 30px}
+</style>
+<main class="wrap">
+ <p class="sum" id="sum">กำลังโหลดข้อมูล…</p>
+ <div id="list"></div>
+</main>
+<footer>โรงพยาบาลสวี จังหวัดชุมพร · ข้อมูล ITA ปีงบประมาณ 2562 เป็นต้นมา</footer>
+
+<script>
+{
+// ใส่ URL ของ Apps Script Web App หลัง Deploy (ว่างไว้ = ใช้ไฟล์ ita-data.json)
+const API = '';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const thDate = d => { if (!d) return ''; const m = d.match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return esc(d); const mon = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'].at(+m[2]-1); return `${+m[3]} ${mon} ${+m[1]+543}`; };
+const num = c => +(String(c).match(/\d+/) || [0])[0];
+const icon = '<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 1h12l6 6v19a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1z" fill="#fff" stroke="#c2413a" stroke-width="1.5"/><path d="M15 1v6h6" fill="none" stroke="#c2413a" stroke-width="1.5"/><rect x="4" y="15" width="16" height="7" rx="1.5" fill="#c2413a"/><text x="12" y="20.6" font-size="5.6" font-family="sans-serif" font-weight="700" fill="#fff" text-anchor="middle">PDF</text></svg>';
+let DATA = {items: [], topics: []}, year = '', open = new Set();
+const params = new URLSearchParams(location.search);
+
+function render() {
+  const q = $('q').value.trim().toLowerCase();
+  const names = Object.fromEntries(DATA.topics.map(t => [t.year + '|' + t.code, t.name]));
+  const items = DATA.items.filter(i => i.year === year && (!q || (i.title + ' ' + i.code + ' ' + (names[i.year+'|'+i.code]||'') + ' ' + i.period + ' ' + i.group).toLowerCase().includes(q)));
+  const by = {};
+  items.forEach(i => (by[i.code] ||= []).push(i));
+  const codes = Object.keys(by).sort((a, b) => (a.startsWith('EB') ? 0 : 1) - (b.startsWith('EB') ? 0 : 1) || num(a) - num(b));
+  $('sum').textContent = items.length ? `ปีงบประมาณ ${year} · ${codes.length} หัวข้อ · ${items.length} เอกสาร` : '';
+  $('list').innerHTML = codes.length ? codes.map(c => {
+    const list = by[c], name = names[year + '|' + c];
+    let g = '', rows = '';
+    list.forEach(i => {
+      const k = [i.period, i.group].filter(Boolean).join(' · ');
+      if (k !== g) { g = k; if (k) rows += `<div class="grp">${esc(k)}</div>`; }
+      rows += `<a class="file" href="${esc(i.url)}" target="_blank" rel="noopener">${icon}<span class="ft">${esc(i.title)}</span><span class="fd">${thDate(i.date)}</span></a>`;
+    });
+    const isOpen = q || open.has(c);
+    return `<section class="topic${isOpen ? ' open' : ''}" data-c="${esc(c)}"><button aria-expanded="${!!isOpen}"><span class="code">${esc(c)}</span><span class="tname">${esc(name || 'ตัวชี้วัด ' + c)}${name ? '' : '<small>หลักฐานประกอบตัวชี้วัด</small>'}</span><span class="cnt">${list.length} ไฟล์</span></button><div class="body">${rows}</div></section>`;
+  }).join('') : `<p class="empty">${q ? 'ไม่พบเอกสารที่ค้นหา' : 'ยังไม่มีข้อมูลในปีนี้'}</p>`;
+}
+
+function years() {
+  const ys = [...new Set(DATA.items.map(i => i.year))].sort().reverse();
+  if (!ys.includes(year)) year = ys.includes(params.get('y')) ? params.get('y') : ys[0] || '';
+  $('years').innerHTML = ys.map(y => `<button role="tab" aria-selected="${y === year}" class="${y === year ? 'on' : ''}" data-y="${y}">ปี ${y}</button>`).join('');
+}
+
+$('years').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; year = b.dataset.y; open.clear(); years(); render(); });
+$('list').addEventListener('click', e => { const b = e.target.closest('.topic>button'); if (!b) return; const c = b.parentNode.dataset.c; open.has(c) ? open.delete(c) : open.add(c); render(); });
+$('q').addEventListener('input', render);
+
+(async () => {
+  try {
+    const r = await fetch(API || 'ita-data.json', {cache: 'no-store'});
+    DATA = await r.json();
+  } catch (e) {
+    try { DATA = await (await fetch('ita-data.json')).json(); } catch (e2) { $('sum').textContent = 'โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่'; return; }
+  }
+  years(); render();
+})();
+}
+</script>
+</body>
+</html>

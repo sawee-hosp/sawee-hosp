@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>จัดการข้อมูล ITA โรงพยาบาลสวี</title>
+<meta name="claude:search" content="หน้าผู้ดูแลสำหรับเพิ่ม แก้ไข และลบเอกสาร ITA ของโรงพยาบาลสวี ต้องใส่รหัสผ่าน ข้อมูลเก็บใน Google Sheet">
+<link rel="icon" type="image/png" href="sawee-favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f7fb;--ink:#14263f;--soft:#5a6f8c;--navy:#0f3a6b;--sky:#3d8fd6;--line:#d3e0ef;--red:#c2413a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,system-ui,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:0 16px}
+header{background:var(--navy);color:#fff}
+header .wrap{display:flex;justify-content:space-between;align-items:center;padding-block:14px;gap:10px}
+header h1{font-size:20px;margin:0}
+button,input,select{font:16px Sarabun}
+button{border:0;border-radius:10px;padding:9px 16px;cursor:pointer;min-height:42px;font-weight:600}
+.pri{background:var(--navy);color:#fff}.sec{background:#fff;border:1px solid var(--line);color:var(--ink)}.del{background:#fff;color:var(--red);border:1px solid #f0c9c6}
+input,select{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;min-height:42px}
+:focus-visible{outline:3px solid var(--sky);outline-offset:1px}
+#login{max-width:380px;margin:12vh auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px}
+#login h2{margin:0 0 14px}
+.msg{min-height:22px;color:var(--red);font-size:14px;margin-top:8px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.tools>*{flex:0 0 auto}.tools input{flex:1 1 220px;width:auto}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#e8f0fa;font-size:14px}
+td a{color:var(--navy);word-break:break-all}
+td.act{white-space:nowrap}
+td.act button{min-height:34px;padding:4px 10px;font-size:14px}
+dialog{border:0;border-radius:16px;padding:0;width:min(640px,94vw)}
+dialog form{padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+dialog label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+dialog .full{grid-column:1/-1}
+dialog .row{display:flex;gap:10px;justify-content:flex-end}
+dialog::backdrop{background:rgba(10,39,71,.5)}
+.note{font-size:13px;color:var(--soft)}
+@media(max-width:700px){dialog form{grid-template-columns:1fr} .hide-s{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>จัดการข้อมูล ITA</h1><div><a href="ita.html" style="color:#cfe0f5">ดูหน้าเว็บ</a> &nbsp; <button class="sec" id="out" hidden>ออกจากระบบ</button></div></div></header>
+
+<section id="login">
+ <h2>เข้าสู่ระบบผู้ดูแล</h2>
+ <form id="lf"><input id="pw" type="password" autocomplete="current-password" placeholder="รหัสผ่าน" required><p class="msg" id="lmsg"></p><button class="pri" style="width:100%">เข้าสู่ระบบ</button></form>
+</section>
+
+<main class="wrap" id="app" hidden>
+ <div class="tools">
+  <select id="fy" aria-label="ปี"></select>
+  <input id="fq" type="search" placeholder="ค้นหา…" aria-label="ค้นหา">
+  <button class="sec" id="btnTopic">แก้ชื่อหัวข้อ</button>
+  <button class="pri" id="btnAdd">+ เพิ่มเอกสาร</button>
+ </div>
+ <p class="note" id="info"></p>
+ <table><thead><tr><th>ปี</th><th>หัวข้อ</th><th class="hide-s">ไตรมาส / กลุ่ม</th><th>ชื่อเอกสาร</th><th class="hide-s">วันที่</th><th></th></tr></thead><tbody id="tb"></tbody></table>
+</main>
+
+<dialog id="dlg"><form id="ef" method="dialog">
+ <h3 class="full" id="dtitle" style="margin:0">เพิ่มเอกสาร</h3>
+ <input type="hidden" id="e_id">
+ <label>ปีงบประมาณ<input id="e_year" required pattern="25\d\d" placeholder="2569"></label>
+ <label>รหัสหัวข้อ<input id="e_code" required placeholder="MOIT1 / EB5" list="codes"></label>
+ <label>ไตรมาส / รอบ<input id="e_period" placeholder="ไตรมาส 1 (ไม่บังคับ)"></label>
+ <label>กลุ่มย่อย<input id="e_group" placeholder="ไม่บังคับ"></label>
+ <label class="full">ชื่อเอกสาร<input id="e_title" required></label>
+ <label class="full">ลิงก์ไฟล์ (Google Drive หรือเว็บอื่น)<input id="e_url" type="url" required placeholder="https://drive.google.com/file/d/…/view"></label>
+ <label>วันที่เผยแพร่<input id="e_date" type="date"></label>
+ <p class="note full">ไฟล์ใน Google Drive ต้องตั้งแชร์เป็น "ทุกคนที่มีลิงก์ดูได้" ก่อน</p>
+ <p class="msg full" id="emsg"></p>
+ <div class="row full"><button type="button" class="sec" id="ecancel">ยกเลิก</button><button class="pri" id="esave" value="save">บันทึก</button></div>
+</form></dialog>
+
+<dialog id="tdlg"><form id="tf" method="dialog">
+ <h3 class="full" style="margin:0">ชื่อหัวข้อ (ตัวชี้วัด)</h3>
+ <label>ปี<input id="t_year" required></label>
+ <label>รหัส<input id="t_code" required list="codes"></label>
+ <label class="full">ชื่อหัวข้อ<input id="t_name" required></label>
+ <p class="msg full" id="tmsg"></p>
+ <div class="row full"><button type="button" class="sec" id="tcancel">ยกเลิก</button><button class="pri" value="save">บันทึก</button></div>
+</form></dialog>
+<datalist id="codes"></datalist>
+
+<script>
+{
+// URL ของ Apps Script Web App (ต้องใส่ก่อนใช้งานหน้าผู้ดูแล)
+const API = '';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let PW = '', DATA = {items: [], topics: []};
+try { PW = sessionStorage.getItem('ita_pw') || ''; } catch (e) {}
+
+const post = async body => {
+  const r = await fetch(API, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({...body, password: PW})});
+  return r.json();
+};
+const load = async () => { DATA = await (await fetch(API, {cache: 'no-store'})).json(); fill(); };
+
+function fill() {
+  const ys = [...new Set(DATA.items.map(i => i.year))].sort().reverse(), cur = $('fy').value;
+  $('fy').innerHTML = '<option value="">ทุกปี</option>' + ys.map(y => `<option>${y}</option>`).join('');
+  $('fy').value = ys.includes(cur) ? cur : (ys[0] || '');
+  $('codes').innerHTML = [...new Set(DATA.items.map(i => i.code))].map(c => `<option value="${esc(c)}">`).join('');
+  table();
+}
+function table() {
+  const y = $('fy').value, q = $('fq').value.trim().toLowerCase();
+  const rows = DATA.items.filter(i => (!y || i.year === y) && (!q || JSON.stringify(i).toLowerCase().includes(q)));
+  $('info').textContent = `${rows.length} รายการ`;
+  $('tb').innerHTML = rows.map(i => `<tr><td>${esc(i.year)}</td><td>${esc(i.code)}</td><td class="hide-s">${esc([i.period, i.group].filter(Boolean).join(' · '))}</td><td><a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.title)}</a></td><td class="hide-s">${esc(i.date)}</td><td class="act"><button class="sec" data-e="${esc(i.id)}">แก้ไข</button> <button class="del" data-d="${esc(i.id)}">ลบ</button></td></tr>`).join('');
+}
+
+function openEdit(it) {
+  $('dtitle').textContent = it ? 'แก้ไขเอกสาร' : 'เพิ่มเอกสาร';
+  ['id','year','code','period','group','title','url','date'].forEach(k => $('e_' + k).value = it ? (it[k] || '') : '');
+  if (!it) $('e_year').value = $('fy').value || '';
+  $('emsg').textContent = ''; $('dlg').showModal();
+}
+
+$('lf').addEventListener('submit', async e => {
+  e.preventDefault(); PW = $('pw').value; $('lmsg').textContent = 'กำลังตรวจสอบ…';
+  if (!API) { $('lmsg').textContent = 'ยังไม่ได้ตั้งค่า API ในไฟล์นี้'; return; }
+  try {
+    const r = await post({action: 'login'});
+    if (!r.ok) { $('lmsg').textContent = r.error || 'เข้าสู่ระบบไม่สำเร็จ'; return; }
+    try { sessionStorage.setItem('ita_pw', PW); } catch (e) {}
+    start();
+  } catch (err) { $('lmsg').textContent = 'เชื่อมต่อไม่ได้'; }
+});
+async function start() { $('login').hidden = true; $('app').hidden = false; $('out').hidden = false; $('pw').value = ''; await load(); }
+$('out').onclick = () => { try { sessionStorage.removeItem('ita_pw'); } catch (e) {} location.reload(); };
+$('fy').onchange = table; $('fq').oninput = table;
+$('btnAdd').onclick = () => openEdit(null);
+$('ecancel').onclick = () => $('dlg').close();
+$('tcancel').onclick = () => $('tdlg').close();
+$('tb').addEventListener('click', async e => {
+  const ed = e.target.dataset.e, dl = e.target.dataset.d;
+  if (ed) openEdit(DATA.items.find(i => String(i.id) === ed));
+  if (dl) {
+    const it = DATA.items.find(i => String(i.id) === dl);
+    if (!confirm(`ลบ "${it.title}" ?`)) return;
+    const r = await post({action: 'delete', id: dl}); if (!r.ok) return alert(r.error); await load();
+  }
+});
+$('ef').addEventListener('submit', async e => {
+  e.preventDefault(); $('emsg').textContent = 'กำลังบันทึก…';
+  const item = {}; ['id','year','code','period','group','title','url','date'].forEach(k => item[k] = $('e_' + k).value.trim());
+  item.code = item.code.toUpperCase();
+  const r = await post({action: 'save', item});
+  if (!r.ok) { $('emsg').textContent = r.error; return; }
+  $('dlg').close(); await load();
+});
+$('btnTopic').onclick = () => { $('t_year').value = $('fy').value; $('t_code').value = ''; $('t_name').value = ''; $('tmsg').textContent = ''; $('tdlg').showModal(); };
+$('t_code').oninput = () => { const t = DATA.topics.find(t => t.year === $('t_year').value && t.code === $('t_code').value.toUpperCase()); if (t) $('t_name').value = t.name; };
+$('tf').addEventListener('submit', async e => {
+  e.preventDefault(); $('tmsg').textContent = 'กำลังบันทึก…';
+  const r = await post({action: 'topic', topic: {year: $('t_year').value.trim(), code: $('t_code').value.trim().toUpperCase(), name: $('t_name').value.trim()}});
+  if (!r.ok) { $('tmsg').textContent = r.error; return; }
+  $('tdlg').close(); await load();
+});
+if (PW && API) start();
+}
+</script>
+</body>
+</html>
