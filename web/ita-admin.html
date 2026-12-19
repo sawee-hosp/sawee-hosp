@@ -81,6 +81,7 @@ dialog::backdrop{background:rgba(10,39,71,.5)}
  <label>ปี<input id="t_year" required></label>
  <label>รหัส<input id="t_code" required list="codes"></label>
  <label class="full">ชื่อหัวข้อ<input id="t_name" required></label>
+ <label class="full">ตัวชี้วัดหลัก (หัวกลุ่ม)<input id="t_group" placeholder="ตัวชี้วัดที่ 1 การเปิดเผยข้อมูล"></label>
  <p class="msg full" id="tmsg"></p>
  <div class="row full"><button type="button" class="sec" id="tcancel">ยกเลิก</button><button class="pri" value="save">บันทึก</button></div>
 </form></dialog>
@@ -89,7 +90,7 @@ dialog::backdrop{background:rgba(10,39,71,.5)}
 <script>
 {
 // URL ของ Apps Script Web App (ต้องใส่ก่อนใช้งานหน้าผู้ดูแล)
-const API = '';
+const API = 'https://script.google.com/macros/s/AKfycbzXP5UTYUWqnl1wedFWPm4PkacngiR91-1sn4XI2W-WW17wwKLhsVjtsO5h1mToXKQF/exec';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let PW = '', DATA = {items: [], topics: []};
@@ -155,11 +156,11 @@ $('ef').addEventListener('submit', async e => {
   if (!r.ok) { $('emsg').textContent = r.error; return; }
   $('dlg').close(); await load();
 });
-$('btnTopic').onclick = () => { $('t_year').value = $('fy').value; $('t_code').value = ''; $('t_name').value = ''; $('tmsg').textContent = ''; $('tdlg').showModal(); };
-$('t_code').oninput = () => { const t = DATA.topics.find(t => t.year === $('t_year').value && t.code === $('t_code').value.toUpperCase()); if (t) $('t_name').value = t.name; };
+$('btnTopic').onclick = () => { $('t_year').value = $('fy').value; $('t_code').value = ''; $('t_name').value = ''; $('t_group').value = ''; $('tmsg').textContent = ''; $('tdlg').showModal(); };
+$('t_code').oninput = () => { const t = DATA.topics.find(t => t.year === $('t_year').value && t.code === $('t_code').value.toUpperCase()); if (t) { $('t_name').value = t.name; $('t_group').value = t.group || ''; } };
 $('tf').addEventListener('submit', async e => {
   e.preventDefault(); $('tmsg').textContent = 'กำลังบันทึก…';
-  const r = await post({action: 'topic', topic: {year: $('t_year').value.trim(), code: $('t_code').value.trim().toUpperCase(), name: $('t_name').value.trim()}});
+  const r = await post({action: 'topic', topic: {year: $('t_year').value.trim(), code: $('t_code').value.trim().toUpperCase(), name: $('t_name').value.trim(), group: $('t_group').value.trim()}});
   if (!r.ok) { $('tmsg').textContent = r.error; return; }
   $('tdlg').close(); await load();
 });

@@ -66,6 +66,13 @@ main{padding:20px 0 40px}
 .file svg{width:24px;height:28px}
 .fd{color:var(--soft);font-size:13px;white-space:nowrap}
 .empty{text-align:center;color:var(--soft);padding:40px 0}
+.ind{font:700 17px Sarabun;color:var(--navy);margin:22px 0 10px;padding-left:10px;border-left:4px solid var(--gold)}
+.ind:first-child{margin-top:0}
+.nodoc .code{background:#eef1f5;color:#7b8aa0}
+.nodoc .cnt{color:#b0742a}
+.none{color:var(--soft);font-size:14px;margin:10px 0 4px}
+.mk{font-style:normal;font-size:12px;background:#fff3d6;color:#8a5a00;border-radius:6px;padding:1px 7px;margin-left:4px;white-space:nowrap}
+.nolink{cursor:default}
 footer{color:var(--soft);font-size:13px;text-align:center;padding:20px 0 30px}
 </style>
 <main class="wrap">
@@ -77,7 +84,7 @@ footer{color:var(--soft);font-size:13px;text-align:center;padding:20px 0 30px}
 <script>
 {
 // ใส่ URL ของ Apps Script Web App หลัง Deploy (ว่างไว้ = ใช้ไฟล์ ita-data.json)
-const API = '';
+const API = 'https://script.google.com/macros/s/AKfycbzXP5UTYUWqnl1wedFWPm4PkacngiR91-1sn4XI2W-WW17wwKLhsVjtsO5h1mToXKQF/exec';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const thDate = d => { if (!d) return ''; const m = d.match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return esc(d); const mon = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'].at(+m[2]-1); return `${+m[3]} ${mon} ${+m[1]+543}`; };
@@ -88,27 +95,37 @@ const params = new URLSearchParams(location.search);
 
 function render() {
   const q = $('q').value.trim().toLowerCase();
-  const names = Object.fromEntries(DATA.topics.map(t => [t.year + '|' + t.code, t.name]));
-  const items = DATA.items.filter(i => i.year === year && (!q || (i.title + ' ' + i.code + ' ' + (names[i.year+'|'+i.code]||'') + ' ' + i.period + ' ' + i.group).toLowerCase().includes(q)));
+  const tps = DATA.topics.filter(t => t.year === year);
+  const names = Object.fromEntries(tps.map(t => [t.code, t]));
+  const items = DATA.items.filter(i => i.year === year);
   const by = {};
   items.forEach(i => (by[i.code] ||= []).push(i));
-  const codes = Object.keys(by).sort((a, b) => (a.startsWith('EB') ? 0 : 1) - (b.startsWith('EB') ? 0 : 1) || num(a) - num(b));
-  $('sum').textContent = items.length ? `ปีงบประมาณ ${year} · ${codes.length} หัวข้อ · ${items.length} เอกสาร` : '';
-  $('list').innerHTML = codes.length ? codes.map(c => {
-    const list = by[c], name = names[year + '|' + c];
+  const codes = [...new Set([...tps.map(t => t.code), ...Object.keys(by)])].sort((a, b) => (a.startsWith('EB') ? 0 : 1) - (b.startsWith('EB') ? 0 : 1) || num(a) - num(b));
+  const hit = c => !q || (c + ' ' + (names[c]?.name || '') + ' ' + (by[c] || []).map(i => i.title + ' ' + i.period).join(' ')).toLowerCase().includes(q);
+  const shown = codes.filter(hit);
+  const nDocs = shown.reduce((s, c) => s + (by[c] || []).length, 0), nEmpty = shown.filter(c => !by[c]).length;
+  $('sum').textContent = codes.length ? `ปีงบประมาณ ${year} · ${shown.length} หัวข้อ · ${nDocs} เอกสาร` + (nEmpty ? ` · ยังไม่มีเอกสาร ${nEmpty} หัวข้อ` : '') : '';
+  let grp = null, html = '';
+  shown.forEach(c => {
+    const t = names[c] || {}, list = by[c] || [];
+    if ((t.group || '') !== grp) { grp = t.group || ''; if (grp) html += `<h2 class="ind">${esc(grp)}</h2>`; }
     let g = '', rows = '';
     list.forEach(i => {
       const k = [i.period, i.group].filter(Boolean).join(' · ');
       if (k !== g) { g = k; if (k) rows += `<div class="grp">${esc(k)}</div>`; }
-      rows += `<a class="file" href="${esc(i.url)}" target="_blank" rel="noopener">${icon}<span class="ft">${esc(i.title)}</span><span class="fd">${thDate(i.date)}</span></a>`;
+      const mock = /^\[ตัวอย่าง\]/.test(i.title), title = esc(i.title.replace(/^\[ตัวอย่าง\]\s*/, ''));
+      rows += i.url ? `<a class="file" href="${esc(i.url)}" target="_blank" rel="noopener">${icon}<span class="ft">${title}${mock ? ' <em class="mk">ตัวอย่าง</em>' : ''}</span><span class="fd">${thDate(i.date)}</span></a>`
+                    : `<div class="file nolink">${icon}<span class="ft">${title} <em class="mk">${mock ? 'ตัวอย่าง' : 'รอไฟล์'}</em></span><span class="fd">${thDate(i.date)}</span></div>`;
     });
+    if (!list.length) rows = '<p class="none">ยังไม่มีเอกสารเผยแพร่ในหัวข้อนี้</p>';
     const isOpen = q || open.has(c);
-    return `<section class="topic${isOpen ? ' open' : ''}" data-c="${esc(c)}"><button aria-expanded="${!!isOpen}"><span class="code">${esc(c)}</span><span class="tname">${esc(name || 'ตัวชี้วัด ' + c)}${name ? '' : '<small>หลักฐานประกอบตัวชี้วัด</small>'}</span><span class="cnt">${list.length} ไฟล์</span></button><div class="body">${rows}</div></section>`;
-  }).join('') : `<p class="empty">${q ? 'ไม่พบเอกสารที่ค้นหา' : 'ยังไม่มีข้อมูลในปีนี้'}</p>`;
+    html += `<section class="topic${isOpen ? ' open' : ''}${list.length ? '' : ' nodoc'}" data-c="${esc(c)}"><button aria-expanded="${!!isOpen}"><span class="code">${esc(c)}</span><span class="tname">${esc(t.name || 'ตัวชี้วัด ' + c)}</span><span class="cnt">${list.length ? list.length + ' ไฟล์' : 'ยังไม่มี'}</span></button><div class="body">${rows}</div></section>`;
+  });
+  $('list').innerHTML = html || `<p class="empty">${q ? 'ไม่พบเอกสารที่ค้นหา' : 'ยังไม่มีข้อมูลในปีนี้'}</p>`;
 }
 
 function years() {
-  const ys = [...new Set(DATA.items.map(i => i.year))].sort().reverse();
+  const ys = [...new Set([...DATA.items.map(i => i.year), ...DATA.topics.map(t => t.year)])].sort().reverse();
   if (!ys.includes(year)) year = ys.includes(params.get('y')) ? params.get('y') : ys[0] || '';
   $('years').innerHTML = ys.map(y => `<button role="tab" aria-selected="${y === year}" class="${y === year ? 'on' : ''}" data-y="${y}">ปี ${y}</button>`).join('');
 }
