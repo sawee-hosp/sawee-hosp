@@ -137,7 +137,7 @@ const ADMIN = {
   bulk: function (r) { return bulk_(r); },
   saveWork: function (r) { return saveWork_(r.work || {}); },
   setAwards: function (r) { return setAwards_(r.items || []); },
-  suggestMeta: function (r) { return suggestMeta_(r.id, !!r.ai); },
+  suggestMeta: function (r) { return suggestMeta_(r.id, !!r.ai, r.text); },
   mergeDup: function (r) { return mergeDup_(r.id, r.into, !!r.undo); },
   setGroup: function (r) { return setGroup_(r.primary, r.members || []); },
   setRole: function (r) { return setRole_(r.id, r.role); },
@@ -1351,10 +1351,10 @@ function aiExtract_(text, w) {
   const out = {}; ['title', 'authors', 'department', 'keywords', 'summary'].forEach(function (k) { if (o[k]) out[k] = str_(o[k]); });
   return out;
 }
-function suggestMeta_(id, ai) {
+function suggestMeta_(id, ai, given) {
   const w = findWork_(table_('Works').rows, id);
   if (!w) throw new Error('ไม่พบผลงาน');
-  const text = getText_(id);
+  const text = str_(given) || getText_(id);
   if (!text) throw new Error('ยังไม่มีข้อความ OCR ของไฟล์นี้ ลองกด "ทำ OCR ใหม่" ก่อน');
   return ai ? aiExtract_(text, w) : heuristics_(text);
 }

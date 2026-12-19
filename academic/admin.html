@@ -248,7 +248,7 @@ code{background:#eef3f7;border-radius:6px;padding:1px 6px;font-size:12.5px}
           <div class="grid2"><label class="f"><span>หน่วยงาน <button class="clip" data-clip="rvDept">📋</button></span><input class="in" id="rvDept" list="deptList"></label>
             <label class="f"><span>คำสำคัญ <button class="clip" data-clip="rvKw">📋</button></span><input class="in" id="rvKw"></label></div>
           <div class="grid2"><label class="f"><span>ประเภท</span><select class="in" id="rvCatSel"></select></label><label class="f"><span>ปี</span><input class="in" id="rvYearIn" maxlength="4"></label></div>
-          <label class="f"><span>บทสรุป (แสดงสาธารณะ) <button class="clip" data-clip="rvSum">📋 วาง</button></span><textarea class="in" id="rvSum" style="min-height:70px"></textarea></label>
+          <label class="f"><span>บทสรุป (แสดงสาธารณะ) <button class="clip" data-clip="rvSum">📋 วาง</button> <button type="button" class="clip" id="rvAi" title="ให้ AI สรุปและดึงคำสำคัญจากข้อความที่วางไว้">✨ AI สรุป + คำสำคัญ</button></span><textarea class="in" id="rvSum" style="min-height:70px"></textarea></label>
           <label class="f"><span>ข้อความเต็ม (ใช้ค้นหา/อ่านเนื้อหา) <span><span class="muted" id="rvLen"></span> <button class="clip" data-clip="rvText" data-append="1">📋 ต่อท้าย</button></span></span><textarea class="in" id="rvText" style="min-height:120px;font-size:13.5px"></textarea></label>
           <div class="grid2"><label class="f"><span>สิทธิ์การเข้าถึง</span><select class="in" id="rvAcc"></select></label><div class="checks" style="align-self:end"><label><input type="checkbox" id="rvPub"> เผยแพร่</label></div></div>
           <div class="row"><button class="btn primary" id="rvSaveNext">✓ ตรวจแล้ว & ถัดไป</button><button class="btn" id="rvSave">บันทึก</button><button class="btn" id="rvSkip">ข้าม</button><button class="btn danger" id="rvHide">ซ่อน (ไม่ใช่ผลงาน)</button></div>
@@ -989,6 +989,7 @@ function bindReview(){
   });
   Q('#btnAudit').addEventListener('click',runAudit);
   Q('#rvExtract').addEventListener('click',rvExtract);
+  Q('#rvAi').addEventListener('click',rvAi);
   Q('#rvAuto').addEventListener('click',rvAutoGroup);
   Q('#v-review').addEventListener('change',function(e){const r=e.target.closest('[data-role]');if(r)rvRole(r.dataset.role,r.value);});
 }
@@ -1085,6 +1086,18 @@ async function rvRole(id,role){
   busy(true,'กำลังบันทึก…');
   try{W=await call('setRole',{id:id,role:role});busy(false);const cur=RV.cur&&RV.cur.id;rvFilter();const n=RV.list.findIndex(function(x){return x.id===cur;});rvShow(n>=0?n:RV.i);toast('บันทึกบทบาทไฟล์แล้ว');}
   catch(e){busy(false);toast(msg(e),true);}
+}
+async function rvAi(e){
+  if(e)e.preventDefault();if(!RV.cur)return;
+  const text=(Q('#rvPaste').value||'').trim();
+  busy(true,'AI กำลังสรุป…');
+  let m;try{m=await call('suggestMeta',{id:RV.cur.id,ai:true,text:text});}
+  catch(err){busy(false);const t=msg(err);return toast(/API key/.test(t)?'ยังไม่ได้ใส่ Gemini API key — ไปที่เมนู ตั้งค่า':t,true);}
+  busy(false);
+  if(m.summary)Q('#rvSum').value=m.summary;
+  if(m.keywords)Q('#rvKw').value=m.keywords;
+  ['rvTitle:title','rvAuthors:authors','rvDept:department'].forEach(function(x){const a=x.split(':');if(m[a[1]]&&!Q('#'+a[0]).value.trim())Q('#'+a[0]).value=m[a[1]];});
+  toast(m.summary||m.keywords?'AI เติมบทสรุป/คำสำคัญแล้ว — ตรวจทานก่อนบันทึก':'AI ไม่พบข้อมูลพอจะสรุป',!(m.summary||m.keywords));
 }
 async function rvAutoGroup(){
   busy(true,'กำลังตรวจโฟลเดอร์…');
