@@ -882,7 +882,7 @@ function diagnose_() {
   });
   add('ซิงก์อัตโนมัติ', function () { return hasTrigger_() ? 'เปิด (ทุก 1 ชั่วโมง)' : 'ปิดอยู่'; });
   add('URL ของ Web app', function () { const u = ScriptApp.getService().getUrl(); return u || 'ยังไม่ได้ Deploy เป็น Web app'; });
-  add('AI (Gemini)', function () { return prop_('GEMINI_KEY') ? 'มี API key · ' + (prop_('GEMINI_MODEL') || 'gemini-2.5-flash') : 'ไม่ได้ใช้'; });
+  add('AI (Gemini)', function () { return prop_('GEMINI_KEY') ? 'มี API key · ' + (prop_('GEMINI_MODEL') || (/^xai-/.test(prop_('GEMINI_KEY')) ? 'grok-4' : 'gemini-2.5-flash')) : 'ไม่ได้ใช้'; });
   const w = table_('Works').rows;
   add('ผลงานที่เผยแพร่แล้ว', function () { const n = w.filter(isListed_).length; return n ? n + ' รายการ' : false; });
   add('OCR ผิดพลาดค้างอยู่', function () { const n = w.filter(function (x) { return str_(x.ocrStatus) === 'error'; }).length; return n ? false : 'ไม่มี'; });
@@ -1335,11 +1335,26 @@ function heuristics_(text) {
   return o;
 }
 function aiExtract_(text, w) {
-  const key = prop_('GEMINI_KEY'), model = prop_('GEMINI_MODEL') || 'gemini-2.5-flash';
+  const key = prop_('GEMINI_KEY');
   if (!key) throw new Error('ยังไม่ได้ตั้ง API key');
+  const isGrok = /^xai-/.test(key) || /^grok/i.test(str_(prop_('GEMINI_MODEL')));
+  let model = prop_('GEMINI_MODEL') || (isGrok ? 'grok-4' : 'gemini-2.5-flash');
+  if (isGrok && !/^grok/i.test(model)) model = 'grok-4';
   const prompt = 'อ่านข้อความจากโปสเตอร์/เอกสารผลงานวิชาการของโรงพยาบาลด้านล่าง แล้วตอบเป็น JSON เท่านั้น มีคีย์: title (ชื่อผลงาน), authors (ชื่อผู้จัดทำ คั่นด้วยจุลภาค), ' +
     'department (หน่วยงาน), keywords (คำสำคัญ 3-6 คำ คั่นด้วยจุลภาค), summary (บทสรุปภาษาไทย 2-4 ประโยค ห้ามมีข้อมูลที่ระบุตัวผู้ป่วย) ' +
     'ถ้าไม่พบให้ใส่ "" ห้ามแต่งข้อมูลเอง\nชื่อไฟล์: ' + w.fileName + '\nข้อความ:\n' + clip_(text, 12000);
+  if (isGrok) {
+    const g = UrlFetchApp.fetch('https://api.x.ai/v1/chat/completions', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + key },
+      payload: JSON.stringify({ model: model, temperature: 0.2, response_format: { type: 'json_object' }, messages: [{ role: 'user', content: prompt }] })
+    });
+    if (g.getResponseCode() >= 300) throw new Error('Grok ' + g.getResponseCode() + ': ' + clip_(g.getContentText(), 150));
+    const gj = JSON.parse(g.getContentText());
+    const gt = gj.choices && gj.choices[0] && gj.choices[0].message && gj.choices[0].message.content;
+    const go = JSON.parse(String(gt || '{}').replace(/^\s*```(json)?|```\s*$/g, ''));
+    const gout = {}; ['title', 'authors', 'department', 'keywords', 'summary'].forEach(function (k) { if (go[k]) gout[k] = str_(go[k]); });
+    return gout;
+  }
   const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key), {
     method: 'post', contentType: 'application/json', muteHttpExceptions: true,
     payload: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2, responseMimeType: 'application/json' } })
