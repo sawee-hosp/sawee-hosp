@@ -854,7 +854,7 @@ function dashboard_(r) {
   let quota = 0; try { quota = MailApp.getRemainingDailyQuota(); } catch (e) { }
   return {
     years: years, kpi: k, byCat: byCat, byMonth: stats.byMonth, top: top, autoSync: hasTrigger_(), mailQuota: quota,
-    useAI: bool_(st.useAI), aiReady: !!prop_('GEMINI_KEY'), siteUrl: st.siteUrl, verifiedUsers: table_('Visitors').rows.length,
+    useAI: bool_(st.useAI), aiReady: aiReady_(), siteUrl: st.siteUrl, verifiedUsers: table_('Visitors').rows.length,
     calls: callsRows_().map(function (c) { return { callId: c.callId, year: c.year, title: c.title, status: callStatus_(c), closes: c.closes, resultsPublic: c.resultsPublic }; }),
     version: VERSION
   };
@@ -882,7 +882,7 @@ function diagnose_() {
   });
   add('ซิงก์อัตโนมัติ', function () { return hasTrigger_() ? 'เปิด (ทุก 1 ชั่วโมง)' : 'ปิดอยู่'; });
   add('URL ของ Web app', function () { const u = ScriptApp.getService().getUrl(); return u || 'ยังไม่ได้ Deploy เป็น Web app'; });
-  add('AI (Gemini)', function () { return prop_('GEMINI_KEY') ? 'มี API key · ' + (prop_('GEMINI_MODEL') || (/^xai-/.test(prop_('GEMINI_KEY')) ? 'grok-4' : 'gemini-2.5-flash')) : 'ไม่ได้ใช้'; });
+  add('AI', function () { const k = aiKeys_(); const l = []; if (k.gemini) l.push('Gemini (' + (prop_('GEMINI_OK') || 'auto') + ')'); if (k.xai) l.push('Grok'); if (k.claude) l.push('Claude'); return l.length ? l.join(' → ') : 'ไม่ได้ใช้'; });
   const w = table_('Works').rows;
   add('ผลงานที่เผยแพร่แล้ว', function () { const n = w.filter(isListed_).length; return n ? n + ' รายการ' : false; });
   add('OCR ผิดพลาดค้างอยู่', function () { const n = w.filter(function (x) { return str_(x.ocrStatus) === 'error'; }).length; return n ? false : 'ไม่มี'; });
@@ -1250,7 +1250,7 @@ function ocrOne_(id) {
   if (status === 'done' && text && !bool_(w.locked)) {
     meta = heuristics_(text);
     const st = settings_();
-    if (bool_(st.useAI) && prop_('GEMINI_KEY')) { try { meta = Object.assign(meta, aiExtract_(text, w)); } catch (e) { note = (note ? note + ' · ' : '') + 'AI: ' + clip_(e.message, 80); } }
+    if (bool_(st.useAI) && aiReady_()) { try { meta = Object.assign(meta, aiExtract_(text, w)); } catch (e) { note = (note ? note + ' · ' : '') + 'AI: ' + clip_(e.message, 80); } }
   }
   mutate_('Works', function (rows) {
     const x = findWork_(rows, id); if (!x) return;
@@ -1334,37 +1334,118 @@ function heuristics_(text) {
   }
   return o;
 }
-function aiExtract_(text, w) {
-  const key = prop_('GEMINI_KEY');
-  if (!key) throw new Error('ยังไม่ได้ตั้ง API key');
-  const isGrok = /^xai-/.test(key) || /^grok/i.test(str_(prop_('GEMINI_MODEL')));
-  let model = prop_('GEMINI_MODEL') || (isGrok ? 'grok-4' : 'gemini-2.5-flash');
-  if (isGrok && !/^grok/i.test(model)) model = 'grok-4';
-  const prompt = 'อ่านข้อความจากโปสเตอร์/เอกสารผลงานวิชาการของโรงพยาบาลด้านล่าง แล้วตอบเป็น JSON เท่านั้น มีคีย์: title (ชื่อผลงาน), authors (ชื่อผู้จัดทำ คั่นด้วยจุลภาค), ' +
-    'department (หน่วยงาน), keywords (คำสำคัญ 3-6 คำ คั่นด้วยจุลภาค), summary (บทสรุปภาษาไทย 2-4 ประโยค ห้ามมีข้อมูลที่ระบุตัวผู้ป่วย) ' +
-    'ถ้าไม่พบให้ใส่ "" ห้ามแต่งข้อมูลเอง\nชื่อไฟล์: ' + w.fileName + '\nข้อความ:\n' + clip_(text, 12000);
-  if (isGrok) {
-    const g = UrlFetchApp.fetch('https://api.x.ai/v1/chat/completions', {
-      method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + key },
-      payload: JSON.stringify({ model: model, temperature: 0.2, response_format: { type: 'json_object' }, messages: [{ role: 'user', content: prompt }] })
-    });
-    if (g.getResponseCode() >= 300) throw new Error('Grok ' + g.getResponseCode() + ': ' + clip_(g.getContentText(), 150));
-    const gj = JSON.parse(g.getContentText());
-    const gt = gj.choices && gj.choices[0] && gj.choices[0].message && gj.choices[0].message.content;
-    const go = JSON.parse(String(gt || '{}').replace(/^\s*```(json)?|```\s*$/g, ''));
-    const gout = {}; ['title', 'authors', 'department', 'keywords', 'summary'].forEach(function (k) { if (go[k]) gout[k] = str_(go[k]); });
-    return gout;
-  }
-  const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(key), {
-    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-    payload: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2, responseMimeType: 'application/json' } })
+/* ============================================================
+ *  AI: Gemini (เลือกรุ่นที่ใช้ได้อัตโนมัติ) → Grok → Claude
+ *  key แยกเก็บใน Script Properties: GEMINI_KEY, XAI_KEY, ANTHROPIC_KEY
+ *  ข้ามตัวที่ไม่มี key · ขึ้นข้อผิดพลาดเฉพาะเมื่อทุกตัวไม่ผ่าน
+ * ============================================================ */
+function aiKeys_() {
+  const k = { gemini: '', xai: '', claude: '' };
+  [prop_('GEMINI_KEY'), prop_('XAI_KEY'), prop_('ANTHROPIC_KEY')].forEach(function (v) {
+    v = str_(v); if (!v) return;
+    if (/^xai-/.test(v)) k.xai = k.xai || v; else if (/^sk-ant-/.test(v)) k.claude = k.claude || v; else k.gemini = k.gemini || v;
   });
-  if (r.getResponseCode() >= 300) throw new Error('Gemini ' + r.getResponseCode());
-  const j = JSON.parse(r.getContentText());
-  const t = j.candidates && j.candidates[0] && j.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join('');
-  const o = JSON.parse(String(t || '{}').replace(/^```json|```$/g, ''));
-  const out = {}; ['title', 'authors', 'department', 'keywords', 'summary'].forEach(function (k) { if (o[k]) out[k] = str_(o[k]); });
+  return k;
+}
+function aiReady_() { const k = aiKeys_(); return !!(k.gemini || k.xai || k.claude); }
+function aiPrompt_(text, w) {
+  return 'อ่านข้อความจากโปสเตอร์/เอกสารผลงานวิชาการของโรงพยาบาลด้านล่าง แล้วตอบเป็น JSON เท่านั้น มีคีย์: title (ชื่อผลงาน), authors (ชื่อผู้จัดทำ คั่นด้วยจุลภาค), ' +
+    'department (หน่วยงาน), keywords (คำสำคัญ 3-6 คำ คั่นด้วยจุลภาค), summary (บทสรุปภาษาไทย 2-4 ประโยค ห้ามมีข้อมูลที่ระบุตัวผู้ป่วย) ' +
+    'ถ้าไม่พบให้ใส่ "" ห้ามแต่งข้อมูลเอง\nชื่อไฟล์: ' + str_(w.fileName) + '\nข้อความ:\n' + clip_(text, 12000);
+}
+function aiParse_(t) {
+  t = String(t || '').replace(/^\s*```(json)?/i, '').replace(/```\s*$/, '');
+  const m = t.match(/\{[\s\S]*\}/); const o = JSON.parse(m ? m[0] : '{}');
+  const out = {}; ['title', 'authors', 'department', 'keywords', 'summary'].forEach(function (k) { if (o[k]) out[k] = Array.isArray(o[k]) ? o[k].join(', ') : str_(o[k]); });
   return out;
+}
+function http_(url, opt) {
+  opt.muteHttpExceptions = true; opt.contentType = 'application/json';
+  const r = UrlFetchApp.fetch(url, opt), c = r.getResponseCode(), body = r.getContentText();
+  if (c >= 300) { const e = new Error(c + ' ' + clip_(body.replace(/\s+/g, ' '), 120)); e.code = c; throw e; }
+  return JSON.parse(body);
+}
+/** รายชื่อรุ่น Gemini ที่ key นี้ใช้ generateContent ได้ เรียงจากรุ่น flash ใหม่สุด (cache 6 ชม.) */
+function geminiModels_(key) {
+  const c = cache_(), hit = c.get('gemModels');
+  if (hit) return JSON.parse(hit);
+  const j = http_('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=' + encodeURIComponent(key), { method: 'get' });
+  const list = (j.models || []).filter(function (m) {
+    const n = String(m.name || '');
+    return (m.supportedGenerationMethods || []).indexOf('generateContent') >= 0 && /gemini/.test(n) && !/(tts|image|embed|live|audio|vision|thinking-exp|learnlm)/i.test(n);
+  }).map(function (m) { return String(m.name).replace(/^models\//, ''); });
+  function score(n) {
+    const v = (n.match(/gemini-(\d+(?:\.\d+)?)/) || [0, 0])[1];
+    let s = Number(v) * 100;
+    if (/flash-lite/.test(n)) s += 20; else if (/flash/.test(n)) s += 40; else if (/pro/.test(n)) s += 5;
+    if (/latest/.test(n)) s += 3; if (/preview|exp/.test(n)) s -= 30;
+    return s;
+  }
+  list.sort(function (a, b) { return score(b) - score(a); });
+  c.put('gemModels', JSON.stringify(list.slice(0, 6)), 21600);
+  return list.slice(0, 6);
+}
+function tryGemini_(key, prompt) {
+  const fixed = str_(prop_('GEMINI_MODEL')), ok = str_(prop_('GEMINI_OK'));
+  let models = [];
+  if (fixed && !/^grok|^claude/i.test(fixed)) models.push(fixed);
+  if (ok) models.push(ok);
+  try { models = models.concat(geminiModels_(key)); } catch (e) { if (e.code === 400 || e.code === 403) throw e; }
+  models = models.concat(['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash']);
+  const seen = {}, errs = [];
+  for (let i = 0; i < models.length && errs.length < 5; i++) {
+    const m = models[i]; if (!m || seen[m]) continue; seen[m] = 1;
+    try {
+      const j = http_('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(m) + ':generateContent?key=' + encodeURIComponent(key), {
+        method: 'post', payload: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2, responseMimeType: 'application/json' } }) });
+      const t = j.candidates && j.candidates[0] && j.candidates[0].content && (j.candidates[0].content.parts || []).map(function (p) { return p.text || ''; }).join('');
+      const out = aiParse_(t);
+      if (m !== ok) setProp_('GEMINI_OK', m);
+      out._ai = 'Gemini ' + m; return out;
+    } catch (e) {
+      errs.push(m + ': ' + e.message);
+      if (e.code === 400 && /API key/i.test(e.message)) break;
+      if (e.code === 401 || e.code === 403) break;
+    }
+  }
+  if (ok && seen[ok]) setProp_('GEMINI_OK', null);
+  throw new Error('Gemini — ' + errs.join(' | '));
+}
+function tryGrok_(key, prompt) {
+  const fixed = str_(prop_('GEMINI_MODEL'));
+  const models = (/^grok/i.test(fixed) ? [fixed] : []).concat(['grok-4-fast-non-reasoning', 'grok-4', 'grok-3-mini']);
+  const errs = [];
+  for (let i = 0; i < models.length; i++) {
+    try {
+      const j = http_('https://api.x.ai/v1/chat/completions', { method: 'post', headers: { Authorization: 'Bearer ' + key },
+        payload: JSON.stringify({ model: models[i], temperature: 0.2, messages: [{ role: 'user', content: prompt }] }) });
+      const out = aiParse_(j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content);
+      out._ai = 'Grok ' + models[i]; return out;
+    } catch (e) { errs.push(models[i] + ': ' + e.message); if (e.code === 401 || e.code === 402 || e.code === 403 || e.code === 429) break; }
+  }
+  throw new Error('Grok — ' + errs.join(' | '));
+}
+function tryClaude_(key, prompt) {
+  const models = ['claude-haiku-5-5', 'claude-sonnet-5-5'], errs = [];
+  for (let i = 0; i < models.length; i++) {
+    try {
+      const j = http_('https://api.anthropic.com/v1/messages', { method: 'post',
+        headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+        payload: JSON.stringify({ model: models[i], max_tokens: 1500, messages: [{ role: 'user', content: prompt }] }) });
+      const out = aiParse_((j.content || []).map(function (c) { return c.text || ''; }).join(''));
+      out._ai = 'Claude ' + models[i]; return out;
+    } catch (e) { errs.push(models[i] + ': ' + e.message); if (e.code === 401 || e.code === 403 || e.code === 429) break; }
+  }
+  throw new Error('Claude — ' + errs.join(' | '));
+}
+function aiExtract_(text, w) {
+  const k = aiKeys_();
+  if (!k.gemini && !k.xai && !k.claude) throw new Error('ยังไม่ได้ตั้ง API key');
+  const prompt = aiPrompt_(text, w), errs = [];
+  if (k.gemini) { try { return tryGemini_(k.gemini, prompt); } catch (e) { errs.push(e.message); } }
+  if (k.xai) { try { return tryGrok_(k.xai, prompt); } catch (e) { errs.push(e.message); } }
+  if (k.claude) { try { return tryClaude_(k.claude, prompt); } catch (e) { errs.push(e.message); } }
+  throw new Error('AI ใช้ไม่ได้ทุกตัว: ' + errs.join(' ‖ '));
 }
 function suggestMeta_(id, ai, given) {
   const w = findWork_(table_('Works').rows, id);
@@ -1543,7 +1624,7 @@ function hideWork_(id, hide) {
  * ============================================================ */
 function getSettingsAdmin_() {
   let url = ''; try { url = ScriptApp.getService().getUrl(); } catch (e) { }
-  return { settings: settings_(), aiKey: !!prop_('GEMINI_KEY'), aiModel: prop_('GEMINI_MODEL') || 'gemini-2.5-flash', url: url, version: VERSION };
+  return { settings: settings_(), aiKey: aiReady_(), aiKeys: (function () { const k = aiKeys_(); return { gemini: !!k.gemini, grok: !!k.xai, claude: !!k.claude }; })(), aiModel: prop_('GEMINI_MODEL') || '', url: url, version: VERSION };
 }
 function saveSettings_(o) {
   const keys = Object.keys(DEFAULT_SETTINGS);
@@ -1560,8 +1641,9 @@ function saveSettings_(o) {
 }
 function setAiKey_(key, model) {
   key = str_(key); model = str_(model);
-  if (key === '-') setProp_('GEMINI_KEY', null); else if (key) setProp_('GEMINI_KEY', key);
-  if (model) setProp_('GEMINI_MODEL', model);
+  if (key === '-') { ['GEMINI_KEY', 'XAI_KEY', 'ANTHROPIC_KEY', 'GEMINI_OK'].forEach(function (x) { setProp_(x, null); }); }
+  else if (key) { setProp_(/^xai-/.test(key) ? 'XAI_KEY' : /^sk-ant-/.test(key) ? 'ANTHROPIC_KEY' : 'GEMINI_KEY', key); setProp_('GEMINI_OK', null); cache_().remove('gemModels'); }
+  setProp_('GEMINI_MODEL', /^auto$/i.test(model) ? '' : model);
   return true;
 }
 

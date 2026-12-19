@@ -331,8 +331,8 @@ code{background:#eef3f7;border-radius:6px;padding:1px 6px;font-size:12.5px}
       </div>
       <div class="card"><h3>AI ช่วยสกัดข้อมูล (ไม่บังคับ)</h3>
         <p class="muted">ข้อความจากเอกสารจะถูกส่งไปประมวลผลที่ Google Gemini API ใช้เฉพาะเมื่อได้รับอนุญาตจากโรงพยาบาล และไม่ควรใช้กับเอกสารที่มีข้อมูลผู้ป่วย<br>สถานะ: <b id="aiState"></b></p>
-        <div class="grid2"><label class="f"><span>API key: Gemini หรือ Grok (xai-…) (พิมพ์ - เพื่อลบ)</span><input id="aiKey" class="in" type="password" autocomplete="off"></label>
-          <label class="f"><span>ชื่อโมเดล</span><input id="aiModel" class="in"></label></div>
+        <div class="grid2"><label class="f"><span>API key — วางทีละตัว: Gemini (AIza…) / Grok (xai-…) / Claude (sk-ant-…) · พิมพ์ - เพื่อลบทั้งหมด</span><input id="aiKey" class="in" type="password" autocomplete="off"></label>
+          <label class="f"><span>ชื่อโมเดล (เว้นว่าง = เลือกอัตโนมัติ)</span><input id="aiModel" class="in" placeholder="อัตโนมัติ"></label></div>
         <button class="btn" id="aiSave">บันทึก API key</button>
       </div>
       <div class="card"><h3>ลิงก์ระบบ</h3><div id="links" class="muted"></div></div>
@@ -1097,7 +1097,7 @@ async function rvAi(e){
   if(m.summary)Q('#rvSum').value=m.summary;
   if(m.keywords)Q('#rvKw').value=m.keywords;
   ['rvTitle:title','rvAuthors:authors','rvDept:department'].forEach(function(x){const a=x.split(':');if(m[a[1]]&&!Q('#'+a[0]).value.trim())Q('#'+a[0]).value=m[a[1]];});
-  toast(m.summary||m.keywords?'AI เติมบทสรุป/คำสำคัญแล้ว — ตรวจทานก่อนบันทึก':'AI ไม่พบข้อมูลพอจะสรุป',!(m.summary||m.keywords));
+  toast(m.summary||m.keywords?'AI ('+(m._ai||'')+') เติมบทสรุป/คำสำคัญแล้ว — ตรวจทานก่อนบันทึก':'AI ไม่พบข้อมูลพอจะสรุป',!(m.summary||m.keywords));
 }
 async function rvAutoGroup(){
   busy(true,'กำลังตรวจโฟลเดอร์…');
@@ -1324,7 +1324,7 @@ async function loadSettings(){
   try{
     const r=await call('getSettings');SETTINGS=r.settings||{};AI_READY=!!r.aiKey;
     document.querySelectorAll('[data-set]').forEach(function(el){const v=SETTINGS[el.dataset.set];if(el.type==='checkbox')el.checked=bool(v);else el.value=v==null?'':v;});
-    Q('#aiState').textContent=r.aiKey?'ตั้ง API key แล้ว':'ยังไม่ได้ตั้ง API key';Q('#aiModel').value=r.aiModel||'';
+    Q('#aiState').textContent=r.aiKey?('ลำดับที่ใช้: '+[r.aiKeys&&r.aiKeys.gemini?'Gemini':'',r.aiKeys&&r.aiKeys.grok?'Grok':'',r.aiKeys&&r.aiKeys.claude?'Claude':''].filter(String).join(' → ')):'ยังไม่ได้ตั้ง API key';Q('#aiModel').value=r.aiModel||'';
     const u=r.url||API_URL,site=SETTINGS.siteUrl||'';
     Q('#links').innerHTML=(site?'หน้าเว็บสาธารณะ: <a href="'+esc(site)+'" target="_blank" rel="noopener">'+esc(site)+'</a><br>':'')+
       'ลิงก์ส่งผลงานโดยตรง: <code>'+esc((site||'')+'?submit')+'</code><br>ลิงก์ติดตามสถานะ: <code>'+esc((site||'')+'?mine')+'</code><br>'+
