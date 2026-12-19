@@ -873,6 +873,7 @@ function renderWork(tab){
   const p=Q('#wPane');
   if(tab==='overview'){p.innerHTML=overviewHtml(w);return;}
   if(tab==='cite'){p.innerHTML=citeHtml(w);bindCite(w);return;}
+  if(tab!=='text'&&w.posterOnly&&w.viewerUrl){renderDoc(w);return;}
   const gate=gateHtml(w);
   if(gate){p.innerHTML=gate;return;}
   if(tab==='text')renderText(w);else renderDoc(w);
@@ -901,7 +902,7 @@ function overviewHtml(w){
     '<dt>ลิงก์ถาวร</dt><dd><a href="'+esc(permalink(w))+'">เปิดลิงก์ผลงาน</a> · <a href="#" onclick="copyText(permalink(S.detail),\'คัดลอกลิงก์ถาวรของผลงานแล้ว\');return false">คัดลอกลิงก์</a></dd></dl>'+
     (kw.length?'<h3 class="h3">คำสำคัญ</h3><div class="kw">'+kw.map(function(k){return '<button data-kw="'+esc(k)+'">'+esc(k)+'</button>';}).join('')+'</div>':'')+
     '<div class="ov-actions">'+(w.canRead?'<button class="btn dark" data-tab-go="doc">ดูเอกสาร / โปสเตอร์</button><button class="btn line" data-tab-go="text">อ่านเนื้อหา</button>':
-    (w.needVerify?'<button class="btn dark" data-verify>ยืนยันอีเมลเพื่ออ่านฉบับเต็ม</button>':''))+'<button class="btn line" data-tab-go="cite">อ้างอิงผลงานนี้</button></div>';
+    (w.needVerify?(w.posterOnly?'<button class="btn dark" data-tab-go="doc">ดูโปสเตอร์</button>':'')+'<button class="btn '+(w.posterOnly?'line':'dark')+'" data-verify>ยืนยันอีเมลเพื่ออ่านเนื้อหาเต็ม</button>':''))+'<button class="btn line" data-tab-go="cite">อ้างอิงผลงานนี้</button></div>';
 }
 function renderText(w){
   const p=Q('#wPane');
@@ -921,7 +922,7 @@ function renderDoc(w){
   const p=Q('#wPane');
   if(!w.viewerUrl){p.innerHTML='<div class="lock"><h3>ยังไม่มีเอกสารสำหรับเปิดดู</h3><p>ผู้ดูแลระบบกำลังเตรียมไฟล์สำหรับแสดงผล กรุณาลองใหม่ภายหลัง</p></div>';return;}
   const kind=w.kind==='image'?'ภาพโปสเตอร์':(w.kind==='doc'?'เอกสาร':'PDF');
-  p.innerHTML='<div class="doc-bar"><span>'+kind+' · เปิดดูผ่าน Google Drive</span><span><a class="btn small dark" href="'+esc(w.openUrl)+'" target="_blank" rel="noopener">เปิดเต็มจอ ↗</a> '+
+  p.innerHTML='<div class="doc-bar"><span>'+kind+' · เปิดดูผ่าน Google Drive</span><span>'+(w.openUrl?'<a class="btn small dark" href="'+esc(w.openUrl)+'" target="_blank" rel="noopener">เปิดเต็มจอ ↗</a> ':'<button class="btn small dark" data-verify>ยืนยันอีเมลเพื่ออ่านเนื้อหาเต็ม</button> ')+
     (w.downloadUrl?'<a class="btn small line" href="'+esc(w.downloadUrl)+'" target="_blank" rel="noopener">ดาวน์โหลด</a>':'')+'</span></div>'+
     '<iframe class="viewer" title="'+esc(w.title)+'" src="'+esc(w.viewerUrl)+'" allow="autoplay; fullscreen" loading="lazy"></iframe><p class="note" style="margin-top:12px">ไฟล์ขนาดใหญ่อาจใช้เวลาโหลดสักครู่ หากไม่แสดงให้กด "เปิดเต็มจอ"</p>';
   if(!S.opened[w.id]){S.opened[w.id]=1;api('open',{id:w.id,session:S.session,visitor:S.visitor}).catch(function(){});}

@@ -475,6 +475,8 @@ function workDetail_(r) {
   o.canRead = ok;
   o.needVerify = str_(w.access) === 'verified' && !ok;
   if (str_(w.access) !== 'filename_only') o.abstract = str_(w.abstract);
+  // ระดับ "ยืนยันอีเมล": ดูโปสเตอร์/PDF ได้ (preview เท่านั้น) แต่เนื้อหาเต็ม (ข้อความ) ต้องยืนยันอีเมลก่อน
+  if (!ok && o.needVerify && str_(w.viewId)) { o.viewerUrl = 'https://drive.google.com/file/d/' + str_(w.viewId) + '/preview'; o.posterOnly = true; }
   if (ok) {
     o.text = getText_(w.id);
     if (str_(w.viewId)) {
@@ -1350,7 +1352,7 @@ function aiKeys_() {
 function aiReady_() { const k = aiKeys_(); return !!(k.gemini || k.xai || k.claude); }
 function aiPrompt_(text, w) {
   return 'อ่านข้อความจากโปสเตอร์/เอกสารผลงานวิชาการของโรงพยาบาลด้านล่าง แล้วตอบเป็น JSON เท่านั้น มีคีย์: title (ชื่อผลงาน), authors (ชื่อผู้จัดทำ คั่นด้วยจุลภาค), ' +
-    'department (หน่วยงาน), keywords (คำสำคัญ 3-6 คำ คั่นด้วยจุลภาค), summary (บทสรุปภาษาไทย 2-4 ประโยค ห้ามมีข้อมูลที่ระบุตัวผู้ป่วย) ' +
+    'department (หน่วยงาน), keywords (คำสำคัญ 3-6 คำ คั่นด้วยจุลภาค), summary (บทสรุปภาษาไทยยาว 1-2 ย่อหน้า ประมาณ 6-10 ประโยค ครอบคลุม: ที่มา/ปัญหาและวัตถุประสงค์, วิธีดำเนินการ (methodology: รูปแบบการศึกษา กลุ่มตัวอย่าง ระยะเวลา เครื่องมือ ขั้นตอน/สิ่งที่ทำ วิธีวัดผล), ผลลัพธ์ (results: ระบุตัวเลข ร้อยละ ก่อน-หลัง ค่าทางสถิติ ตามที่มีในเอกสาร), และข้อสรุป/การนำไปใช้ · ใช้เฉพาะข้อมูลที่มีในเอกสาร ห้ามแต่งตัวเลข · ห้ามมีข้อมูลที่ระบุตัวผู้ป่วย) ' +
     'ถ้าไม่พบให้ใส่ "" ห้ามแต่งข้อมูลเอง\nชื่อไฟล์: ' + str_(w.fileName) + '\nข้อความ:\n' + clip_(text, 12000);
 }
 function aiParse_(t) {
