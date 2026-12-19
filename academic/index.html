@@ -7,9 +7,9 @@
 <meta name="description" content="คลังสืบค้นผลงานวิชาการ การพัฒนาคุณภาพ (CQI) งานวิจัย R2R นวัตกรรม และ Photo voice ของโรงพยาบาลสวี จังหวัดชุมพร พร้อมรูปแบบการอ้างอิง ประกาศผลรางวัล และระบบส่งผลงาน">
 <meta property="og:title" content="คลังผลงานวิชาการ · มหกรรมวิชาการ โรงพยาบาลสวี">
 <meta property="og:description" content="สืบค้น อ่าน และอ้างอิงผลงานวิชาการของโรงพยาบาลสวี">
-<meta property="og:image" content="../hosp_logo.png">
+<meta property="og:image" content="../web/sawee-logo.png">
 <meta name="theme-color" content="#0b2540">
-<link rel="icon" href="../hosp_logo.png">
+<link rel="icon" href="../web/sawee-logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -274,7 +274,7 @@ mark{background:#ffe08a;padding:0 2px;border-radius:3px;color:inherit}
 </head>
 <body>
 <header class="topbar"><div class="in">
-  <button class="brand" data-go="#top"><img id="logo" src="../hosp_logo.png" alt="" onerror="this.style.visibility='hidden'"><span><b id="hName">โรงพยาบาลสวี</b><small>คลังผลงานวิชาการ · Academic Repository</small></span></button>
+  <button class="brand" data-go="#top"><img id="logo" src="../web/sawee-logo.png" alt="" onerror="this.style.visibility='hidden'"><span><b id="hName">โรงพยาบาลสวี</b><small>คลังผลงานวิชาการ · Academic Repository</small></span></button>
   <nav class="nav">
     <button class="hide-m" data-go="#gallery">คลังผลงาน</button>
     <button class="hide-m" data-go="#awards">ประกาศผล</button>
@@ -571,7 +571,6 @@ async function init(){
 }
 function applySettings(){
   const s=S.settings;
-  if(s.logoUrl)Q('#logo').src=s.logoUrl;
   if(s.hospitalName){Q('#hName').textContent=s.hospitalName;Q('#fName').textContent=s.hospitalName;document.title='คลังผลงานวิชาการ · '+(s.eventTitle||'มหกรรมวิชาการ')+' '+s.hospitalName;}
   if(s.eventTitle)Q('#evTitle').textContent=s.eventTitle;
   if(s.eventSubtitle)Q('#evSub').textContent=s.eventSubtitle;
@@ -899,7 +898,7 @@ function overviewHtml(w){
     (w.department?'<dt>หน่วยงาน</dt><dd>'+esc(w.department)+'</dd>':'')+(w.authors?'<dt>ผู้จัดทำ</dt><dd>'+esc(w.authors)+'</dd>':'')+
     (w.award?'<dt>รางวัล</dt><dd>'+esc(w.award)+'</dd>':'')+
     '<dt>การเข้าถึง</dt><dd><span class="acc '+esc(w.access)+'">'+(ACC[w.access]||'')+'</span></dd>'+
-    '<dt>ลิงก์ถาวร</dt><dd><a href="'+esc(permalink(w))+'">'+esc(permalink(w))+'</a></dd></dl>'+
+    '<dt>ลิงก์ถาวร</dt><dd><a href="'+esc(permalink(w))+'">เปิดลิงก์ผลงาน</a> · <a href="#" onclick="copyText(permalink(S.detail),\'คัดลอกลิงก์ถาวรของผลงานแล้ว\');return false">คัดลอกลิงก์</a></dd></dl>'+
     (kw.length?'<h3 class="h3">คำสำคัญ</h3><div class="kw">'+kw.map(function(k){return '<button data-kw="'+esc(k)+'">'+esc(k)+'</button>';}).join('')+'</div>':'')+
     '<div class="ov-actions">'+(w.canRead?'<button class="btn dark" data-tab-go="doc">ดูเอกสาร / โปสเตอร์</button><button class="btn line" data-tab-go="text">อ่านเนื้อหา</button>':
     (w.needVerify?'<button class="btn dark" data-verify>ยืนยันอีเมลเพื่ออ่านฉบับเต็ม</button>':''))+'<button class="btn line" data-tab-go="cite">อ้างอิงผลงานนี้</button></div>';
