@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>จัดการประกาศ โรงพยาบาลสวี</title>
+<meta name="claude:search" content="หน้าสำหรับเจ้าหน้าที่โรงพยาบาลสวี เข้าสู่ระบบเพื่อเพิ่ม แก้ไข ปักหมุด หรือลบประกาศที่แสดงบนหน้าแรกของเว็บไซต์">
+<link rel="icon" type="image/png" href="sawee-favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Chonburi&family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f7fc;--card:#fff;--ink:#132640;--soft:#5b6f8b;--navy:#0f3a6b;--blue:#2f7fd1;--ice:#e6eff9;--line:#d8e3f0;--gold:#d8b45a;--red:#c8443c;--green:#1f8a5b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Sarabun,system-ui,sans-serif}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:980px;margin:auto;padding:0 18px}
+header{background:linear-gradient(140deg,#08223f,#0f3a6b 55%,#2a73bd);color:#fff;border-bottom:4px double var(--gold)}
+header .wrap{display:flex;align-items:center;gap:14px;padding-block:18px;flex-wrap:wrap}
+header img{width:46px;background:#fff;border-radius:12px;padding:5px}
+header h1{margin:0;font:400 22px/1.2 Chonburi,serif}
+header a,header button{margin-left:auto;color:#fff;text-decoration:none;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:7px 16px;font-weight:700;cursor:pointer;min-height:40px}
+header .out{margin-left:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.btn{border:0;border-radius:12px;padding:10px 18px;font-weight:700;cursor:pointer;min-height:44px;background:var(--navy);color:#fff}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btn.red{background:#fff;color:var(--red);border:1px solid #f0c9c6}
+.btn:disabled{opacity:.6;cursor:wait}
+label{display:grid;gap:4px;font-weight:600;font-size:14.5px}
+input,select{padding:10px 12px;border:1px solid var(--line);border-radius:12px;min-height:44px;background:#fff;width:100%}
+.msg{font-size:14.5px;min-height:1.4em;margin:8px 0 0}
+.msg.err{color:var(--red)}.msg.ok{color:var(--green)}
+</style>
+</head>
+<body>
+<header><div class="wrap"><img src="sawee-favicon.png" alt=""><h1>จัดการประกาศ</h1><a href="news.html">ดูหน้าประกาศ</a><button class="out" id="logout" hidden>ออกจากระบบ</button></div></header>
+
+<style>
+#login{max-width:400px;margin:60px auto}
+#login h2{margin:0 0 4px;font-size:21px}
+#login p{margin:0 0 16px;color:var(--soft);font-size:14.5px}
+#login form{display:grid;gap:12px}
+</style>
+<section id="login" class="card">
+ <h2>เข้าสู่ระบบเจ้าหน้าที่</h2>
+ <p>ใช้รหัสผ่านเดียวกับระบบ ITA</p>
+ <form id="lf"><label>รหัสผ่าน<input id="pw" type="password" autocomplete="current-password" required></label><button class="btn" id="lb">เข้าสู่ระบบ</button></form>
+ <p class="msg" id="lmsg"></p>
+</section>
+
+<style>
+#app{padding:22px 0 40px;display:grid;gap:18px}
+.form{display:grid;grid-template-columns:170px 1fr;gap:12px}
+.form .full{grid-column:1/-1}
+.form h2{grid-column:1/-1;margin:0;font-size:19px}
+.acts{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chk{display:flex;align-items:center;gap:8px;font-weight:600}
+.chk input{width:20px;height:20px;min-height:0}
+@media(max-width:620px){.form{grid-template-columns:1fr}}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.bar input{flex:1 1 220px}
+.rows{display:grid;gap:8px}
+.r{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.r .d{font-size:13.5px;color:var(--soft);font-weight:600}
+.r .t{font-weight:600;line-height:1.45}
+.r .ty{font-size:12.5px;color:var(--soft)}
+.r .b{display:flex;gap:6px}
+.r .b button{min-height:38px;padding:6px 12px;font-size:14px}
+.pinb{color:var(--gold);font-weight:800}
+@media(max-width:620px){.r{grid-template-columns:1fr}.r .b{justify-content:flex-end}}
+</style>
+<main id="app" class="wrap" hidden>
+ <form class="card form" id="f">
+  <h2 id="ftitle">เพิ่มประกาศใหม่</h2>
+  <label>วันที่ประกาศ<input id="f_date" type="date" required></label>
+  <label>ประเภท<select id="f_type"></select></label>
+  <label class="full">ชื่อประกาศ<input id="f_title" required maxlength="400" placeholder="เช่น ประกวดราคาซื้อรถพยาบาล โรงพยาบาลสวี"></label>
+  <label class="full">ลิงก์เอกสาร (Google Drive หรือเว็บอื่น)<input id="f_url" type="url" required placeholder="https://drive.google.com/file/d/..."></label>
+  <div class="acts">
+   <label class="chk"><input id="f_pin" type="checkbox"> ปักหมุดไว้บนสุด</label>
+   <span style="flex:1"></span>
+   <button type="button" class="btn ghost" id="cancel" hidden>ยกเลิกการแก้ไข</button>
+   <button class="btn" id="save">บันทึกประกาศ</button>
+  </div>
+  <p class="msg full" id="fmsg"></p>
+ </form>
+ <section class="card">
+  <div class="bar"><input id="q" type="search" placeholder="ค้นหาประกาศ" aria-label="ค้นหาประกาศ"><span id="n" style="color:var(--soft);font-size:14px"></span></div>
+  <div class="rows" id="rows"></div>
+ </section>
+</main>
+
+<script>
+{
+const API = 'https://script.google.com/macros/s/AKfycbzXP5UTYUWqnl1wedFWPm4PkacngiR91-1sn4XI2W-WW17wwKLhsVjtsO5h1mToXKQF/exec';
+const TYPES = ['ประกวดราคา/จัดซื้อจัดจ้าง','แผนจัดซื้อจัดจ้าง','ผู้ชนะ/ผลการพิจารณา','ยกเลิก','รับสมัครงาน','ประกาศทั่วไป'];
+const MON = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const thDate = d => { const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[3]} ${MON[m[2] - 1]} ${+m[1] + 543}` : d; };
+const today = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
+$('f_type').innerHTML = TYPES.map(t => `<option>${t}</option>`).join('');
+let pw = sessionStorage.getItem('ita_pw') || '', items = [], editId = '';
+
+async function post(body) {
+  const r = await fetch(API, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({...body, password: pw})});
+  return r.json();
+}
+function msg(id, text, ok) { const el = $(id); el.textContent = text; el.className = 'msg' + (id === 'fmsg' ? ' full' : '') + (text ? (ok ? ' ok' : ' err') : ''); }
+
+async function login(e) {
+  e && e.preventDefault();
+  if (e) pw = $('pw').value;
+  if (!pw) return;
+  $('lb').disabled = true; msg('lmsg', 'กำลังตรวจสอบ…', true);
+  try {
+    const j = await post({action: 'login'});
+    if (!j.ok) throw new Error(j.error || 'เข้าสู่ระบบไม่สำเร็จ');
+    sessionStorage.setItem('ita_pw', pw);
+    $('login').hidden = true; $('app').hidden = false; $('logout').hidden = false;
+    reset(); await reload();
+  } catch (err) { msg('lmsg', err.message); pw = ''; sessionStorage.removeItem('ita_pw'); }
+  $('lb').disabled = false;
+}
+
+async function reload() {
+  $('rows').innerHTML = '<p style="color:var(--soft)">กำลังโหลด…</p>';
+  try { const j = await (await fetch(API + '?sheet=ann&t=' + Date.now())).json(); items = ('topics' in j) ? [] : (j.items || []); }
+  catch (e) { items = []; }
+  items.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  list();
+}
+
+function list() {
+  const q = $('q').value.trim().toLowerCase();
+  const rows = items.filter(x => !q || (x.title + x.type).toLowerCase().includes(q));
+  $('n').textContent = `${rows.length} รายการ`;
+  $('rows').innerHTML = rows.length ? rows.map(x => `<div class="r"><span class="d">${esc(thDate(x.date))}</span>
+    <div><div class="t">${String(x.pin) === '1' ? '<span class="pinb">★ </span>' : ''}<a href="${/^https?:/.test(x.url) ? esc(x.url) : '#'}" target="_blank" rel="noopener">${esc(x.title)}</a></div><div class="ty">${esc(x.type)}</div></div>
+    <div class="b"><button class="btn ghost" data-e="${esc(x.id)}">แก้ไข</button><button class="btn red" data-d="${esc(x.id)}">ลบ</button></div></div>`).join('')
+    : '<p style="color:var(--soft)">ยังไม่มีประกาศ (ถ้าเพิ่งตั้งค่า ให้รันฟังก์ชัน setupAnn ใน Apps Script ก่อน)</p>';
+}
+
+function reset() {
+  editId = ''; $('f').reset(); $('f_date').value = today(); $('ftitle').textContent = 'เพิ่มประกาศใหม่';
+  $('cancel').hidden = true; $('save').textContent = 'บันทึกประกาศ'; msg('fmsg', '');
+}
+
+$('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const item = {id: editId, date: $('f_date').value, type: $('f_type').value, title: $('f_title').value.trim(), url: $('f_url').value.trim(), pin: $('f_pin').checked ? '1' : ''};
+  $('save').disabled = true; msg('fmsg', 'กำลังบันทึก…', true);
+  try {
+    const j = await post({action: 'annSave', item});
+    if (!j.ok) throw new Error(j.error || 'บันทึกไม่สำเร็จ');
+    const was = editId; reset(); msg('fmsg', was ? 'แก้ไขประกาศแล้ว' : 'เพิ่มประกาศแล้ว', true); await reload();
+  } catch (err) { msg('fmsg', err.message); }
+  $('save').disabled = false;
+});
+
+$('rows').addEventListener('click', async e => {
+  const ed = e.target.closest('[data-e]'), del = e.target.closest('[data-d]');
+  if (ed) {
+    const x = items.find(i => i.id === ed.dataset.e); if (!x) return;
+    editId = x.id; $('f_date').value = String(x.date).slice(0, 10); $('f_type').value = TYPES.includes(x.type) ? x.type : 'ประกาศทั่วไป';
+    $('f_title').value = x.title; $('f_url').value = x.url; $('f_pin').checked = String(x.pin) === '1';
+    $('ftitle').textContent = 'แก้ไขประกาศ'; $('save').textContent = 'บันทึกการแก้ไข'; $('cancel').hidden = false; msg('fmsg', '');
+    $('f').scrollIntoView({behavior: 'smooth'});
+  }
+  if (del) {
+    const x = items.find(i => i.id === del.dataset.d); if (!x) return;
+    if (!confirm('ลบประกาศนี้?\n\n' + x.title)) return;
+    del.disabled = true;
+    try { const j = await post({action: 'annDelete', id: x.id}); if (!j.ok) throw new Error(j.error); await reload(); }
+    catch (err) { alert('ลบไม่สำเร็จ: ' + err.message); del.disabled = false; }
+  }
+});
+
+$('cancel').addEventListener('click', reset);
+$('q').addEventListener('input', list);
+$('lf').addEventListener('submit', login);
+$('logout').addEventListener('click', () => { sessionStorage.removeItem('ita_pw'); location.reload(); });
+if (pw) login();
+}
+</script>
+</body>
+</html>

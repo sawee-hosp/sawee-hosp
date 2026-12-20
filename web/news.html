@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ประกาศ โรงพยาบาลสวี</title>
+<meta name="claude:search" content="ประกาศของโรงพยาบาลสวี จังหวัดชุมพร ทั้งแผนจัดซื้อจัดจ้าง ประกวดราคา ประกาศผู้ชนะการเสนอราคา ประกาศยกเลิก และประกาศทั่วไป ค้นหาและกรองตามประเภทหรือปีได้ พร้อมลิงก์เอกสาร">
+<link rel="icon" type="image/png" href="sawee-favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Chonburi&family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f7fc;--card:#fff;--ink:#132640;--soft:#5b6f8b;--navy:#0f3a6b;--blue:#2f7fd1;--ice:#e6eff9;--line:#d8e3f0;--gold:#d8b45a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Sarabun,system-ui,sans-serif}
+.wrap{max-width:1080px;margin:auto;padding:0 18px}
+a{color:inherit}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;overflow:hidden;background:linear-gradient(140deg,#08223f 0%,#0f3a6b 50%,#2a73bd 100%);color:#fff;border-bottom:4px double var(--gold)}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 20%,rgba(255,255,255,.14),transparent 40%),radial-gradient(circle at 10% 110%,rgba(216,180,90,.25),transparent 45%)}
+.hero .wrap{position:relative;display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding-block:28px 30px}
+.hero img{width:60px;background:#fff;border-radius:14px;padding:6px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.hero h1{margin:0;font:400 clamp(24px,4.2vw,34px)/1.2 Chonburi,serif}
+.hero p{margin:4px 0 0;color:#cfe0f5;font-size:15px}
+.admin{margin-left:auto;display:inline-flex;align-items:center;gap:7px;color:#fff;text-decoration:none;font-weight:700;font-size:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:99px;padding:8px 16px;min-height:42px;transition:background .2s}
+.admin:hover{background:rgba(255,255,255,.22)}
+.admin svg{width:16px;height:16px}
+</style>
+<header class="hero">
+ <div class="wrap">
+  <img src="sawee-favicon.png" alt="ตราโรงพยาบาลสวี">
+  <div>
+   <h1>ประกาศ โรงพยาบาลสวี</h1>
+   <p>จัดซื้อจัดจ้าง ประกวดราคา ผลการพิจารณา และประกาศทั่วไป</p>
+  </div>
+  <a class="admin" href="news-admin.html" target="_top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>เจ้าหน้าที่</a>
+ </div>
+</header>
+
+<style>
+main{padding:24px 0 40px}
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 12px}
+.sec h2{margin:0;font-size:20px}
+.sec span{color:var(--soft);font-size:14px}
+.latest{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-bottom:30px}
+.fc{position:relative;display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;text-decoration:none;overflow:hidden;transition:transform .25s,box-shadow .25s;animation:rise .6s both}
+.fc:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(15,58,107,.14)}
+.fc::after{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c,var(--blue))}
+.fc .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fc .ttl{font-weight:700;font-size:16.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.fc .go{margin-top:auto;color:var(--blue);font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px}
+.new{background:#e5484d;color:#fff;font-size:11.5px;font-weight:800;border-radius:6px;padding:1px 7px;letter-spacing:.5px;animation:blink 2s infinite}
+@keyframes blink{50%{opacity:.55}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+.pill{display:inline-block;font-size:12.5px;font-weight:700;border-radius:99px;padding:2px 10px;background:var(--bgc,#eef3fa);color:var(--c,var(--navy));white-space:nowrap}
+.date{font-size:13.5px;color:var(--soft);font-weight:600}
+</style>
+<main class="wrap">
+ <div class="sec"><h2>ประกาศล่าสุด</h2><span id="count"></span></div>
+ <div class="latest" id="latest"></div>
+
+<style>
+.tools{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:12px;margin-bottom:14px;position:sticky;top:8px;z-index:5;box-shadow:0 6px 18px rgba(15,58,107,.06)}
+.row1{display:flex;gap:10px;flex-wrap:wrap}
+.search{flex:1 1 260px;position:relative}
+.search input{width:100%;padding:10px 14px 10px 40px;border:1px solid var(--line);border-radius:12px;min-height:44px;background:#f8fbff}
+.search svg{position:absolute;left:13px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--soft)}
+select{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;min-height:44px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;color:var(--soft);border-radius:99px;padding:6px 14px;font-weight:700;font-size:14px;cursor:pointer;min-height:38px;transition:all .2s}
+.chip:hover{border-color:var(--blue);color:var(--navy)}
+.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip b{font-weight:600;opacity:.7;margin-left:3px}
+</style>
+ <div class="sec"><h2>ประกาศทั้งหมด</h2></div>
+ <div class="tools">
+  <div class="row1">
+   <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="ค้นหาประกาศ เช่น รถพยาบาล, อาหารผู้ป่วย" aria-label="ค้นหาประกาศ"></label>
+   <select id="year" aria-label="ปี"></select>
+  </div>
+  <div class="chips" id="chips"></div>
+ </div>
+
+<style>
+.list{display:grid;gap:10px}
+.it{display:grid;grid-template-columns:74px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px 12px 12px;text-decoration:none;transition:border-color .2s,box-shadow .2s,transform .2s;animation:rise .45s both}
+.it:hover{border-color:var(--blue);box-shadow:0 8px 20px rgba(15,58,107,.1);transform:translateX(3px)}
+.cal{border-radius:12px;overflow:hidden;text-align:center;border:1px solid var(--line);background:#fff}
+.cal .m{background:var(--c,var(--navy));color:#fff;font-size:12px;font-weight:700;padding:2px 0}
+.cal .d{font:800 24px/1.15 Sarabun;color:var(--ink)}
+.cal .y{font-size:11.5px;color:var(--soft);padding-bottom:3px}
+.it .tt{font-weight:600;line-height:1.5}
+.it .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--ice);color:var(--navy);transition:background .2s,color .2s}
+.it:hover .ic{background:var(--navy);color:#fff}
+.ic svg{width:20px;height:20px}
+.pin{color:var(--gold);font-weight:800;font-size:12.5px}
+.empty{text-align:center;color:var(--soft);padding:40px 10px;background:var(--card);border:1px dashed var(--line);border-radius:16px}
+.more{display:block;margin:16px auto 0;border:1px solid var(--navy);background:#fff;color:var(--navy);font-weight:700;border-radius:99px;padding:10px 26px;cursor:pointer;min-height:44px}
+.more:hover{background:var(--navy);color:#fff}
+.skel{height:84px;border-radius:16px;background:linear-gradient(90deg,var(--ice),#f6f9fd,var(--ice));background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+@media(max-width:560px){.it{grid-template-columns:62px minmax(0,1fr)}.it .ic{display:none}}
+footer{color:var(--soft);font-size:13px;text-align:center;padding:10px 0 30px}
+</style>
+ <div class="list" id="list"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+ <button class="more" id="more" hidden>ดูเพิ่มเติม</button>
+</main>
+<footer>โรงพยาบาลสวี อำเภอสวี จังหวัดชุมพร</footer>
+
+<script>
+{
+const API = 'https://script.google.com/macros/s/AKfycbzXP5UTYUWqnl1wedFWPm4PkacngiR91-1sn4XI2W-WW17wwKLhsVjtsO5h1mToXKQF/exec';
+const TYPES = {
+  'แผนจัดซื้อจัดจ้าง': ['#7a4fd0', '#f1ebfc'],
+  'ประกวดราคา/จัดซื้อจัดจ้าง': ['#1f6fc4', '#e6f0fb'],
+  'ผู้ชนะ/ผลการพิจารณา': ['#1f8a5b', '#e5f5ed'],
+  'ยกเลิก': ['#c8443c', '#fbeaea'],
+  'รับสมัครงาน': ['#c27a0e', '#fdf2e0'],
+  'ประกาศทั่วไป': ['#4b5f7a', '#eef2f7']
+};
+const MON = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '#';
+const parts = d => { const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return null; let y = +m[1]; if (y < 2400) y += 543; return {y, m: +m[2], d: +m[3]}; };
+const thDate = d => { const p = parts(d); return p ? `${p.d} ${MON[p.m - 1]} ${p.y}` : ''; };
+const col = t => TYPES[t] || TYPES['ประกาศทั่วไป'];
+const isNew = d => { const t = Date.parse(String(d).slice(0, 10)); return t && Date.now() - t < 30 * 864e5; };
+const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>';
+
+let all = [], type = '', shown = 15;
+
+async function load() {
+  let items = null;
+  try { const r = await fetch(API + '?sheet=ann'); const j = await r.json(); if (j.ok && j.items && j.items.length && 'type' in j.items[0] && !('topics' in j)) items = j.items; } catch (e) {}
+  if (!items) { try { items = (await (await fetch('ann-data.json')).json()).items; } catch (e) { items = []; } }
+  all = items.filter(x => x.title).sort((a, b) => (String(b.pin) === '1') - (String(a.pin) === '1') || String(b.date).localeCompare(String(a.date)));
+  const years = [...new Set(all.map(x => parts(x.date)?.y).filter(Boolean))].sort((a, b) => b - a);
+  $('year').innerHTML = '<option value="">ทุกปี</option>' + years.map(y => `<option>${y}</option>`).join('');
+  $('count').textContent = `ทั้งหมด ${all.length.toLocaleString('th-TH')} รายการ`;
+  latest(); chips(); render();
+}
+
+function latest() {
+  const top = [...all].sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 3);
+  $('latest').innerHTML = top.map((x, i) => { const [c, bg] = col(x.type); return `<a class="fc" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener" style="--c:${c};--bgc:${bg};animation-delay:${i * 90}ms">
+    <div class="top"><span class="pill">${esc(x.type)}</span>${isNew(x.date) ? '<span class="new">NEW</span>' : ''}<span class="date">${thDate(x.date)}</span></div>
+    <div class="ttl">${esc(x.title)}</div><div class="go">เปิดเอกสาร ${ICON.replace('<svg', '<svg width="16" height="16"')}</div></a>`; }).join('');
+}
+
+function filtered(ignoreType) {
+  const q = $('q').value.trim().toLowerCase(), y = $('year').value;
+  return all.filter(x => (!q || (x.title + ' ' + x.type).toLowerCase().includes(q)) && (!y || String(parts(x.date)?.y) === y) && (ignoreType || !type || x.type === type));
+}
+
+function chips() {
+  const base = filtered(true), cnt = {};
+  base.forEach(x => cnt[x.type] = (cnt[x.type] || 0) + 1);
+  const list = [['', 'ทั้งหมด', base.length], ...Object.keys(TYPES).filter(t => cnt[t]).map(t => [t, t, cnt[t]])];
+  $('chips').innerHTML = list.map(([v, l, n]) => `<button class="chip" data-t="${esc(v)}" aria-pressed="${v === type}">${esc(l)}<b>${n}</b></button>`).join('');
+}
+
+function render() {
+  const rows = filtered();
+  if (!rows.length) { $('list').innerHTML = '<div class="empty">ไม่พบประกาศที่ตรงกับเงื่อนไข</div>'; $('more').hidden = true; return; }
+  $('list').innerHTML = rows.slice(0, shown).map((x, i) => { const p = parts(x.date) || {}; const [c, bg] = col(x.type); return `<a class="it" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener" style="--c:${c};--bgc:${bg};animation-delay:${Math.min(i, 14) * 30}ms">
+    <div class="cal"><div class="m">${p.m ? MON[p.m - 1] : '–'}</div><div class="d">${p.d || '–'}</div><div class="y">${p.y || ''}</div></div>
+    <div><div class="tt">${esc(x.title)}</div><div class="meta"><span class="pill">${esc(x.type)}</span>${String(x.pin) === '1' ? '<span class="pin">★ ปักหมุด</span>' : ''}${isNew(x.date) ? '<span class="new">NEW</span>' : ''}</div></div>
+    <span class="ic" aria-hidden="true">${ICON}</span></a>`; }).join('');
+  $('more').hidden = rows.length <= shown;
+  $('more').textContent = `ดูเพิ่มเติม (เหลืออีก ${rows.length - shown} รายการ)`;
+}
+
+let t;
+$('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { shown = 15; chips(); render(); }, 200); });
+$('year').addEventListener('change', () => { shown = 15; chips(); render(); });
+$('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; type = b.dataset.t; shown = 15; chips(); render(); });
+$('more').addEventListener('click', () => { shown += 20; render(); });
+load();
+}
+</script>
+</body>
+</html>
