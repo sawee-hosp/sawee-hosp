@@ -69,7 +69,7 @@ body{margin:0;background:var(--bg) radial-gradient(circle at 50% -10%,#dce9f8,tr
 <style>
 /* กลุ่มงานการพยาบาล: การ์ดกว้าง มีงานย่อยห้อยอยู่ด้านล่าง */
 .nurse{grid-column:1/-1}
-.nurse>.card{max-width:520px;margin:0 auto}
+.nurse>.hang>.card{max-width:520px}
 .nurse .sub-trunk{width:2px;height:24px;background:var(--line);margin:0 auto}
 .subrow{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;width:100%}
 .subrow::before{content:"";position:absolute;top:0;height:2px;background:var(--line);left:calc(100% / var(--n) / 2 - 5px);right:calc(100% / var(--n) / 2 - 5px)}
@@ -87,7 +87,7 @@ body{margin:0;background:var(--bg) radial-gradient(circle at 50% -10%,#dce9f8,tr
  .hang .str{width:16px;height:2px;margin-top:22px;flex:none}
  .hang .str::before{margin:-4px 0 0 -20px}
  .nurse{padding-left:0}
- .nurse>.card{max-width:none}
+ .nurse>.hang>.card{max-width:none}
  .trunk{margin-left:12px}
  .dir{margin-left:0}
  .row+.trunk,.trunk.mid{height:16px}
