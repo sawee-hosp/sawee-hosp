@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>แผนผังองค์กร โรงพยาบาลสวี</title>
+<meta name="claude:search" content="แผนผังโครงสร้างองค์กรโรงพยาบาลสวี จังหวัดชุมพร แสดงผู้อำนวยการและกลุ่มงานทั้ง 13 กลุ่ม พร้อมหัวหน้ากลุ่มงาน ตำแหน่งบุคลากร และจำนวนคนในแต่ละตำแหน่ง">
+<link rel="icon" type="image/png" href="sawee-favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Chonburi&family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f7fc;--ink:#132640;--soft:#5b6f8b;--navy:#0f3a6b;--line:#9fb3cc;--gold:#d8b45a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) radial-gradient(circle at 50% -10%,#dce9f8,transparent 55%) no-repeat;color:var(--ink);font:15px/1.5 Sarabun,system-ui,sans-serif}
+.wrap{max-width:1240px;margin:auto;padding:0 16px}
+</style>
+</head>
+<body>
+
+<style>
+.top{text-align:center;padding:28px 0 6px}
+.top h1{margin:0;font:400 clamp(24px,4vw,34px)/1.2 Chonburi,serif;color:var(--navy)}
+.top p{margin:6px 0 0;color:var(--soft)}
+</style>
+<header class="top wrap">
+ <h1>แผนผังองค์กร โรงพยาบาลสวี</h1>
+ <p>โครงสร้างกลุ่มงานและอัตรากำลังบุคลากร</p>
+</header>
+
+<style>
+.chart{position:relative;isolation:isolate;padding:20px 0 50px}
+.dir{position:relative;z-index:2;width:min(100%,420px);margin:0 auto;text-align:center;background:linear-gradient(145deg,#08223f,#0f3a6b 60%,#2a73bd);color:#fff;border-radius:20px;padding:18px 20px;box-shadow:0 14px 32px rgba(15,58,107,.28);border:2px solid var(--gold)}
+.dir img{width:54px;background:#fff;border-radius:14px;padding:5px;margin-bottom:6px}
+.dir .ttl{font-weight:800;font-size:17px}
+.dir .nm{font:400 19px/1.35 Chonburi,serif;color:#ffe7a8;margin:4px 0 2px}
+.dir .sub{font-size:13px;color:#cfe0f5}
+.trunk{width:3px;background:var(--line);margin:0 auto;height:34px}
+
+/* แถวของกลุ่มงาน: เส้นบัสแนวนอน + สายห้อยแต่ละใบ */
+.row{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:14px;padding-top:0}
+.row::before{content:"";position:absolute;top:0;height:3px;background:var(--line);left:calc(100% / var(--n) / 2 - 7px);right:calc(100% / var(--n) / 2 - 7px)}
+.row+.trunk,.trunk.mid{height:40px}
+.row.pass::after{content:"";position:absolute;left:calc(50% - 1.5px);top:0;bottom:0;width:3px;background:var(--line);z-index:-1}
+.hang{position:relative;display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;animation:sway var(--t,6s) ease-in-out var(--d,0s) infinite alternate}
+.hang .str{width:2px;height:26px;background:var(--line)}
+.hang .str::before{content:"";display:block;width:10px;height:10px;border-radius:50%;background:var(--c);margin:-4px 0 0 -4px;box-shadow:0 0 0 3px #fff}
+@keyframes sway{from{transform:rotate(-1.1deg)}to{transform:rotate(1.1deg)}}
+@media (prefers-reduced-motion:reduce){.hang{animation:none}}
+</style>
+
+<style>
+.card{width:100%;background:#fff;border-radius:16px;overflow:hidden;border:1px solid color-mix(in srgb,var(--c) 30%,#fff);box-shadow:0 8px 20px color-mix(in srgb,var(--c) 16%,transparent);transition:box-shadow .25s}
+.card:hover{box-shadow:0 14px 30px color-mix(in srgb,var(--c) 28%,transparent)}
+.card .hd{background:var(--c);color:#fff;padding:10px 12px;display:flex;gap:9px;align-items:flex-start}
+.card .no{flex:none;width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-weight:800;font-size:13.5px}
+.card .gn{font-weight:700;font-size:14.5px;line-height:1.35}
+.card .boss{padding:10px 12px 8px;background:color-mix(in srgb,var(--c) 8%,#fff);border-bottom:1px solid color-mix(in srgb,var(--c) 18%,#fff)}
+.card .boss small{display:block;color:var(--soft);font-size:12px;font-weight:600}
+.card .boss b{display:block;font-size:14.5px;color:var(--ink)}
+.card .boss b.wait{color:#9aa9bd;font-weight:600;font-style:italic}
+.card .boss span{display:block;font-size:12.5px;color:color-mix(in srgb,var(--c) 75%,#000);font-weight:600}
+.card ul{list-style:none;margin:0;padding:6px 12px 10px}
+.card li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:13.5px;border-bottom:1px dashed #e5ecf4}
+.card li:last-child{border-bottom:0}
+.card li em{font-style:normal;flex:none;min-width:26px;text-align:center;font-weight:800;color:#fff;background:var(--c);border-radius:8px;padding:0 6px;font-size:12.5px;height:21px;line-height:21px}
+.card .note{font-size:12px;color:var(--soft);padding:0 12px 10px;line-height:1.45}
+.card .tot{font-size:12.5px;font-weight:700;color:var(--c);padding:0 12px 10px}
+</style>
+
+<style>
+/* กลุ่มงานการพยาบาล: การ์ดกว้าง มีงานย่อยห้อยอยู่ด้านล่าง */
+.nurse{grid-column:1/-1}
+.nurse>.card{max-width:520px;margin:0 auto}
+.nurse .sub-trunk{width:2px;height:24px;background:var(--line);margin:0 auto}
+.subrow{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;width:100%}
+.subrow::before{content:"";position:absolute;top:0;height:2px;background:var(--line);left:calc(100% / var(--n) / 2 - 5px);right:calc(100% / var(--n) / 2 - 5px)}
+.subrow .hang .str{height:20px}
+.subrow .card .hd{padding:8px 10px}
+.subrow .card .gn{font-size:13.5px}
+.subrow .card .no{width:22px;height:22px;font-size:12px}
+
+/* จอแคบ: เรียงเป็นรายการ เส้นหลักอยู่ซ้าย */
+@media (max-width:980px){
+ .row,.subrow{grid-template-columns:1fr;gap:16px;padding-left:28px}
+ .row::before,.subrow::before{left:12px;right:auto;width:3px;top:-2px;bottom:28px;height:auto}
+ .subrow::before{width:2px}
+ .hang{flex-direction:row;align-items:flex-start;transform-origin:0 22px}
+ .hang .str{width:16px;height:2px;margin-top:22px;flex:none}
+ .hang .str::before{margin:-4px 0 0 -20px}
+ .nurse{padding-left:0}
+ .nurse>.card{max-width:none}
+ .trunk{margin-left:12px}
+ .dir{margin-left:0}
+ .row+.trunk,.trunk.mid{height:16px}
+ .row.pass::after{display:none}
+}
+footer{text-align:center;color:var(--soft);font-size:13px;padding:0 0 30px}
+</style>
+
+<main class="chart wrap" id="chart"></main>
+<footer>โรงพยาบาลสวี อำเภอสวี จังหวัดชุมพร</footer>
+
+<script>
+{
+// ===== แก้ชื่อหัวหน้ากลุ่มงานได้ที่นี่ (เว้นว่างไว้ = แสดง "รอระบุชื่อ") =====
+const DIRECTOR = 'นายพงษ์เธียร พันธ์พิพัฒน์ไพบูลย์';
+const HEADS = {
+  g1: '', g2: '', g3: '', g4: '', g5: '', g6: '', g7: '', g8: '', g9: '', g10: '', g11: '', g12: '', g13: '',
+  n1: '', n2: '', n3: '', n4: '', n5: '', n6: '', n7: '', n8: ''
+};
+
+// [ชื่อตำแหน่ง, จำนวน] จำนวนเว้นว่าง = ไม่ระบุในผังเดิม
+const GROUPS = [
+  {id: 'g1', no: 1, c: '#1f6fc4', name: 'กลุ่มงานบริหารทั่วไป', head: 'นักจัดการงานทั่วไป', staff: [['นักจัดการงานทั่วไป', 1], ['จพ.การเงินและบัญชี', 4], ['นวก.การเงินและบัญชี', 1], ['จพ.ธุรการ', 4], ['จพ.พัสดุ', 1], ['นวก.พัสดุ', 2], ['นายช่างเทคนิค', 4], ['จพ.โสตทัศนศึกษา']]},
+  {id: 'g2', no: 2, c: '#0e8f8a', name: 'กลุ่มงานเทคนิคการแพทย์', head: 'นักเทคนิคการแพทย์', staff: [['นักเทคนิคการแพทย์', 7], ['จพ.วิทยาศาสตร์การแพทย์'], ['นักวิทยาศาสตร์การแพทย์']]},
+  {id: 'g3', no: 3, c: '#0b84d6', name: 'กลุ่มงานทันตกรรม', head: 'ทันตแพทย์', staff: [['ทันตแพทย์', 10], ['จพ.ทันตสาธารณสุข / นวก.สาธารณสุข (ทันตสาธารณสุข)', 4]]},
+  {id: 'g4', no: 4, c: '#2e9d4f', name: 'กลุ่มงานเภสัชกรรมและคุ้มครองผู้บริโภค', head: 'เภสัชกร', staff: [['เภสัชกร', 8], ['จพ.เภสัชกรรม', 8]]},
+  {id: 'g5', no: 5, c: '#c0392b', name: 'กลุ่มงานการแพทย์', head: 'นายแพทย์', staff: [['นายแพทย์', 19]]},
+  {id: 'g6', no: 6, c: '#e07b1a', name: 'กลุ่มงานโภชนศาสตร์', head: 'นักโภชนาการ', staff: [['นักโภชนาการ', 2], ['โภชนากร']]},
+  {id: 'g7', no: 7, c: '#5b5fc7', name: 'กลุ่มงานรังสีวิทยา', head: 'นักรังสีการแพทย์', staff: [['นักรังสีการแพทย์', 2], ['จพ.รังสีการแพทย์']]},
+  {id: 'g8', no: 8, c: '#8e44ad', name: 'กลุ่มงานเวชกรรมฟื้นฟู', head: 'นักกายภาพบำบัด / นักกิจกรรมบำบัด', staff: [['นักกายภาพบำบัด', 4], ['นักกิจกรรมบำบัด'], ['ช่างกายอุปกรณ์'], ['จพ.เวชกรรมฟื้นฟู']]},
+  {id: 'g9', no: 9, c: '#34495e', name: 'กลุ่มงานประกันสุขภาพ ยุทธศาสตร์และสารสนเทศทางการแพทย์', head: 'นวก.สาธารณสุข', staff: [['นวก.สาธารณสุข'], ['นวก.คอมพิวเตอร์', 2], ['จพ.เวชสถิติ / นวก.สาธารณสุข (เวชสถิติ)', 3], ['นักสังคมสงเคราะห์'], ['พยาบาลวิชาชีพ'], ['นักเทคโนโลยีสารสนเทศ']]},
+  {id: 'g10', no: 10, c: '#16a085', name: 'กลุ่มงานบริการด้านปฐมภูมิและองค์รวม', head: 'พยาบาลวิชาชีพ / นวก.สาธารณสุข', staff: [['พยาบาลวิชาชีพ'], ['พยาบาลเทคนิค'], ['นวก.สาธารณสุข', 24], ['จพ.สาธารณสุข'], ['นักจิตวิทยา / นักจิตวิทยาคลินิก']]},
+  {id: 'g12', no: 12, c: '#7a8b1e', name: 'กลุ่มงานการแพทย์แผนไทยและการแพทย์ทางเลือก', head: 'แพทย์แผนไทย', staff: [['แพทย์แผนไทย', 4], ['จพ.สาธารณสุข (วุฒิ ป.การแพทย์แผนไทย) (อายุรเวช)']]},
+  {id: 'g13', no: 13, c: '#b0477a', name: 'กลุ่มงานจิตเวชและยาเสพติด', head: 'พยาบาลวิชาชีพ', staff: [['นวก.สาธารณสุข / จพ.สาธารณสุข'], ['นักจิตวิทยา / นักจิตวิทยาคลินิก', 1]]}
+];
+const NURSE = {id: 'g11', no: 11, c: '#d6336c', name: 'กลุ่มงานการพยาบาล', head: 'หัวหน้าพยาบาล', staff: [['พยาบาลวิชาชีพและพยาบาลเทคนิค รวม', 45]]};
+const NURSE_UNITS = [
+  {id: 'n1', no: 1, name: 'งานการพยาบาลผู้ป่วยนอก'},
+  {id: 'n2', no: 2, name: 'งานการพยาบาลผู้ป่วยอุบัติเหตุฉุกเฉินและนิติเวช', extra: [['นักปฏิบัติการฉุกเฉินการแพทย์', 2]], note: '* นักวิชาการสาธารณสุข (เวชกิจฉุกเฉิน) / จพ.สาธารณสุข (เวชกิจฉุกเฉิน) / จพ.ฉุกเฉินการแพทย์'},
+  {id: 'n3', no: 3, name: 'งานการพยาบาลผู้ป่วยใน'},
+  {id: 'n4', no: 4, name: 'งานการพยาบาลผู้ป่วยหนัก'},
+  {id: 'n5', no: 5, name: 'งานการพยาบาลผู้ป่วยผ่าตัดและวิสัญญีพยาบาล'},
+  {id: 'n6', no: 6, name: 'งานการพยาบาลหน่วยควบคุมการติดเชื้อและงานจ่ายกลาง'},
+  {id: 'n7', no: 7, name: 'งานการพยาบาลผู้ป่วยคลอด'},
+  {id: 'n8', no: 8, name: 'งานวิจัยและพัฒนา', noTech: true}
+];
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let k = 0;
+const hang = (inner, c) => { k++; return `<div class="hang" style="--c:${c};--t:${(5.5 + (k * 7 % 10) / 4).toFixed(2)}s;--d:${-(k * 1.3 % 6).toFixed(2)}s"><span class="str"></span>${inner}</div>`; };
+const boss = (id, pos) => { const n = HEADS[id]; return `<div class="boss"><small>หัวหน้า</small>${n ? `<b>${esc(n)}</b>` : '<b class="wait">รอระบุชื่อ</b>'}<span>${esc(pos)}</span></div>`; };
+const items = list => `<ul>${list.map(([p, n]) => `<li><span>${esc(p)}</span>${n ? `<em>${n}</em>` : ''}</li>`).join('')}</ul>`;
+const card = g => `<article class="card" style="--c:${g.c}"><div class="hd"><span class="no">${g.no}</span><span class="gn">${esc(g.name)}</span></div>${boss(g.id, g.head)}${items(g.staff)}</article>`;
+const unitCard = (u, c) => `<article class="card" style="--c:${c}"><div class="hd"><span class="no">${u.no}</span><span class="gn">${esc(u.name)}</span></div>${boss(u.id, 'พยาบาลวิชาชีพ')}${items([['พยาบาลวิชาชีพ'], ...(u.noTech ? [] : [['พยาบาลเทคนิค']]), ...(u.extra || [])])}${u.note ? `<div class="note">${esc(u.note)}</div>` : ''}</article>`;
+
+const row1 = GROUPS.slice(0, 6), row2 = GROUPS.slice(6);
+const UC = ['#d6336c', '#e8590c', '#c2255c', '#ae3ec9', '#f03e3e', '#e64980', '#d9480f', '#9c36b5'];
+document.getElementById('chart').innerHTML = `
+  <div class="dir"><img src="sawee-favicon.png" alt=""><div class="ttl">ผู้อำนวยการโรงพยาบาลสวี</div><div class="nm">${esc(DIRECTOR)}</div><div class="sub">ผู้อำนวยการโรงพยาบาล (นายแพทย์)<br>ด้านเวชกรรม / ด้านสาธารณสุข / ด้านเวชกรรมป้องกัน</div></div>
+  <div class="trunk"></div>
+  <div class="row pass" style="--n:${row1.length}">${row1.map(g => hang(card(g), g.c)).join('')}</div>
+  <div class="trunk mid"></div>
+  <div class="row pass" style="--n:${row2.length}">${row2.map(g => hang(card(g), g.c)).join('')}</div>
+  <div class="trunk mid"></div>
+  <div class="row" style="--n:1"><div class="nurse">${hang(card(NURSE), NURSE.c)}
+    <div class="sub-trunk"></div>
+    <div class="subrow" style="--n:${NURSE_UNITS.length}">${NURSE_UNITS.map((u, i) => hang(unitCard(u, UC[i]), UC[i])).join('')}</div>
+  </div></div>`;
+}
+</script>
+</body>
+</html>
