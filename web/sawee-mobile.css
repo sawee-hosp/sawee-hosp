@@ -70,3 +70,14 @@ iframe { max-width: 100%; }
   #mainmenu ul.menu > li.parent > ul li a{display:block!important;color:#0d3566!important;padding:10px 16px!important;border-bottom:1px solid #eef2f7;background:none!important}
   #mainmenu ul.menu > li.parent > ul ul{display:none!important}
 }
+
+/* v4: logo + banner on one row */
+@media (max-width: 980px){
+  #header .container_12{display:flex!important;align-items:center;justify-content:center;gap:8px;padding:8px 10px!important}
+  #header .container_12 > .clearfix, #header .container_12 > .clear{display:none!important}
+  #header #logo{flex:0 0 30%}
+  #header #banner{flex:1 1 auto;min-width:0}
+  #header #logo img{max-width:100%!important;margin:0 auto!important}
+  #header #banner img{max-width:100%!important;margin:0 auto!important}
+  #header #banner .moduletable, #header #banner .bannergroup, #header #banner .banneritem{margin:0!important;padding:0!important}
+}
