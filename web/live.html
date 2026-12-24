@@ -14,44 +14,47 @@ body{color:#1e3350;font:14px/1.45 Sarabun,system-ui,sans-serif}
 :focus-visible{outline:3px solid #5b8fc7;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .live-card{width:100%;max-width:760px;height:470px;margin:0 auto;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;
- background:linear-gradient(180deg,#ffffff 0%,#f3f7fb 100%);border:1px solid #d3e0ee;box-shadow:0 8px 22px rgba(40,80,130,.10)}
-.head{display:flex;align-items:center;gap:8px;padding:10px 14px;background:linear-gradient(120deg,#5d84ad,#7fa2c6);color:#fff}
+ background:radial-gradient(circle at 92% 0%,rgba(96,165,250,.35),transparent 45%),linear-gradient(140deg,#071c38 0%,#0d3566 50%,#1857a3 100%);box-shadow:0 10px 26px rgba(7,28,56,.3)}
+.head{display:flex;align-items:center;gap:8px;padding:10px 14px;color:#fff}
 .tag{display:inline-flex;align-items:center;gap:5px;font-weight:800;font-size:11.5px;border-radius:99px;padding:2px 9px;background:rgba(255,255,255,.22);white-space:nowrap}
 .tag i{width:7px;height:7px;border-radius:50%;background:#cbd5e1}
 .tag.on i{background:#4ade80;box-shadow:0 0 8px #4ade80;animation:pulse 1.4s infinite}
 @keyframes pulse{50%{opacity:.25}}
 .hw{line-height:1.25}
 .when{font-size:13px;font-weight:700}
-.upd{font-size:11px;color:#e6eef7}
-.clock{margin-left:auto;font:600 20px/1 'JetBrains Mono',monospace;background:rgba(255,255,255,.18);border-radius:10px;padding:5px 9px;font-variant-numeric:tabular-nums}
-.body{flex:1;display:flex;flex-direction:column;gap:8px;padding:10px 12px 8px}
+.upd{font-size:11px;color:#b9cde6}
+.clock{margin-left:auto;font:600 20px/1 'JetBrains Mono',monospace;background:rgba(0,0,0,.28);border-radius:10px;padding:5px 9px;font-variant-numeric:tabular-nums}
+.body{flex:1;display:flex;flex-direction:column;gap:8px;padding:2px 12px 10px}
 .kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.k{background:#fff;border:1px solid #dbe6f2;border-radius:12px;padding:7px 9px;display:flex;flex-direction:column}
+.k{background:#fff;border:0;border-radius:12px;padding:7px 9px;display:flex;flex-direction:column}
 .k .l{font-size:11.5px;color:#5b7593;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .k .v{font:800 24px/1.15 Sarabun;color:#24466e;font-variant-numeric:tabular-nums}
 .k .v small{font-size:11.5px;font-weight:600;color:#6b819b;margin-left:2px}
 .k .s{font-size:11px;color:#6b819b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .st{display:inline-block;font-size:10.5px;font-weight:800;border-radius:99px;padding:0 7px;width:max-content;background:#eef2f7;color:#6b819b}
 .info{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.i{background:#eaf1f8;border-radius:10px;padding:5px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;color:#4d6886;font-weight:600}
+.i{background:rgba(255,255,255,.93);border-radius:10px;padding:5px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;color:#4d6886;font-weight:600}
 .i b{font:800 17px Sarabun;color:#24466e;font-variant-numeric:tabular-nums}
 .i b small{font-size:11px;font-weight:600;color:#6b819b}
-.box{background:#fff;border:1px solid #dbe6f2;border-radius:12px;padding:6px 10px 4px;flex:1;display:flex;flex-direction:column;min-height:0}
-.box h3,.strip h3{margin:0 0 3px;font-size:12px;color:#5b7593;font-weight:700;display:flex;justify-content:space-between}
+.box{background:#fff;border-radius:12px;padding:6px 10px 4px;display:flex;flex-direction:column}
+.box h3{margin:0 0 3px;font-size:12px;color:#5b7593;font-weight:700;display:flex;justify-content:space-between}
 .box h3 span{font-weight:600;color:#8ba0b8}
-.chart{flex:1;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;align-items:end;min-height:70px}
+.chart{height:100px;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;align-items:end}
 .col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:1px}
 .col b{font-size:10px;color:#4d6886;font-variant-numeric:tabular-nums}
 .col .bar{width:100%;max-width:26px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#9dbbdb,#5d84ad);height:0;transition:height 1s cubic-bezier(.2,.8,.2,1)}
 .col.now .bar{background:linear-gradient(180deg,#fcd78a,#e8a33a)}
 .col small{font-size:10px;color:#8ba0b8}
-.days{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
-.d{flex:none;min-width:40px;text-align:center;border-radius:9px;padding:2px 4px;background:#fff;border:1px solid #dbe6f2}
-.d small{display:block;font-size:10px;color:#8ba0b8;line-height:1.2}
-.d b{display:block;font-size:13px;line-height:1.15;color:#24466e}
-.d span{display:block;font-size:9.5px;font-weight:800;line-height:1.3}
-.d.g span{color:#16a34a}.d.y span{color:#c27a0e}.d.r span{color:#dc2626}.d.x{opacity:.45}
-.foot{padding:5px 12px;background:#e6eef7;font-size:10.5px;color:#5b7593;text-align:center;line-height:1.35}
+.strip{background:#fff;border-radius:12px;padding:6px 8px 7px}
+.strip h3{margin:0 0 4px;font-size:12px;color:#5b7593;font-weight:700;display:flex;justify-content:space-between}
+.strip h3 span{font-weight:600;color:#8ba0b8}
+.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:3px}
+.d{text-align:center;border-radius:7px;padding:2px 0 3px;background:var(--bg,#eef3f9);color:var(--fg,#24466e)}
+.d small{display:block;font-size:9px;line-height:1.2;opacity:.85}
+.d b{display:block;font-size:12px;line-height:1.15;font-variant-numeric:tabular-nums}
+.d.x{opacity:.4}
+.d.t{outline:2px solid #e8a33a;outline-offset:-2px}
+.foot{margin-top:auto;padding:6px 12px;background:rgba(0,0,0,.25);font-size:10.5px;color:#b9cde6;text-align:center;line-height:1.35}
 </style>
 </head>
 <body>
@@ -72,7 +75,7 @@ body{color:#1e3350;font:14px/1.45 Sarabun,system-ui,sans-serif}
    <div class="i">รอคอยเฉลี่ย <b><span id="vAvg">–</span><small> นาที</small></b></div>
   </div>
   <div class="box"><h3>ความหนาแน่นรายชั่วโมง <span>ผู้รับบริการ (ครั้ง)</span></h3><div class="chart" id="chart"></div></div>
-  <div class="strip"><h3>คิวว่างคลินิกนัด 14 วันข้างหน้า</h3><div class="days" id="days"></div></div>
+  <div class="strip"><h3>ผู้ป่วยนัด 14 วันข้างหน้า <span>ราย/วัน</span></h3><div class="days" id="days"></div></div>
  </div>
  <div class="foot">ประมวลผลจากระบบสารสนเทศโรงพยาบาล (HIS) เพื่อใช้ในการวางแผนเข้ารับบริการ · อัปเดตทุก 10 นาที เวลา 08.00–16.00 น.</div>
 </section>
@@ -132,14 +135,15 @@ function render(j) {
   const max = Math.max(1, ...cols.map(h => (hours[h] && hours[h].visits) || 0));
   const nowH = bkk().getHours(), fresh = LIVE && LIVE.date === iso(bkk());
   $('chart').innerHTML = cols.map(h => { const v = (hours[h] && hours[h].visits) || 0;
-    return `<div class="col${fresh && h === nowH ? ' now' : ''}" title="${String(h).padStart(2, '0')}:00–${String(h + 1).padStart(2, '0')}:00 · ${v} ครั้ง"><b>${hours[h] ? v : ''}</b><div class="bar" data-h="${v / max * 80}"></div><small>${String(h).padStart(2, '0')}</small></div>`; }).join('');
+    return `<div class="col${fresh && h === nowH ? ' now' : ''}" title="${String(h).padStart(2, '0')}:00–${String(h + 1).padStart(2, '0')}:00 · ${v} ครั้ง"><b>${hours[h] ? v : ''}</b><div class="bar" data-h="${v / max * 78}"></div><small>${String(h).padStart(2, '0')}</small></div>`; }).join('');
   requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('#chart .bar').forEach(b => b.style.height = b.dataset.h + '%')));
 
-  $('days').innerHTML = (j.days || []).map((d, i) => { const dt = new Date(d.date + 'T00:00:00');
-    const withMax = d.clinics.filter(c => c.max != null), free = withMax.reduce((s, c) => s + (c.free || 0), 0), cap = withMax.reduce((s, c) => s + (c.max || 0), 0);
-    const cls = d.holiday || !d.clinics.length ? 'x' : !cap ? 'g' : free / cap > .3 ? 'g' : free > 0 ? 'y' : 'r';
-    const tip = d.holiday ? d.holiday : d.clinics.map(c => `${c.name}: ${c.max == null ? 'นัด ' + c.booked : c.free > 0 ? 'ว่าง ' + c.free : 'เต็ม'}`).join('\n') || 'ไม่มีคลินิกนัด';
-    return `<div class="d ${cls}" title="${esc(tip)}"><small>${i === 0 ? 'วันนี้' : DS[dt.getDay()]}</small><b>${dt.getDate()}</b><span>${d.holiday ? 'หยุด' : !d.clinics.length ? '–' : !cap ? 'เปิด' : free > 0 ? 'ว่าง ' + free : 'เต็ม'}</span></div>`; }).join('');
+  const DAY14 = (j.days || []).map(d => ({d, n: d.clinics.reduce((a, c) => a + (+c.booked || 0), 0)}));
+  const top = Math.max(1, ...DAY14.map(x => x.n));
+  $('days').innerHTML = DAY14.map(({d, n}, i) => { const dt = new Date(d.date + 'T00:00:00'), r = n / top;
+    const bg = d.holiday || !n ? '#eef3f9' : `hsl(212,${45 + r * 25}%,${92 - r * 58}%)`, fg = r > .45 ? '#fff' : '#24466e';
+    const tip = d.holiday ? d.holiday : `${n} ราย` + (d.clinics.length ? '\n' + d.clinics.filter(c => c.booked).map(c => `${c.name}: ${c.booked}`).join('\n') : '');
+    return `<div class="d${d.holiday ? ' x' : ''}${i === 0 ? ' t' : ''}" style="--bg:${bg};--fg:${fg}" title="${esc(tip)}"><small>${i === 0 ? 'วันนี้' : DS[dt.getDay()]}</small><b>${d.holiday ? 'หยุด' : n ? n : '–'}</b><small>${dt.getDate()}</small></div>`; }).join('');
   tick();
 }
 
