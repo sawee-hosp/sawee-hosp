@@ -9,91 +9,72 @@
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:transparent;color:#fff;font:15px/1.5 Sarabun,system-ui,sans-serif;padding:10px}
-:focus-visible{outline:3px solid #7cc0f2;outline-offset:2px}
+html,body{margin:0;background:transparent}
+body{color:#1e3350;font:14px/1.45 Sarabun,system-ui,sans-serif}
+:focus-visible{outline:3px solid #5b8fc7;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.live-card{max-width:1100px;margin:auto;border-radius:24px;overflow:hidden;position:relative;
- background:radial-gradient(circle at 92% 0%,rgba(96,165,250,.35),transparent 42%),linear-gradient(140deg,#071c38 0%,#0d3566 50%,#1857a3 100%);
- box-shadow:0 18px 40px rgba(7,28,56,.35);border:1px solid rgba(255,255,255,.12)}
-.pad{padding:18px 20px}
+.live-card{width:100%;max-width:760px;height:470px;margin:0 auto;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;
+ background:linear-gradient(180deg,#ffffff 0%,#f3f7fb 100%);border:1px solid #d3e0ee;box-shadow:0 8px 22px rgba(40,80,130,.10)}
+.head{display:flex;align-items:center;gap:8px;padding:10px 14px;background:linear-gradient(120deg,#5d84ad,#7fa2c6);color:#fff}
+.tag{display:inline-flex;align-items:center;gap:5px;font-weight:800;font-size:11.5px;border-radius:99px;padding:2px 9px;background:rgba(255,255,255,.22);white-space:nowrap}
+.tag i{width:7px;height:7px;border-radius:50%;background:#cbd5e1}
+.tag.on i{background:#4ade80;box-shadow:0 0 8px #4ade80;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.hw{line-height:1.25}
+.when{font-size:13px;font-weight:700}
+.upd{font-size:11px;color:#e6eef7}
+.clock{margin-left:auto;font:600 20px/1 'JetBrains Mono',monospace;background:rgba(255,255,255,.18);border-radius:10px;padding:5px 9px;font-variant-numeric:tabular-nums}
+.body{flex:1;display:flex;flex-direction:column;gap:8px;padding:10px 12px 8px}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.k{background:#fff;border:1px solid #dbe6f2;border-radius:12px;padding:7px 9px;display:flex;flex-direction:column}
+.k .l{font-size:11.5px;color:#5b7593;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k .v{font:800 24px/1.15 Sarabun;color:#24466e;font-variant-numeric:tabular-nums}
+.k .v small{font-size:11.5px;font-weight:600;color:#6b819b;margin-left:2px}
+.k .s{font-size:11px;color:#6b819b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{display:inline-block;font-size:10.5px;font-weight:800;border-radius:99px;padding:0 7px;width:max-content;background:#eef2f7;color:#6b819b}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.i{background:#eaf1f8;border-radius:10px;padding:5px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;color:#4d6886;font-weight:600}
+.i b{font:800 17px Sarabun;color:#24466e;font-variant-numeric:tabular-nums}
+.i b small{font-size:11px;font-weight:600;color:#6b819b}
+.box{background:#fff;border:1px solid #dbe6f2;border-radius:12px;padding:6px 10px 4px;flex:1;display:flex;flex-direction:column;min-height:0}
+.box h3,.strip h3{margin:0 0 3px;font-size:12px;color:#5b7593;font-weight:700;display:flex;justify-content:space-between}
+.box h3 span{font-weight:600;color:#8ba0b8}
+.chart{flex:1;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;align-items:end;min-height:70px}
+.col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:1px}
+.col b{font-size:10px;color:#4d6886;font-variant-numeric:tabular-nums}
+.col .bar{width:100%;max-width:26px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#9dbbdb,#5d84ad);height:0;transition:height 1s cubic-bezier(.2,.8,.2,1)}
+.col.now .bar{background:linear-gradient(180deg,#fcd78a,#e8a33a)}
+.col small{font-size:10px;color:#8ba0b8}
+.days{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
+.d{flex:none;min-width:40px;text-align:center;border-radius:9px;padding:2px 4px;background:#fff;border:1px solid #dbe6f2}
+.d small{display:block;font-size:10px;color:#8ba0b8;line-height:1.2}
+.d b{display:block;font-size:13px;line-height:1.15;color:#24466e}
+.d span{display:block;font-size:9.5px;font-weight:800;line-height:1.3}
+.d.g span{color:#16a34a}.d.y span{color:#c27a0e}.d.r span{color:#dc2626}.d.x{opacity:.45}
+.foot{padding:5px 12px;background:#e6eef7;font-size:10.5px;color:#5b7593;text-align:center;line-height:1.35}
 </style>
 </head>
 <body>
 <section class="live-card" aria-label="สถานะบริการโรงพยาบาลสวี">
-
-<style>
-.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.tag{display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:12.5px;letter-spacing:.4px;border-radius:99px;padding:3px 11px;border:1px solid}
-.tag i{width:8px;height:8px;border-radius:50%}
-.tag.on{background:rgba(34,197,94,.16);border-color:rgba(74,222,128,.55);color:#bbf7d0}.tag.on i{background:#4ade80;box-shadow:0 0 10px #4ade80;animation:pulse 1.4s infinite}
-.tag.off{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#dbe7f5}.tag.off i{background:#94a3b8}
-@keyframes pulse{50%{opacity:.25}}
-.when{color:#cfe0f5;font-size:14.5px}
-.upd{color:#9fbfe3;font-size:12.5px}
-.clock{margin-left:auto;font:600 clamp(22px,3.4vw,30px)/1 'JetBrains Mono',monospace;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:7px 13px;font-variant-numeric:tabular-nums}
-</style>
- <div class="pad head">
-  <span class="tag off" id="tag"><i></i><span id="tagT">กำลังโหลด</span></span>
-  <div><div class="when" id="when"></div><div class="upd" id="upd"></div></div>
+ <div class="head">
+  <span class="tag" id="tag"><i></i><span id="tagT">กำลังโหลด</span></span>
+  <div class="hw"><div class="when" id="when"></div><div class="upd" id="upd"></div></div>
   <span class="clock" id="clock">--:--:--</span>
  </div>
-
-<style>
-.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:0 20px}
-@media(max-width:760px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.k{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:11px 13px;display:flex;flex-direction:column;gap:2px}
-.k .l{font-size:13px;color:#bcd2ec;font-weight:600;display:flex;align-items:center;gap:6px}
-.k .l svg{width:16px;height:16px;flex:none;opacity:.85}
-.k .v{font:800 clamp(26px,3.6vw,34px)/1.1 Sarabun;font-variant-numeric:tabular-nums}
-.k .v small{font-size:14px;font-weight:600;color:#cfe0f5;margin-left:3px}
-.k .s{font-size:12.5px;color:#cfe0f5}
-.st{display:inline-block;font-size:12px;font-weight:800;border-radius:99px;padding:1px 9px;margin-top:2px;width:max-content}
-.bedbar{height:5px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:4px}
-.bedbar i{display:block;height:100%;width:0;background:#7cc0f2;border-radius:9px;transition:width 1.2s}
-</style>
- <div class="kp">
-  <div class="k"><span class="l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>ผู้ป่วยนัดวันนี้</span><span class="v"><span id="vAppt">–</span><small>ราย</small></span><span class="s" id="sVisit"></span></div>
-  <div class="k"><span class="l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M17 8v6M14 11h6"/></svg>ผู้ป่วยรอแพทย์ตรวจ</span><span class="v"><span id="vWait">–</span><small>คน</small></span><span class="st" id="stWait"></span></div>
-  <div class="k"><span class="l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v6a6 6 0 0 0 12 0V3"/><path d="M12 15v3a3 3 0 0 0 6 0v-1"/><circle cx="18" cy="15" r="2"/></svg>แพทย์เข้าตรวจ</span><span class="v"><span id="vDoc">–</span><small>ท่าน</small></span><span class="s" id="sPerDoc"></span></div>
-  <div class="k"><span class="l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/></svg>ผู้ป่วยใน</span><span class="v"><span id="vIpd">–</span><small id="vBeds"></small></span><div class="bedbar"><i id="bed"></i></div></div>
+ <div class="body">
+  <div class="kp">
+   <div class="k"><span class="l">ผู้ป่วยนัดวันนี้</span><span class="v"><span id="vAppt">–</span><small>ราย</small></span><span class="s" id="sVisit"></span></div>
+   <div class="k"><span class="l">รอแพทย์ตรวจ</span><span class="v"><span id="vWait">–</span><small>คน</small></span><span class="st" id="stWait"></span></div>
+   <div class="k"><span class="l">แพทย์เข้าตรวจ</span><span class="v"><span id="vDoc">–</span><small>ท่าน</small></span><span class="s" id="sPerDoc"></span></div>
+  </div>
+  <div class="info">
+   <div class="i">ผู้ป่วยใน <b><span id="vIpd">–</span><small id="vBeds"></small></b></div>
+   <div class="i">รอคอยเฉลี่ย <b><span id="vAvg">–</span><small> นาที</small></b></div>
+  </div>
+  <div class="box"><h3>ความหนาแน่นรายชั่วโมง <span>ผู้รับบริการ (ครั้ง)</span></h3><div class="chart" id="chart"></div></div>
+  <div class="strip"><h3>คิวว่างคลินิกนัด 14 วันข้างหน้า</h3><div class="days" id="days"></div></div>
  </div>
-
-<style>
-.mid{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:10px;padding:10px 20px 0}
-@media(max-width:760px){.mid{grid-template-columns:1fr}}
-.box{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:10px 13px}
-.box h3{margin:0 0 6px;font-size:13.5px;color:#bcd2ec;font-weight:700;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.box h3 span{font-weight:600;color:#9fbfe3}
-.chart{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;align-items:end;height:118px}
-.col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}
-.col b{font-size:11.5px;color:#dbe7f5;font-variant-numeric:tabular-nums}
-.col .bar{width:100%;max-width:34px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#7cc0f2,#2f7fd1);height:0;transition:height 1s cubic-bezier(.2,.8,.2,1)}
-.col.now .bar{background:linear-gradient(180deg,#fde68a,#f59e0b)}
-.col small{font-size:11px;color:#9fbfe3}
-.avg{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
-.avg .v{font:800 40px/1 Sarabun;font-variant-numeric:tabular-nums}
-.avg .v small{font-size:15px;font-weight:600;color:#cfe0f5}
-.avg p{margin:4px 0 0;font-size:12.5px;color:#cfe0f5}
-</style>
- <div class="mid">
-  <div class="box"><h3>ความหนาแน่นรายชั่วโมง <span>ผู้รับบริการ (ครั้ง) · 08–16 น.</span></h3><div class="chart" id="chart"></div></div>
-  <div class="box avg"><h3 style="margin:0">ระยะเวลารอคอยเฉลี่ย</h3><div class="v"><span id="vAvg">–</span><small> นาที</small></div><p>ตั้งแต่ลงทะเบียนจนพบแพทย์</p></div>
- </div>
-
-<style>
-.strip{padding:10px 20px 0}
-.strip h3{margin:0 0 6px;font-size:13.5px;color:#bcd2ec;font-weight:700}
-.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
-.d{flex:none;min-width:52px;text-align:center;border-radius:11px;padding:4px 6px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
-.d small{display:block;font-size:11px;color:#9fbfe3}
-.d b{display:block;font-size:15px;line-height:1.2}
-.d span{display:block;font-size:11px;font-weight:800}
-.d.g span{color:#86efac}.d.y span{color:#fde68a}.d.r span{color:#fca5a5}.d.x{opacity:.45}
-.foot{margin-top:12px;padding:9px 20px;background:rgba(0,0,0,.22);font-size:12.5px;color:#bcd2ec;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.foot svg{width:15px;height:15px;flex:none}
-</style>
- <div class="strip"><h3>คิวว่างคลินิกนัด 14 วันข้างหน้า</h3><div class="days" id="days"></div></div>
- <div class="foot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>ประมวลผลจากระบบสารสนเทศโรงพยาบาล (HIS) เพื่อใช้ในการวางแผนเข้ารับบริการ · อัปเดตทุก 10 นาที ในเวลาทำการ 08.00–16.00 น.</div>
+ <div class="foot">ประมวลผลจากระบบสารสนเทศโรงพยาบาล (HIS) เพื่อใช้ในการวางแผนเข้ารับบริการ · อัปเดตทุก 10 นาที เวลา 08.00–16.00 น.</div>
 </section>
 
 <script>
@@ -126,7 +107,7 @@ function tick() {
   $('clock').textContent = n.toTimeString().slice(0, 8);
   $('when').textContent = `วัน${DAYS[n.getDay()]}ที่ ${n.getDate()} ${MONF[n.getMonth()]} พ.ศ. ${n.getFullYear() + 543}`;
   const fresh = LIVE && LIVE.date === iso(n), on = inHours(n) && fresh;
-  $('tag').className = 'tag ' + (on ? 'on' : 'off');
+  $('tag').className = 'tag' + (on ? ' on' : '');
   $('tagT').textContent = !LIVE ? 'รอข้อมูล' : on ? 'ข้อมูลสด (LIVE)' : 'นอกเวลาทำการ';
   if (LIVE && LIVE.updated) {
     const m = String(LIVE.updated).match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
@@ -138,21 +119,20 @@ function render(j) {
   const L = j.live || {}; LIVE = L.date ? L : null;
   const appt = num(L.appt_today), wait = num(L.waiting), doc = num(L.doctors), ipd = num(L.ipd), beds = num(L.ipd_beds), avg = num(L.avg_wait), vis = num(L.visits_today);
   countUp($('vAppt'), appt); countUp($('vWait'), wait); countUp($('vDoc'), doc); countUp($('vIpd'), ipd); countUp($('vAvg'), avg);
-  $('sVisit').textContent = vis != null ? `มารับบริการแล้ว ${fmt(vis)} ราย` : '';
-  $('vBeds').textContent = beds ? `/ ${beds} เตียง` : 'ราย';
-  $('bed').style.width = beds && ipd != null ? Math.min(ipd / beds * 100, 100) + '%' : '0';
+  $('sVisit').textContent = vis != null ? `มาแล้ว ${fmt(vis)} ราย` : '';
+  $('vBeds').textContent = beds ? ` / ${beds} เตียง` : ' ราย';
   const st = $('stWait');
   if (wait == null) { st.textContent = ''; st.style.cssText = ''; }
-  else { const [t, bg, c] = wait <= 15 ? ['คล่องตัว', 'rgba(74,222,128,.2)', '#86efac'] : wait <= 35 ? ['ปานกลาง', 'rgba(250,204,21,.2)', '#fde68a'] : ['หนาแน่น', 'rgba(248,113,113,.22)', '#fca5a5'];
+  else { const [t, bg, c] = wait <= 15 ? ['คล่องตัว', '#dcfce7', '#166534'] : wait <= 35 ? ['ปานกลาง', '#fef3c7', '#92400e'] : ['หนาแน่น', '#fee2e2', '#991b1b'];
     st.textContent = t; st.style.background = bg; st.style.color = c; }
-  $('sPerDoc').textContent = doc && wait != null ? `เฉลี่ย ${(wait / doc).toFixed(1)} คนต่อแพทย์` : '';
+  $('sPerDoc').textContent = doc && wait != null ? `${(wait / doc).toFixed(1)} คน/แพทย์` : '';
 
   const hours = {}; (j.hours || []).forEach(h => hours[h.h] = h);
   const cols = []; for (let h = OPEN_H; h <= CLOSE_H; h++) cols.push(h);
   const max = Math.max(1, ...cols.map(h => (hours[h] && hours[h].visits) || 0));
   const nowH = bkk().getHours(), fresh = LIVE && LIVE.date === iso(bkk());
   $('chart').innerHTML = cols.map(h => { const v = (hours[h] && hours[h].visits) || 0;
-    return `<div class="col${fresh && h === nowH ? ' now' : ''}" title="${String(h).padStart(2, '0')}:00–${String(h + 1).padStart(2, '0')}:00 · ${v} ครั้ง"><b>${hours[h] ? v : ''}</b><div class="bar" data-h="${v / max * 92}"></div><small>${String(h).padStart(2, '0')}</small></div>`; }).join('');
+    return `<div class="col${fresh && h === nowH ? ' now' : ''}" title="${String(h).padStart(2, '0')}:00–${String(h + 1).padStart(2, '0')}:00 · ${v} ครั้ง"><b>${hours[h] ? v : ''}</b><div class="bar" data-h="${v / max * 80}"></div><small>${String(h).padStart(2, '0')}</small></div>`; }).join('');
   requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('#chart .bar').forEach(b => b.style.height = b.dataset.h + '%')));
 
   $('days').innerHTML = (j.days || []).map((d, i) => { const dt = new Date(d.date + 'T00:00:00');
