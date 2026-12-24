@@ -50,3 +50,23 @@ iframe { max-width: 100%; }
 
   #footer .container_12 { text-align: center; }
 }
+
+/* v3: header logos stacked without overlap + tap-to-open submenus */
+@media (max-width: 980px){
+  #header #logo, #header #banner{float:none!important;width:auto!important;margin:0!important;padding:0!important;position:static!important;text-align:center;height:auto!important}
+  #header #logo h2{display:none!important}
+  #header #logo img{display:block;margin:10px auto 4px!important;max-width:62%;height:auto!important;position:static!important}
+  #header #banner img{display:block;margin:0 auto 10px!important;max-width:92%;height:auto!important;position:static!important}
+  #header, #header-inner{height:auto!important;min-height:0!important;background-size:cover!important}
+  #mainmenu ul.menu > li.parent > a{cursor:pointer}
+  #mainmenu ul.menu > li.parent > a span:after{content:" ▾";font-size:.8em}
+  #mainmenu ul.menu > li.parent:hover > ul,
+  #mainmenu ul.menu > li.parent:focus-within > ul{
+    display:block!important;visibility:visible!important;opacity:1!important;
+    position:fixed!important;left:8px!important;right:8px!important;top:auto!important;
+    width:auto!important;max-height:60vh;overflow-y:auto;z-index:9999;
+    background:#fff!important;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:6px 0!important;margin:0!important;white-space:normal}
+  #mainmenu ul.menu > li.parent > ul li{display:block!important;float:none!important;width:auto!important}
+  #mainmenu ul.menu > li.parent > ul li a{display:block!important;color:#0d3566!important;padding:10px 16px!important;border-bottom:1px solid #eef2f7;background:none!important}
+  #mainmenu ul.menu > li.parent > ul ul{display:none!important}
+}
