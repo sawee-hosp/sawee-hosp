@@ -160,7 +160,7 @@ const has = c => c.days.some(Boolean);
 const nextOpen = c => { if (!has(c)) return null; const d = bkk(); d.setHours(0, 0, 0, 0); for (let i = 0; i < 70; i++) { if (openOn(c, d)) return new Date(d); d.setDate(d.getDate() + 1); } return null; };
 
 const now = bkk(), todayIdx = now.getDay() - 1, isWeekday = todayIdx >= 0 && todayIdx < 5;
-let day = isWeekday ? todayIdx : -1, selName = '';
+let day = -1, selName = '';
 
 function clock() {
   const n = bkk(), m = n.getHours() * 60 + n.getMinutes(), on = n.getDay() >= 1 && n.getDay() <= 5 && m >= 480 && m < 960;
