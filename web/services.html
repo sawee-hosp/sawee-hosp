@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ตารางให้บริการคลินิก โรงพยาบาลสวี</title>
+<meta name="claude:search" content="ตารางให้บริการคลินิกและเวลาทำการของโรงพยาบาลสวี วันจันทร์ถึงศุกร์ ค้นหาคลินิก ดูว่าวันนี้คลินิกไหนเปิด และวันเปิดครั้งถัดไปของแต่ละคลินิก">
+<link rel="icon" type="image/png" href="sawee-favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Chonburi&family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f7fc;--card:#fff;--ink:#132640;--soft:#5b6f8b;--navy:#0f3a6b;--blue:#2f7fd1;--ice:#e6eff9;--line:#d8e3f0;--gold:#d8b45a;--green:#16a34a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,system-ui,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:0 16px}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;overflow:hidden;background:linear-gradient(140deg,#08223f,#0f3a6b 55%,#2a73bd);color:#fff;border-bottom:4px double var(--gold)}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 20%,rgba(255,255,255,.14),transparent 40%)}
+.hero .wrap{position:relative;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:24px 26px}
+.hero img{width:58px;background:#fff;border-radius:14px;padding:6px}
+.hero h1{margin:0;font:400 clamp(22px,4vw,32px)/1.2 Chonburi,serif}
+.hero p{margin:4px 0 0;color:#cfe0f5;font-size:15px}
+.now{margin-left:auto;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:10px 16px;text-align:right}
+.now b{display:block;font-size:17px}
+.now span{font-size:13.5px;color:#cfe0f5}
+.now .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.now .on{background:#4ade80;box-shadow:0 0 10px #4ade80;animation:pulse 1.4s infinite}.now .off{background:#94a3b8}
+@keyframes pulse{50%{opacity:.3}}
+</style>
+<header class="hero">
+ <div class="wrap">
+  <img src="sawee-favicon.png" alt="ตราโรงพยาบาลสวี">
+  <div><h1>ตารางให้บริการคลินิก</h1><p>โรงพยาบาลสวี · วันจันทร์–ศุกร์ เวลา 08.00–16.00 น.</p></div>
+  <div class="now" aria-live="polite"><b id="nowDay"></b><span><i class="dot off" id="nowDot"></i><span id="nowTxt"></span></span></div>
+ </div>
+</header>
+
+<style>
+main{padding:22px 0 36px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.search{flex:1 1 240px;position:relative}
+.search input{width:100%;padding:10px 14px 10px 40px;border:1px solid var(--line);border-radius:12px;min-height:44px;background:#fff}
+.search svg{position:absolute;left:13px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--soft)}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days button{border:1px solid var(--line);background:#fff;color:var(--soft);border-radius:99px;padding:7px 15px;font-weight:700;cursor:pointer;min-height:42px;transition:all .2s;position:relative}
+.days button:hover{border-color:var(--blue);color:var(--navy)}
+.days button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.days button .td{position:absolute;top:-7px;right:-4px;background:var(--gold);color:#3b2a00;font-size:10.5px;border-radius:6px;padding:0 5px}
+.sum{color:var(--soft);font-size:14px;margin:0 0 12px}
+.sum b{color:var(--navy)}
+</style>
+<main class="wrap">
+ <div class="tools">
+  <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="ค้นหาคลินิก เช่น เบาหวาน, ฝากครรภ์" aria-label="ค้นหาคลินิก"></label>
+  <div class="days" id="days" role="group" aria-label="เลือกวัน"></div>
+ </div>
+ <p class="sum" id="sum"></p>
+
+<style>
+.grid{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 10px 26px rgba(15,58,107,.06)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 8px;text-align:center;border-bottom:1px solid #edf2f8}
+thead th{background:#f6f9fd;font-size:14px;color:var(--soft);font-weight:700;position:sticky;top:0;z-index:2}
+thead th.today{background:var(--navy);color:#fff}
+thead th.today small{display:block;font-size:11px;color:#ffe7a8;font-weight:600}
+tbody tr{cursor:pointer;transition:background .15s;animation:rise .4s both}
+tbody tr:hover{background:#f4f8fd}
+tbody tr.sel{background:#eaf2fc}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+td.name{text-align:left;font-weight:600;padding-left:16px;min-width:180px}
+td.name small{display:block;font-weight:500;font-size:12.5px;color:var(--soft)}
+td.today{background:rgba(47,127,209,.05)}
+.chip{display:inline-flex;align-items:center;gap:5px;background:var(--ice);color:var(--navy);border-radius:10px;padding:4px 9px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.chip.live{background:#dcfce7;color:#166534}
+.chip.live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 1.4s infinite}
+.chip.part{background:#fff6dc;color:#8a6100}
+.dim{opacity:.35}
+@media(max-width:720px){.grid{display:none}}
+</style>
+ <div class="grid"><table><thead><tr id="thead"></tr></thead><tbody id="tbody"></tbody></table></div>
+
+<style>
+.cards{display:none;gap:10px}
+@media(max-width:720px){.cards{display:grid}}
+.c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:6px;animation:rise .4s both;cursor:pointer}
+.c .n{font-weight:700}
+.c .dd{display:flex;gap:5px;flex-wrap:wrap}
+.c .dd span{font-size:12.5px;font-weight:700;border-radius:8px;padding:2px 8px;background:#eef2f7;color:#9aa9bd}
+.c .dd span.y{background:var(--ice);color:var(--navy)}
+.c .dd span.t{outline:2px solid var(--navy)}
+.c small{color:var(--soft);font-size:13px}
+.empty{text-align:center;color:var(--soft);padding:30px;background:#fff;border:1px dashed var(--line);border-radius:16px}
+</style>
+ <div class="cards" id="cards"></div>
+
+<style>
+.pop{position:fixed;inset:0;background:rgba(8,26,50,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.pop.show{display:flex;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.box{background:#fff;border-radius:22px;max-width:440px;width:100%;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.35);animation:zoom .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes zoom{from{transform:scale(.94);opacity:0}}
+.box .bh{background:linear-gradient(140deg,#0b2a50,#1d5fa8);color:#fff;padding:18px 20px}
+.box .bh h2{margin:0;font-size:21px}
+.box .bh p{margin:4px 0 0;color:#cfe0f5;font-size:14px}
+.box .bb{padding:16px 20px 20px;display:grid;gap:12px}
+.week{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.week div{border-radius:12px;padding:8px 4px;text-align:center;background:#f1f5fa;color:#9aa9bd;font-size:13px;font-weight:700}
+.week div.y{background:var(--ice);color:var(--navy)}
+.week div small{display:block;font-weight:600;font-size:11.5px}
+.next{background:#f6fbf6;border:1px solid #cfe9d4;border-radius:14px;padding:10px 14px}
+.next b{color:#166534}
+.note{background:#fffaf0;border:1px solid #f1e0b5;border-radius:14px;padding:10px 14px;font-size:14.5px}
+.close{justify-self:end;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 18px;font-weight:700;cursor:pointer;min-height:42px}
+footer{text-align:center;color:var(--soft);font-size:13px;padding:0 16px 30px}
+</style>
+</main>
+<div class="pop" id="pop" role="dialog" aria-modal="true" aria-labelledby="pT"><div class="box"><div class="bh"><h2 id="pT"></h2><p id="pS"></p></div><div class="bb" id="pB"></div></div></div>
+<footer>ตารางอาจเปลี่ยนแปลงในวันหยุดราชการ · สอบถามเพิ่มเติมที่แผนกผู้ป่วยนอก โรงพยาบาลสวี</footer>
+
+<script>
+{
+// ข้อมูลจากตารางปฏิบัติงานคลินิก รพ.สวี — [ชื่อ, [จ,อ,พ,พฤ,ศ], หมายเหตุ, สัปดาห์ที่ของเดือน (ถ้าจำกัด)]
+const H = '08:00–16:00';
+const CLINICS = [
+  ['ตรวจโรคทั่วไป', [H, H, H, H, H]],
+  ['โรคเบาหวาน', [H, '', '', '', H]],
+  ['NCDs Remission', [H, '', '', '', H]],
+  ['โรคความดัน', ['', H, '', H, ''], 'วันอื่นมีนัดบ้าง โดยเฉพาะวันพุธ'],
+  ['อายุรกรรม', ['', H, '', H, '']],
+  ['Asthma', ['', H, '', '', '']],
+  ['COPD', ['', H, '', '', '']],
+  ['จิตเวช', ['', H, '', '', ''], 'วันพุธมีนัดบ้าง'],
+  ['สุขภาพเด็กดี', ['', H, '', '', '']],
+  ['โรคไขมันในเลือดสูง', ['', '', H, '', ''], 'วันอื่นมีนัดบ้าง'],
+  ['Warfarin Clinic', ['', '', H, '', ''], 'เฉพาะพุธที่ 1 และ 3 ของเดือน', [1, 3]],
+  ['CKD clinic', ['', '', H, '', ''], 'เฉพาะพุธที่ 2 และ 4 ของเดือน', [2, 4]],
+  ['ARV', ['', '', '', H, ''], 'เฉพาะพฤหัสบดีที่ 2, 3 และ 4 ของเดือน', [2, 3, 4]],
+  ['ฝากครรภ์', ['', '', '', H, '']],
+  ['TB', ['', '', '', H, '']],
+  ['ผู้สูงอายุ', ['', '', '', H, '']],
+  ['Clinic ฟ้าใส', []], ['คลินิกวางแผนครอบครัว', []], ['ห้องตรวจสุขภาพเด็กดี', []], ['Palliative Care', []],
+  ['Stroke Clinic', []], ['โรคระบบประสาท', []], ['ทันตกรรม', []], ['โรคตา', []], ['โรคมะเร็ง', []], ['โรคหัวใจ', []],
+  ['ฝ่ายส่งเสริมสุขภาพ', []], ['กายภาพบำบัด', []], ['แพทย์แผนไทย', []], ['โรคกระดูกและข้อ', []]
+].map(([name, days, note, weeks]) => ({name, days: [0, 1, 2, 3, 4].map(i => (days && days[i]) || ''), note: note || '', weeks: weeks || null}));
+
+const DN = ['จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์'], DFULL = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+const MON = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bkk = () => new Date(Date.now() + (new Date().getTimezoneOffset() + 420) * 60000);
+const wom = d => Math.ceil(d.getDate() / 7);
+const openOn = (c, d) => { const i = d.getDay() - 1; return i >= 0 && i < 5 && !!c.days[i] && (!c.weeks || c.weeks.includes(wom(d))); };
+const has = c => c.days.some(Boolean);
+const nextOpen = c => { if (!has(c)) return null; const d = bkk(); d.setHours(0, 0, 0, 0); for (let i = 0; i < 70; i++) { if (openOn(c, d)) return new Date(d); d.setDate(d.getDate() + 1); } return null; };
+
+const now = bkk(), todayIdx = now.getDay() - 1, isWeekday = todayIdx >= 0 && todayIdx < 5;
+let day = isWeekday ? todayIdx : -1, selName = '';
+
+function clock() {
+  const n = bkk(), m = n.getHours() * 60 + n.getMinutes(), on = n.getDay() >= 1 && n.getDay() <= 5 && m >= 480 && m < 960;
+  $('nowDay').textContent = `วัน${DFULL[n.getDay()]}ที่ ${n.getDate()} ${MON[n.getMonth()]} ${n.getFullYear() + 543}`;
+  $('nowDot').className = 'dot ' + (on ? 'on' : 'off');
+  $('nowTxt').textContent = on ? `เปิดให้บริการอยู่ · ${n.toTimeString().slice(0, 5)} น.` : `นอกเวลาทำการ · ${n.toTimeString().slice(0, 5)} น.`;
+}
+
+$('days').innerHTML = [['ทั้งสัปดาห์', -1], ...DN.map((n, i) => [n, i])].map(([n, i]) => `<button data-d="${i}" aria-pressed="${i === day}">${n}${i === todayIdx ? '<span class="td">วันนี้</span>' : ''}</button>`).join('');
+$('thead').innerHTML = '<th style="text-align:left;padding-left:16px">คลินิก</th>' + DN.map((n, i) => `<th class="${i === todayIdx ? 'today' : ''}">${n}${i === todayIdx ? '<small>วันนี้</small>' : ''}</th>`).join('');
+
+function list() {
+  const q = $('q').value.trim().toLowerCase();
+  return CLINICS.filter(c => (!q || c.name.toLowerCase().includes(q)) && (day < 0 || c.days[day]));
+}
+function cell(c, i) {
+  if (!c.days[i]) return '';
+  const today = i === todayIdx, live = today && openOn(c, now), partial = c.weeks;
+  return `<span class="chip ${live ? 'live' : partial ? 'part' : ''}">${live ? 'เปิดวันนี้' : esc(c.days[i])}</span>`;
+}
+function render() {
+  const rows = list();
+  const openToday = CLINICS.filter(c => openOn(c, now)).length;
+  $('sum').innerHTML = (day < 0 ? `ทั้งหมด <b>${rows.length}</b> คลินิก` : `วัน${DN[day]} เปิด <b>${rows.length}</b> คลินิก`) + (isWeekday ? ` · วันนี้เปิด <b>${openToday}</b> คลินิก` : '') + ' · แตะชื่อคลินิกเพื่อดูวันเปิดครั้งถัดไป';
+  $('tbody').innerHTML = rows.map((c, k) => `<tr data-n="${esc(c.name)}" class="${c.name === selName ? 'sel' : ''}" style="animation-delay:${Math.min(k, 20) * 18}ms" tabindex="0">
+    <td class="name">${esc(c.name)}${c.note ? `<small>${esc(c.note)}</small>` : ''}</td>${[0, 1, 2, 3, 4].map(i => `<td class="${i === todayIdx ? 'today' : ''} ${day >= 0 && i !== day ? 'dim' : ''}">${cell(c, i)}</td>`).join('')}</tr>`).join('')
+    || '<tr><td colspan="6" class="empty">ไม่พบคลินิกที่ค้นหา</td></tr>';
+  $('cards').innerHTML = rows.map((c, k) => `<div class="c" data-n="${esc(c.name)}" style="animation-delay:${Math.min(k, 20) * 18}ms" tabindex="0"><div class="n">${esc(c.name)}${openOn(c, now) ? ' <span class="chip live">เปิดวันนี้</span>' : ''}</div>
+    <div class="dd">${DN.map((n, i) => `<span class="${c.days[i] ? 'y' : ''} ${i === todayIdx ? 't' : ''}">${n.slice(0, 2)}</span>`).join('')}</div>${c.note ? `<small>${esc(c.note)}</small>` : ''}</div>`).join('')
+    || '<div class="empty">ไม่พบคลินิกที่ค้นหา</div>';
+}
+function show(name) {
+  const c = CLINICS.find(x => x.name === name); if (!c) return;
+  selName = name; render();
+  $('pT').textContent = c.name;
+  $('pS').textContent = has(c) ? 'เวลา 08.00–16.00 น.' : 'สอบถามวันให้บริการที่แผนกผู้ป่วยนอก';
+  const nx = nextOpen(c), t = bkk(); t.setHours(0, 0, 0, 0);
+  const diff = nx ? Math.round((nx - t) / 864e5) : null;
+  $('pB').innerHTML = `<div class="week">${DN.map((n, i) => `<div class="${c.days[i] ? 'y' : ''}">${n}<small>${c.days[i] ? 'เปิด' : '–'}</small></div>`).join('')}</div>
+    ${nx ? `<div class="next">เปิดครั้งถัดไป: <b>${diff === 0 ? 'วันนี้' : diff === 1 ? 'พรุ่งนี้' : ''} วัน${DFULL[nx.getDay()]}ที่ ${nx.getDate()} ${MON[nx.getMonth()]} ${nx.getFullYear() + 543}</b>${diff > 1 ? ` (อีก ${diff} วัน)` : ''}</div>` : ''}
+    ${c.note ? `<div class="note">${esc(c.note)}</div>` : ''}<button class="close" id="pX">ปิด</button>`;
+  $('pop').classList.add('show'); $('pX').focus();
+}
+const hide = () => $('pop').classList.remove('show');
+$('pop').addEventListener('click', e => { if (e.target.id === 'pop' || e.target.id === 'pX') hide(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') hide(); if (e.key === 'Enter' && e.target.dataset && e.target.dataset.n) show(e.target.dataset.n); });
+document.addEventListener('click', e => { const r = e.target.closest('[data-n]'); if (r) show(r.dataset.n); });
+$('days').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; day = +b.dataset.d; [...$('days').children].forEach(x => x.setAttribute('aria-pressed', x === b)); render(); });
+$('q').addEventListener('input', render);
+clock(); setInterval(clock, 30000); render();
+}
+</script>
+</body>
+</html>
