@@ -69,7 +69,7 @@ tr.g i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-righ
 tbody tr.v{cursor:pointer}tbody tr.v:hover td,tr.on td{background:#fff7e0}
 footer{padding:0 18px 24px;font-size:13px;color:var(--dim);max-width:1100px}
 footer summary{cursor:pointer;font-weight:600;color:var(--ink)}
-.leaflet-container{font:inherit}
+.leaflet-container{font:inherit}.leaflet-tile-pane{filter:grayscale(.75) opacity(.6)}
 .leaflet-tooltip.nm{background:none;border:0;box-shadow:none;padding:0;font-size:11.5px;line-height:1.2;text-align:center;color:#14231f;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;pointer-events:none}
 .leaflet-tooltip.gn{font-size:14px;font-weight:700}
 #map.sm .gn{font-size:11px}#map.sm .hc{width:10px;height:10px;font-size:0;margin:5px;background:#b3261e;border-color:#fff}#map.sm .hc.h{width:18px;height:18px;font-size:14px;line-height:14px}
@@ -133,7 +133,7 @@ const cls=x=>{let i=0;while(i<br.length&&x>=br[i])i++;return i};
 const ramp=i=>RAMP[br.length>=4?i:Math.round(i*4/Math.max(1,br.length))];
 const fill=v=>S.c=='g'?cmap()[key(v)]:v[S.c]==null?'#eee':ramp(cls(v[S.c]));
 const map=L.map('map',{zoomSnap:.25,preferCanvas:false});
-L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:18,attribution:'© OpenStreetMap contributors © CARTO'}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
 const style=f=>{const v=f.properties,o=S.off.has(key(v)),s=S.sel===v;return{fillColor:fill(v),fillOpacity:o?.08:.72,color:s?'#d6336c':'#fff',weight:s?4.5:1,opacity:o?.4:1}};
 const isl=L.geoJSON(D.isl,{style:{color:'#8a9a95',weight:1,fillColor:'#c9d3d0',fillOpacity:.7},interactive:false}).addTo(map);
 const moo=L.geoJSON(D.moo,{style,onEachFeature(f,l){const v=f.properties;v.l=l;l.on('click',()=>pick(v));l.on('mouseover',()=>l.setStyle({weight:3,color:'#14231f'}));l.on('mouseout',()=>l.setStyle(style(f)));
