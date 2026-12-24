@@ -6,7 +6,8 @@ body, td, p, li, a, input, select, button { font-family: 'Sarabun', Tahoma, sans
 iframe { max-width: 100%; }
 
 @media (max-width: 980px) {
-  html, body { overflow-x: hidden; }
+  html, body { overflow-x: hidden; max-width: 100vw; }
+  #header, #mainmenu, #container, #footer, #header-inner, #container-inner, #footer-inner { min-width: 0 !important; width: auto !important; max-width: 100vw !important; }
   body { font-size: 16px; -webkit-text-size-adjust: 100%; }
 
   /* เลิกความกว้างตายตัว 960px และคอลัมน์ grid */
@@ -22,7 +23,8 @@ iframe { max-width: 100%; }
   img { max-width: 100%; height: auto; }
 
   /* เมนูหลัก: เลื่อนแนวนอนได้ ไม่ตกบรรทัด */
-  #mainmenu ul.menu { display: flex !important; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; width: auto !important; white-space: nowrap; scrollbar-width: none; }
+  #mainmenu, #mainmenu-inner, #menu_wrap, #menu { max-width: 100vw !important; overflow: hidden !important; }
+  #mainmenu ul.menu { display: flex !important; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100% !important; max-width: 100% !important; box-sizing: border-box; white-space: nowrap; scrollbar-width: none; }
   #mainmenu ul.menu::-webkit-scrollbar { display: none; }
   #mainmenu ul.menu > li { float: none !important; flex: none; }
   #mainmenu ul.menu > li > a, #mainmenu ul.menu > li > span { padding: 12px 14px !important; font-size: 15px !important; }
