@@ -30,6 +30,15 @@ button,input,select{font:inherit}
 .admin{margin-left:auto;display:inline-flex;align-items:center;gap:7px;color:#fff;text-decoration:none;font-weight:700;font-size:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:99px;padding:8px 16px;min-height:42px;transition:background .2s}
 .admin:hover{background:rgba(255,255,255,.22)}
 .admin svg{width:16px;height:16px}
+@media(max-width:520px){
+ .hero .wrap{padding-block:14px 16px;gap:10px;flex-wrap:nowrap}
+ .hero img{width:40px;border-radius:10px;padding:4px}
+ .hero h1{font-size:19px}
+ .hero p{font-size:12.5px;margin-top:2px}
+ .admin{padding:6px 10px;min-height:36px;font-size:12.5px;flex:none}
+ .admin span{display:none}
+}
+
 </style>
 <header class="hero">
  <div class="wrap">
@@ -38,7 +47,7 @@ button,input,select{font:inherit}
    <h1>ประกาศ โรงพยาบาลสวี</h1>
    <p>จัดซื้อจัดจ้าง ประกวดราคา ผลการพิจารณา และประกาศทั่วไป</p>
   </div>
-  <a class="admin" href="news-admin.html" target="_top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>เจ้าหน้าที่</a>
+  <a class="admin" href="news-admin.html" target="_top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>เจ้าหน้าที่</span></a>
  </div>
 </header>
 
