@@ -14,7 +14,7 @@ h1{font-family:Chonburi,serif;font-weight:400;font-size:30px;line-height:1.2}
 .hd p{opacity:.85;font-size:14px}
 main{max-width:1100px;margin:auto;padding:18px 16px 40px}
 .hero{position:relative;border-radius:18px;overflow:hidden;height:340px;background:#0d3566;box-shadow:0 10px 30px rgba(7,28,56,.25);margin-bottom:18px}
-.hero .sl{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.2s;transform:scale(1.04)}
+.hero .sl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s;transform:scale(1.04)}
 .hero .sl.on{opacity:1;animation:kb 7s linear forwards}
 @keyframes kb{to{transform:scale(1.12)}}
 .hero .cap{position:absolute;left:0;right:0;bottom:0;padding:40px 20px 16px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;cursor:pointer}
@@ -95,7 +95,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 
 function load(){
   $('grid').innerHTML=Array(6).fill('<div class="card"><div class="im sk"></div><div class="tx"><b class="sk" style="height:18px;border-radius:6px">&nbsp;</b></div></div>').join('');
-  fetch(API).then(r=>r.json()).then(j=>{A=j.albums||[];init()}).catch(()=>{$('grid').innerHTML='<div class="empty">ยังโหลดอัลบั้มไม่ได้ ลองใหม่อีกครั้ง</div>'});
+  fetch(API).then(r=>r.json()).then(j=>{A=j.albums||[];A.forEach(a=>{if(!a.photos.some(p=>p[1]))a.cover=a.photos[Math.floor(Math.random()*a.photos.length)][0]});init()}).catch(()=>{$('grid').innerHTML='<div class="empty">ยังโหลดอัลบั้มไม่ได้ ลองใหม่อีกครั้ง</div>'});
 }
 function init(){
   const ys=[...new Set(A.map(yearOf).filter(Boolean))].sort((a,b)=>b-a);
@@ -111,12 +111,16 @@ function render(){
 }
 let hs=[],hi=0,ht;
 function hero(){
-  hs=[];A.forEach(a=>{const st=a.photos.filter(p=>p[1]);(st.length?st:[[a.cover]]).forEach(p=>hs.push({id:p[0],a}))});
-  hs=hs.slice(0,8);if(!hs.length){$('hero').style.display='none';return}
-  $('hero').insertAdjacentHTML('afterbegin',hs.map(h=>'<div class="sl" style="background-image:url('+th(h.id,1400)+')"></div>').join(''));
+  const rnd=arr=>arr[Math.floor(Math.random()*arr.length)];
+  let star=[];A.forEach(a=>a.photos.filter(p=>p[1]).forEach(p=>star.push({id:p[0],a})));
+  star.sort(()=>Math.random()-.5);hs=star.slice(0,8);
+  const pool=A.filter(a=>!a.photos.some(p=>p[1])).sort(()=>Math.random()-.5);
+  for(const a of pool){if(hs.length>=8)break;hs.push({id:rnd(a.photos)[0],a})}
+  if(!hs.length){$('hero').style.display='none';return}
+  $('hero').insertAdjacentHTML('afterbegin',hs.map(h=>'<img class="sl" alt="" data-id="'+h.id+'" data-w="1400" onerror="fb(this)" src="'+th(h.id,1400)+'">').join(''));
   $('dots').innerHTML=hs.map(()=>'<i></i>').join('');show(0);clearInterval(ht);ht=setInterval(()=>show(hi+1),6000);
 }
-function show(i){hi=(i+hs.length)%hs.length;document.querySelectorAll('.sl').forEach((e,k)=>e.classList.toggle('on',k===hi));document.querySelectorAll('.dots i').forEach((e,k)=>e.classList.toggle('on',k===hi));const a=hs[hi].a;$('cap').innerHTML='<small>รูปเด่น</small><b>'+esc(a.title)+'</b><span style="font-size:13px;opacity:.85">'+fmt(a)+'</span>';$('cap').dataset.id=a.id}
+function show(i){hi=(i+hs.length)%hs.length;document.querySelectorAll('.sl').forEach((e,k)=>e.classList.toggle('on',k===hi));document.querySelectorAll('.dots i').forEach((e,k)=>e.classList.toggle('on',k===hi));const a=hs[hi].a;$('cap').innerHTML='<small>'+(hs[hi].a.photos.some(p=>p[0]===hs[hi].id&&p[1])?'รูปเด่น':'ภาพกิจกรรม')+'</small><b>'+esc(a.title)+'</b><span style="font-size:13px;opacity:.85">'+fmt(a)+'</span>';$('cap').dataset.id=a.id}
 function open(id){cur=A.find(a=>a.id===id);if(!cur)return;$('list').style.display='none';$('ab').classList.add('on');$('abt').textContent=cur.title+' · '+fmt(cur);
   $('pg').innerHTML='';shown=0;more();
   const u=location.href.split('#')[0]+'#a='+id;$('shLine').href='https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(u);$('shFb').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(u);$('shCp').dataset.u=u;scrollTo(0,0)}
