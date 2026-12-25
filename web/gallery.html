@@ -32,7 +32,8 @@ select{font:inherit;border:1px solid #d9e2ef;border-radius:12px;padding:9px 10px
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:8px}
 .card{background:#fff;border-radius:16px;overflow:hidden;cursor:pointer;box-shadow:0 2px 10px rgba(7,28,56,.08);transition:transform .2s,box-shadow .2s}
 .card:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(7,28,56,.16)}
-.card .im{aspect-ratio:4/3;background:#dde6f2 center/cover}
+.card .im{aspect-ratio:4/3;background:#dde6f2;width:100%;object-fit:cover;display:block}
+.more{display:block;margin:6px auto 0;border:0;background:#fff;border-radius:12px;padding:10px 22px;font:inherit;font-weight:700;color:var(--blue);cursor:pointer;box-shadow:0 1px 6px rgba(0,0,0,.08)}
 .card .tx{padding:10px 14px 14px}
 .card b{display:block;font-size:16px;line-height:1.35}
 .card small{color:var(--mute);font-size:13px}
@@ -75,13 +76,17 @@ select{font:inherit;border:1px solid #d9e2ef;border-radius:12px;padding:9px 10px
     <button id="shCp" style="background:#5a6b85">คัดลอกลิงก์</button>
    </div></div>
   <div class="pg" id="pg"></div>
+  <button class="more" id="moreB" style="display:none"></button>
  </section>
 </main>
-<div class="lb" id="lb"><img id="lbi" alt=""><button class="x" id="lx">×</button><button class="p" id="lp">‹</button><button class="n" id="ln">›</button><div class="c" id="lc"></div></div>
+<div class="lb" id="lb"><img id="lbi" alt="" onerror="fb(this)"><button class="x" id="lx">×</button><button class="p" id="lp">‹</button><button class="n" id="ln">›</button><div class="c" id="lc"></div></div>
 <script>
 const API='https://script.google.com/macros/s/AKfycbzOqtUGC_lQJIYAfYTWDOH12mnFPv6HGhkyH73FR_1sYKSrGHH9a-25KKzAEcjvqIur/exec';
 const TH=['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-const th=(id,w)=>'https://drive.google.com/thumbnail?id='+id+'&sz=w'+w;
+const th=(id,w)=>'https://lh3.googleusercontent.com/d/'+id+'=w'+w;
+const thAlt=(id,w)=>'https://drive.google.com/thumbnail?id='+id+'&sz=w'+w;
+function fb(img){if(!img.dataset.f){img.dataset.f=1;img.src=thAlt(img.dataset.id,img.dataset.w)}}
+const PAGE=60;let shown=0;
 const $=id=>document.getElementById(id);
 let A=[],tag='',cur=null,li=0;
 const yearOf=a=>a.date?(+a.date.slice(0,4)+(+a.date.slice(0,4)<2400?543:0)):'';
@@ -102,22 +107,25 @@ function init(){
 function render(){
   const q=$('q').value.trim().toLowerCase(),y=$('yr').value;
   const L=A.filter(a=>(!tag||a.tags.includes(tag))&&(!y||String(yearOf(a))===y)&&(!q||(a.title+' '+a.tags.join(' ')+' '+fmt(a)).toLowerCase().includes(q)));
-  $('grid').innerHTML=L.length?L.map(a=>'<div class="card" data-id="'+a.id+'"><div class="im" style="background-image:url('+th(a.cover,600)+')"></div><div class="tx"><b>'+esc(a.title)+'</b><small>'+fmt(a)+' · '+a.photos.length+' รูป</small><div>'+a.tags.map(t=>'<span class="tg">#'+esc(t)+'</span>').join('')+'</div></div></div>').join(''):'<div class="empty">ไม่พบอัลบั้มที่ค้นหา</div>';
+  $('grid').innerHTML=L.length?L.map(a=>'<div class="card" data-id="'+a.id+'"><img class="im" loading="lazy" alt="" data-id="'+a.cover+'" data-w="600" onerror="fb(this)" src="'+th(a.cover,600)+'"><div class="tx"><b>'+esc(a.title)+'</b><small>'+fmt(a)+' · '+a.photos.length+' รูป</small><div>'+a.tags.map(t=>'<span class="tg">#'+esc(t)+'</span>').join('')+'</div></div></div>').join(''):'<div class="empty">ไม่พบอัลบั้มที่ค้นหา</div>';
 }
 let hs=[],hi=0,ht;
 function hero(){
   hs=[];A.forEach(a=>{const st=a.photos.filter(p=>p[1]);(st.length?st:[[a.cover]]).forEach(p=>hs.push({id:p[0],a}))});
   hs=hs.slice(0,8);if(!hs.length){$('hero').style.display='none';return}
-  $('hero').insertAdjacentHTML('afterbegin',hs.map(h=>'<div class="sl" style="background-image:url('+th(h.id,1600)+')"></div>').join(''));
+  $('hero').insertAdjacentHTML('afterbegin',hs.map(h=>'<div class="sl" style="background-image:url('+th(h.id,1400)+')"></div>').join(''));
   $('dots').innerHTML=hs.map(()=>'<i></i>').join('');show(0);clearInterval(ht);ht=setInterval(()=>show(hi+1),6000);
 }
 function show(i){hi=(i+hs.length)%hs.length;document.querySelectorAll('.sl').forEach((e,k)=>e.classList.toggle('on',k===hi));document.querySelectorAll('.dots i').forEach((e,k)=>e.classList.toggle('on',k===hi));const a=hs[hi].a;$('cap').innerHTML='<small>รูปเด่น</small><b>'+esc(a.title)+'</b><span style="font-size:13px;opacity:.85">'+fmt(a)+'</span>';$('cap').dataset.id=a.id}
 function open(id){cur=A.find(a=>a.id===id);if(!cur)return;$('list').style.display='none';$('ab').classList.add('on');$('abt').textContent=cur.title+' · '+fmt(cur);
-  $('pg').innerHTML=cur.photos.map((p,i)=>'<img loading="lazy" data-i="'+i+'" src="'+th(p[0],500)+'" alt="">').join('');
+  $('pg').innerHTML='';shown=0;more();
   const u=location.href.split('#')[0]+'#a='+id;$('shLine').href='https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(u);$('shFb').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(u);$('shCp').dataset.u=u;scrollTo(0,0)}
+function more(){const n=Math.min(cur.photos.length,shown+PAGE);$('pg').insertAdjacentHTML('beforeend',cur.photos.slice(shown,n).map((p,k)=>'<img loading="lazy" data-i="'+(shown+k)+'" data-id="'+p[0]+'" data-w="500" onerror="fb(this)" src="'+th(p[0],500)+'" alt="">').join(''));shown=n;$('moreB').style.display=shown<cur.photos.length?'':'none';$('moreB').textContent='ดูรูปเพิ่ม ('+(cur.photos.length-shown)+')'}
 function close(){cur=null;$('ab').classList.remove('on');$('list').style.display='';history.replaceState(null,'',location.pathname)}
 function route(){const m=location.hash.match(/a=([\w-]+)/);m?open(m[1]):(cur&&close())}
-function lb(i){li=(i+cur.photos.length)%cur.photos.length;$('lbi').src=th(cur.photos[li][0],2000);$('lc').textContent=(li+1)+' / '+cur.photos.length;$('lb').classList.add('on')}
+function lb(i){li=(i+cur.photos.length)%cur.photos.length;$('lbi').src=th(cur.photos[li][0],1600);$('lbi').dataset.id=cur.photos[li][0];$('lbi').dataset.w=1600;$('lbi').dataset.f='';$('lc').textContent=(li+1)+' / '+cur.photos.length;$('lb').classList.add('on')}
+$('moreB').onclick=more;
+new IntersectionObserver(e=>{if(e[0].isIntersecting&&cur&&shown<cur.photos.length)more()},{rootMargin:'600px'}).observe($('moreB'));
 $('q').oninput=render;$('yr').onchange=render;
 $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;tag=b.dataset.t;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));render()};
 $('grid').onclick=e=>{const c=e.target.closest('.card');if(c&&c.dataset.id)location.hash='a='+c.dataset.id};
