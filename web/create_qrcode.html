@@ -177,6 +177,7 @@ document.querySelectorAll('[data-f]').forEach(b=>b.onclick=async()=>{
 });
 $('copy').onclick=async()=>{try{const{blob}=await render('png');await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);toast('คัดลอกแล้ว วางใน LINE/Word ได้เลย');count('qr_make',1)}catch(e){toast('เบราว์เซอร์นี้คัดลอกรูปไม่ได้ ใช้ปุ่ม PNG แทน')}};
 function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(window._t);window._t=setTimeout(()=>$('toast').classList.remove('on'),2200)}
+{const Q=new URLSearchParams(location.search);if(Q.get('data'))$('data').value=Q.get('data');if(Q.get('cap'))$('cap').value=Q.get('cap');}
 draw();
 if(!sessionStorage.getItem('qrv')){sessionStorage.setItem('qrv',1);count('qr_visit',1)}else count('qr_visit',0);
 </script>

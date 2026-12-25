@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ผู้ดูแลระบบรับเรื่อง · โรงพยาบาลสวี</title>
+<link rel="icon" href="sawee-favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Trirong:wght@600;700&family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sawee-header.css?v=1">
+<style>
+:root{--navy:#071c38;--blue:#0d3566;--sky:#1857a3;--gold:#e6b54a;--bg:#f3f6fb;--ink:#1d2b40;--mute:#66758c;--line:#d8e1ee}
+*{box-sizing:border-box}body{margin:0;font-family:Sarabun,Tahoma,sans-serif;background:var(--bg);color:var(--ink);font-size:14.5px}
+main{max-width:1100px;margin:auto;padding:16px 14px 50px}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(7,28,56,.07);margin-bottom:14px}
+h2{font:700 18px/1.3 Trirong,serif;color:var(--blue);margin:0 0 10px}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px;font-weight:600}
+input,select,textarea{width:100%;font:inherit;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff;outline:0}
+input:focus,select:focus,textarea:focus{border-color:var(--sky)}
+textarea{min-height:80px;resize:vertical}
+.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:9px 16px;color:#fff;background:var(--blue);cursor:pointer}
+.btn.alt{background:#fff;color:var(--blue);border:1.5px solid var(--line)}.btn.red{background:#c62828}.btn.sm{padding:5px 10px;font-size:13px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;background:#fff;color:var(--blue);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.tabs button.on{background:var(--blue);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 2px 10px rgba(7,28,56,.06)}
+.stat b{display:block;font-size:26px;color:var(--blue)}.stat span{font-size:12.5px;color:var(--mute)}
+.flt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.flt>*{flex:1 1 150px;width:auto}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;background:#fff}
+.item:hover{border-color:var(--sky)}
+.ic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.ic.p{background:#f0fdf4}.ic.c{background:#fef2f2}.ic.s{background:#fffbeb}
+.item b{display:block}.item small{color:var(--mute)}
+.item .tx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px}
+.pill{display:inline-block;border-radius:99px;padding:1px 10px;font-weight:700;font-size:12.5px;white-space:nowrap}
+.s0{background:#fee2e2;color:#991b1b}.s1{background:#e0ecfb;color:#0d3566}.s2{background:#fef3c7;color:#92400e}.s3{background:#dcfce7;color:#166534}.s4{background:#eef2f7;color:#5b6b80}
+.modal{position:fixed;inset:0;background:rgba(5,15,30,.55);display:none;align-items:flex-start;justify-content:center;padding:30px 12px;overflow:auto;z-index:20}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:18px;max-width:680px;width:100%;padding:18px}
+.mbox .det{white-space:pre-wrap;background:#f5f8fc;border-radius:10px;padding:12px;line-height:1.6;margin:8px 0}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:14px}.kv span{color:var(--mute)}
+.phs img{width:110px;height:110px;object-fit:cover;border-radius:10px;margin:4px;cursor:zoom-in;background:#e8eef6}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px;border-bottom:1px solid #eef2f7;vertical-align:top}th{color:var(--mute);font-weight:600;font-size:12.5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:12.5px;color:var(--mute);line-height:1.5}
+.msg{font-size:13.5px;margin-top:6px}.msg.ok{color:#166534}.msg.err{color:#c62828}
+#app{display:none}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}.item{grid-template-columns:auto 1fr}.item .pill{grid-column:2}}
+</style></head><body>
+<header class="sh"><div class="sh-in"><div class="sh-t"><h1>ระบบรับเรื่อง · ผู้ดูแล</h1><p id="who">ร้องเรียน ชื่นชม ข้อเสนอแนะ</p></div><div class="sh-act"><a class="sh-btn" href="feedback.html" target="_blank">หน้าแจ้งเรื่อง</a><button class="sh-btn" id="logout" hidden>ออกจากระบบ</button></div></div></header>
+<main>
+ <div class="card" id="login" style="max-width:420px;margin:30px auto">
+  <h2>เข้าสู่ระบบ</h2>
+  <label for="lu">Username</label><input id="lu" autocomplete="username">
+  <label for="lp">รหัสผ่าน</label><input id="lp" type="password" autocomplete="current-password">
+  <button class="btn" style="width:100%;margin-top:14px" id="lb">เข้าสู่ระบบ</button><div class="msg err" id="lm"></div>
+ </div>
+ <div id="app">
+  <div class="tabs" id="tabs">
+   <button data-t="cases" class="on">เรื่องที่ได้รับ</button>
+   <button data-t="depts">หน่วยงาน &amp; บุคลากร</button>
+   <button data-t="qr">QR ประจำจุด</button>
+   <button data-t="cfg" data-role="super">ตั้งค่า &amp; ผู้ใช้</button>
+   <button data-t="me">บัญชีของฉัน</button>
+  </div>
+
+  <section id="p-cases">
+   <div class="stats" id="stats"></div>
+   <div class="card">
+    <div class="flt">
+     <input id="fq" placeholder="ค้นหาเลขเรื่อง ชื่อ รายละเอียด">
+     <select id="ft"><option value="">ทุกประเภท</option><option>ร้องเรียน</option><option>ชื่นชม</option><option>ข้อเสนอแนะ</option></select>
+     <select id="fs"><option value="">ทุกสถานะ</option></select>
+     <select id="fd"><option value="">ทุกหน่วยงาน</option></select>
+    </div>
+    <div id="list"></div>
+   </div>
+  </section>
+
+  <section id="p-depts" hidden>
+   <div class="card">
+    <h2>หน่วยงาน</h2>
+    <div class="hint">ข้อมูลชุดนี้ใช้ร่วมกับหน้า department.html (เวลาทำการ สถานที่ เบอร์โทร) · ผู้ดูแลหน่วยงานแก้ได้เฉพาะหน่วยงานตัวเอง</div>
+    <label for="dSel">เลือกหน่วยงาน</label><select id="dSel"></select>
+    <div class="grid2">
+     <div><label>รหัส (a-z)</label><input id="dId"></div>
+     <div><label>ชื่อหน่วยงาน</label><input id="dName"></div>
+     <div><label>กลุ่มงาน</label><input id="dGroup"></div>
+     <div><label>เวลาทำการ</label><input id="dHours" placeholder="จ.–ศ. 08.00–16.00 น."></div>
+     <div><label>สถานที่</label><input id="dLoc" placeholder="อาคาร OPD ชั้น 1"></div>
+     <div><label>เบอร์โทร / ภายใน</label><input id="dPhone"></div>
+     <div><label>อีเมลรับเรื่องของหน่วยงาน (คั่นด้วย ,)</label><input id="dMail"></div>
+     <div><label>ลำดับ / แสดง</label><div style="display:flex;gap:6px"><input id="dOrder" type="number" style="width:90px"><select id="dActive"><option value="yes">แสดง</option><option value="no">ซ่อน</option></select></div></div>
+    </div>
+    <div class="row"><button class="btn alt" id="dNew" data-role="super">+ หน่วยงานใหม่</button><button class="btn" id="dSave">บันทึกหน่วยงาน</button></div>
+    <div class="msg" id="dMsg"></div>
+   </div>
+   <div class="card">
+    <h2>บุคลากรในหน่วยงาน</h2>
+    <div class="hint">รายชื่อนี้ใช้เป็นตัวเลือก "ชื่อเจ้าหน้าที่" ในหน้าแจ้งเรื่อง และจะแสดงในหน้า department.html</div>
+    <table><thead><tr><th>ชื่อ</th><th>ตำแหน่ง</th><th style="width:70px">ลำดับ</th><th style="width:130px"></th></tr></thead><tbody id="sBody"></tbody></table>
+    <div class="grid2" style="margin-top:8px"><input id="sName" placeholder="ชื่อ-สกุล"><input id="sPos" placeholder="ตำแหน่ง"></div>
+    <div class="row"><button class="btn" id="sAdd">+ เพิ่มบุคลากร</button></div>
+    <div class="msg" id="sMsg"></div>
+   </div>
+  </section>
+
+  <section id="p-qr" hidden>
+   <div class="card">
+    <h2>QR ประจำจุดบริการ</h2>
+    <div class="hint">สแกนแล้วจะเปิดหน้าแจ้งเรื่องโดยเลือกหน่วยงานไว้ให้ · กด "สร้าง QR" เพื่อออกแบบพร้อมโลโก้และบันทึกไฟล์</div>
+    <table><thead><tr><th>หน่วยงาน</th><th>ลิงก์</th><th></th></tr></thead><tbody id="qBody"></tbody></table>
+   </div>
+  </section>
+
+  <section id="p-cfg" hidden>
+   <div class="card">
+    <h2>อีเมลแจ้งเตือน</h2>
+    <label>อีเมลรับเรื่องร้องเรียนทันที (คั่นด้วย ,)</label><input id="cUrgent">
+    <label>อีเมลผู้บริหาร (ได้รับสำเนาเรื่องร้องเรียน, คั่นด้วย ,)</label><input id="cExec">
+    <label>แจ้งอีเมลเมื่อมีคำชม/ข้อเสนอแนะด้วย</label><select id="cPraise"><option value="no">ไม่แจ้ง</option><option value="yes">แจ้ง</option></select>
+    <div class="hint">ผู้ดูแลหน่วยงานที่มีอีเมล และอีเมลรับเรื่องของหน่วยงาน จะได้รับเรื่องของหน่วยงานตัวเองด้วย</div>
+    <div class="row"><button class="btn" id="cSave">บันทึก</button></div><div class="msg" id="cMsg"></div>
+   </div>
+   <div class="card">
+    <h2>ผู้ใช้งาน</h2>
+    <table><thead><tr><th>Username</th><th>ชื่อ</th><th>สิทธิ์</th><th>หน่วยงาน</th><th>อีเมล</th><th>สถานะ</th><th></th></tr></thead><tbody id="uBody"></tbody></table>
+    <h2 style="margin-top:16px;font-size:16px" id="uTitle">เพิ่มผู้ใช้</h2>
+    <div class="grid2">
+     <div><label>Username</label><input id="uName" autocomplete="off"></div>
+     <div><label>ชื่อ-สกุล</label><input id="uFull"></div>
+     <div><label>สิทธิ์</label><select id="uRole"><option value="dept">ผู้ดูแลหน่วยงาน</option><option value="exec">ผู้บริหาร (ดูอย่างเดียว)</option><option value="super">ผู้ดูแลระบบ</option></select></div>
+     <div><label>หน่วยงาน (สำหรับผู้ดูแลหน่วยงาน)</label><select id="uDept"></select></div>
+     <div><label>อีเมล</label><input id="uMail" type="email"></div>
+     <div><label>รหัสผ่าน (เว้นว่าง = ไม่เปลี่ยน)</label><input id="uPw" type="password" autocomplete="new-password"></div>
+     <div><label>สถานะ</label><select id="uAct"><option value="yes">ใช้งาน</option><option value="no">ปิดใช้งาน</option></select></div>
+    </div>
+    <div class="row"><button class="btn alt" id="uClear">ล้างฟอร์ม</button><button class="btn" id="uSave">บันทึกผู้ใช้</button></div><div class="msg" id="uMsg"></div>
+   </div>
+  </section>
+
+  <section id="p-me" hidden>
+   <div class="card" style="max-width:460px">
+    <h2>เปลี่ยนรหัสผ่าน</h2>
+    <label>รหัสผ่านเดิม</label><input id="mOld" type="password" autocomplete="current-password">
+    <label>รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)</label><input id="mNew" type="password" autocomplete="new-password">
+    <div class="row"><button class="btn" id="mSave">เปลี่ยนรหัสผ่าน</button></div><div class="msg" id="mMsg"></div>
+   </div>
+  </section>
+ </div>
+</main>
+
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+
+<script>
+const API='ใส่_URL_ของ_Apps_Script_feedback';
+const PUB=location.href.replace(/feedback-admin\.html.*$/,'feedback.html');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let TOK=sessionStorage.getItem('fb_tok')||'',ME=null,ITEMS=[],DEPTS=[],STAFF=[],STATUS=[];
+const ROLE={super:'ผู้ดูแลระบบ',exec:'ผู้บริหาร',dept:'ผู้ดูแลหน่วยงาน'};
+async function api(o){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({token:TOK},o))}).then(r=>r.json());if(r.relogin){logout();throw r.err}return r}
+const deptName=id=>(DEPTS.find(d=>d.id===id)||{}).name||id;
+const msg=(id,r,okTxt)=>{$(id).textContent=r.ok?okTxt:r.err;$(id).className='msg '+(r.ok?'ok':'err')};
+
+/* ---------- login ---------- */
+$('lb').onclick=async()=>{$('lm').textContent='กำลังตรวจสอบ…';try{const r=await api({action:'login',username:$('lu').value,password:$('lp').value});if(!r.ok)throw r.err;TOK=r.token;sessionStorage.setItem('fb_tok',TOK);start(r.user)}catch(e){$('lm').textContent=e}};
+$('lp').onkeydown=e=>{if(e.key==='Enter')$('lb').click()};
+function logout(){sessionStorage.removeItem('fb_tok');TOK='';location.reload()}
+$('logout').onclick=logout;
+async function start(u){ME=u;$('login').style.display='none';$('app').style.display='block';$('logout').hidden=false;
+  $('who').textContent=(u.name||u.username)+' · '+ROLE[u.role]+(u.dept?' · '+u.dept:'');
+  document.querySelectorAll('[data-role]').forEach(e=>e.hidden=e.dataset.role!==u.role);await load()}
+if(TOK)api({action:'me'}).then(r=>r.ok&&start(r.user)).catch(()=>{});
+
+/* ---------- tabs ---------- */
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  ['cases','depts','qr','cfg','me'].forEach(t=>$('p-'+t).hidden=t!==b.dataset.t);if(b.dataset.t==='cfg')loadCfg();if(b.dataset.t==='qr')drawQr()};
+
+/* ---------- cases ---------- */
+async function load(){const r=await api({action:'list'});if(!r.ok)return alert(r.err);ITEMS=r.items;DEPTS=r.depts;STAFF=r.staff;STATUS=r.status;
+  $('fs').innerHTML='<option value="">ทุกสถานะ</option>'+STATUS.map(s=>'<option>'+s+'</option>').join('');
+  const myDepts=ME.role==='dept'?DEPTS.filter(d=>d.id===ME.dept):DEPTS;
+  $('fd').innerHTML='<option value="">ทุกหน่วยงาน</option>'+myDepts.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.name)+'</option>').join('');
+  $('dSel').innerHTML=myDepts.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.name)+'</option>').join('');
+  $('uDept').innerHTML='<option value="">—</option>'+DEPTS.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.name)+'</option>').join('');
+  stats();render();showDept()}
+function stats(){const m=new Date().toISOString().slice(0,7),mo=ITEMS.filter(i=>String(i.created).startsWith(m));
+  const open=ITEMS.filter(i=>i.type==='ร้องเรียน'&&['ใหม่','รับเรื่องแล้ว','กำลังดำเนินการ'].includes(i.status)).length;
+  const rs=mo.filter(i=>+i.rating),avg=rs.length?(rs.reduce((a,i)=>a+ +i.rating,0)/rs.length).toFixed(1):'–';
+  $('stats').innerHTML=[[ITEMS.filter(i=>i.status==='ใหม่').length,'เรื่องใหม่ยังไม่เปิดอ่าน'],[open,'ร้องเรียนค้างดำเนินการ'],[mo.filter(i=>i.type==='ชื่นชม').length,'คำชมเดือนนี้'],[mo.filter(i=>i.type==='ร้องเรียน').length,'ร้องเรียนเดือนนี้'],[avg,'คะแนนเฉลี่ยเดือนนี้']].map(x=>'<div class="stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('')}
+['fq','ft','fs','fd'].forEach(i=>$(i).oninput=render);
+function render(){const q=$('fq').value.toLowerCase(),t=$('ft').value,s=$('fs').value,d=$('fd').value;
+  const L=ITEMS.filter(i=>(!t||i.type===t)&&(!s||i.status===s)&&(!d||i.dept===d)&&(!q||[i.id,i.detail,i.name,i.staff].join(' ').toLowerCase().includes(q)));
+  $('list').innerHTML=L.length?L.map(i=>{const c=i.type==='ชื่นชม'?'p':i.type==='ร้องเรียน'?'c':'s';return '<div class="item" data-id="'+esc(i.id)+'"><div class="ic '+c+'">'+(c==='p'?'💙':c==='c'?'⚠️':'💡')+'</div><div><b>'+esc(i.id)+' · '+esc(deptName(i.dept))+(i.rating?' · '+'★'.repeat(i.rating):'')+'</b><small>'+esc(String(i.created).replace('T',' '))+(i.staff?' · ถึง '+esc(i.staff):'')+'</small><div class="tx">'+esc(i.detail)+'</div></div><span class="pill s'+STATUS.indexOf(i.status)+'">'+esc(i.status)+'</span></div>'}).join(''):'<div class="hint" style="padding:20px;text-align:center">ไม่มีเรื่องตามเงื่อนไข</div>'}
+$('list').onclick=e=>{const it=e.target.closest('.item');if(it)openItem(it.dataset.id)};
+function openItem(id){const i=ITEMS.find(x=>x.id===id),ro=ME.role==='exec';
+  $('mbox').innerHTML='<h2>'+esc(i.type)+' · '+esc(i.id)+'</h2><div class="kv"><span>หน่วยงาน</span><div>'+(ro?esc(deptName(i.dept)):'<select id="xDept">'+DEPTS.map(d=>'<option value="'+esc(d.id)+'"'+(d.id===i.dept?' selected':'')+'>'+esc(d.name)+'</option>').join('')+'</select>')+'</div><span>เจ้าหน้าที่</span><div>'+esc(i.staff||'-')+'</div><span>คะแนน</span><div>'+(i.rating?'★'.repeat(i.rating)+' ('+i.rating+'/5)':'-')+'</div><span>วันที่แจ้ง</span><div>'+esc(String(i.created).replace('T',' '))+'</div><span>ผู้แจ้ง</span><div>'+(i.anon?'ไม่ประสงค์ออกนาม':esc((i.name||'-')+' · '+(i.phone||'-')))+'</div></div>'+
+   '<div class="det">'+esc(i.detail)+'</div>'+(i.photos?'<div class="phs" id="xPh">'+String(i.photos).split(',').map(f=>'<img data-f="'+esc(f)+'" alt="">').join('')+'</div>':'')+
+   '<label>สถานะ</label><select id="xSt"'+(ro?' disabled':'')+'>'+STATUS.map(s=>'<option'+(s===i.status?' selected':'')+'>'+s+'</option>').join('')+'</select>'+
+   '<label>คำตอบถึงผู้แจ้ง (ผู้แจ้งเห็นเมื่อกรอกเลขติดตาม)</label><textarea id="xRe"'+(ro?' disabled':'')+'>'+esc(i.reply)+'</textarea>'+
+   '<label>บันทึกภายใน (ผู้แจ้งไม่เห็น)</label><textarea id="xNo"'+(ro?' disabled':'')+'>'+esc(i.note)+'</textarea>'+
+   '<div class="hint">แก้ไขล่าสุด '+esc(String(i.updated).replace('T',' '))+(i.by?' โดย '+esc(i.by):'')+'</div>'+
+   '<div class="row"><button class="btn alt" id="xClose">ปิด</button>'+(ro?'':'<button class="btn" id="xSave">บันทึก</button>')+'</div><div class="msg" id="xMsg"></div>';
+  $('modal').classList.add('on');$('xClose').onclick=()=>$('modal').classList.remove('on');
+  if(i.status==='ใหม่'&&!ro){$('xSt').value='รับเรื่องแล้ว'}
+  if($('xSave'))$('xSave').onclick=async()=>{const r=await api({action:'update',id:i.id,status:$('xSt').value,reply:$('xRe').value,note:$('xNo').value,dept:$('xDept').value});msg('xMsg',r,'บันทึกแล้ว');if(r.ok){Object.assign(i,{status:$('xSt').value,reply:$('xRe').value,note:$('xNo').value,dept:$('xDept').value,by:ME.username});stats();render()}};
+  document.querySelectorAll('#xPh img').forEach(async im=>{const r=await api({action:'photo',file:im.dataset.f});if(r.ok){im.src='data:image/jpeg;base64,'+r.data;im.onclick=()=>window.open().document.write('<img src="'+im.src+'" style="max-width:100%">')}})}
+$('modal').onclick=e=>{if(e.target.id==='modal')$('modal').classList.remove('on')};
+
+/* ---------- depts & staff ---------- */
+$('dSel').onchange=showDept;
+function showDept(){const d=DEPTS.find(x=>x.id===$('dSel').value)||{};$('dId').value=d.id||'';$('dId').disabled=!!d.id;$('dName').value=d.name||'';$('dGroup').value=d.group||'';$('dHours').value=d.hours||'';$('dLoc').value=d.location||'';$('dPhone').value=d.phone||'';$('dMail').value=d.admin_email||'';$('dOrder').value=d.order||'';$('dActive').value=d.active||'yes';drawStaff()}
+$('dNew').onclick=()=>{$('dSel').value='';['dId','dName','dGroup','dHours','dLoc','dPhone','dMail','dOrder'].forEach(i=>$(i).value='');$('dId').disabled=false;$('sBody').innerHTML=''};
+$('dSave').onclick=async()=>{const d={id:$('dId').value.trim(),name:$('dName').value.trim(),group:$('dGroup').value,hours:$('dHours').value,location:$('dLoc').value,phone:$('dPhone').value,admin_email:$('dMail').value,order:$('dOrder').value,active:$('dActive').value};
+  if(!d.id||!d.name){$('dMsg').textContent='ใส่รหัสและชื่อหน่วยงาน';$('dMsg').className='msg err';return}
+  const r=await api({action:'deptSave',dept:d});msg('dMsg',r,'บันทึกแล้ว');if(r.ok){await load();$('dSel').value=d.id;showDept()}};
+function drawStaff(){const id=$('dSel').value;const L=STAFF.filter(s=>s.dept===id).sort((a,b)=>(+a.order||99)-(+b.order||99));
+  $('sBody').innerHTML=L.map(s=>'<tr data-id="'+esc(s.id)+'"><td><input value="'+esc(s.name)+'" data-k="name"></td><td><input value="'+esc(s.position)+'" data-k="position"></td><td><input type="number" value="'+esc(s.order)+'" data-k="order"></td><td><button class="btn sm" data-a="save">บันทึก</button> <button class="btn sm red" data-a="del">ลบ</button></td></tr>').join('')||'<tr><td colspan="4" class="hint">ยังไม่มีรายชื่อ</td></tr>'}
+$('sBody').onclick=async e=>{const a=e.target.dataset.a;if(!a)return;const tr=e.target.closest('tr'),id=tr.dataset.id,dept=$('dSel').value;
+  if(a==='del'){if(!confirm('ลบรายชื่อนี้?'))return;const r=await api({action:'staffDel',id,dept});msg('sMsg',r,'ลบแล้ว');if(r.ok){STAFF=STAFF.filter(s=>s.id!==id);drawStaff()}return}
+  const o={id,dept};tr.querySelectorAll('input').forEach(i=>o[i.dataset.k]=i.value);const r=await api({action:'staffSave',staff:o});msg('sMsg',r,'บันทึกแล้ว');if(r.ok)Object.assign(STAFF.find(s=>s.id===id),o)};
+$('sAdd').onclick=async()=>{const dept=$('dSel').value,name=$('sName').value.trim();if(!dept||!name)return;const o={dept,name,position:$('sPos').value.trim(),order:STAFF.filter(s=>s.dept===dept).length+1,active:'yes'};
+  const r=await api({action:'staffSave',staff:o});msg('sMsg',r,'เพิ่มแล้ว');if(r.ok){o.id=r.id;STAFF.push(o);$('sName').value='';$('sPos').value='';drawStaff()}};
+
+/* ---------- QR ---------- */
+function drawQr(){const L=ME.role==='dept'?DEPTS.filter(d=>d.id===ME.dept):DEPTS;
+  $('qBody').innerHTML='<tr><td><b>ทุกหน่วยงาน (ทั่วไป)</b></td><td><small>'+esc(PUB)+'</small></td><td><a class="btn sm" target="_blank" href="create_qrcode.html?data='+encodeURIComponent(PUB)+'&cap='+encodeURIComponent('ร้องเรียน · ชื่นชม · ข้อเสนอแนะ')+'">สร้าง QR</a></td></tr>'+
+   L.map(d=>{const u=PUB+'?d='+encodeURIComponent(d.id);return '<tr><td>'+esc(d.name)+'</td><td><small>'+esc(u)+'</small></td><td><a class="btn sm" target="_blank" href="create_qrcode.html?data='+encodeURIComponent(u)+'&cap='+encodeURIComponent('ติชม · '+d.name)+'">สร้าง QR</a></td></tr>'}).join('')}
+
+/* ---------- config & users ---------- */
+let USERS=[];
+async function loadCfg(){const r=await api({action:'cfgGet'});if(!r.ok)return;$('cUrgent').value=r.config.urgent_emails||'';$('cExec').value=r.config.exec_emails||'';$('cPraise').value=r.config.notify_praise||'no';USERS=r.users;drawUsers()}
+$('cSave').onclick=async()=>{const r=await api({action:'cfgSave',config:{urgent_emails:$('cUrgent').value,exec_emails:$('cExec').value,notify_praise:$('cPraise').value}});msg('cMsg',r,'บันทึกแล้ว')};
+function drawUsers(){$('uBody').innerHTML=USERS.map(u=>'<tr><td><b>'+esc(u.username)+'</b></td><td>'+esc(u.name)+'</td><td>'+ROLE[u.role]+'</td><td>'+esc(u.dept?deptName(u.dept):'-')+'</td><td>'+esc(u.email||'-')+'</td><td>'+(u.active==='no'?'ปิด':'ใช้งาน')+'</td><td><button class="btn sm alt" data-u="'+esc(u.username)+'">แก้ไข</button></td></tr>').join('')}
+$('uBody').onclick=e=>{const n=e.target.dataset.u;if(!n)return;const u=USERS.find(x=>x.username===n);$('uTitle').textContent='แก้ไขผู้ใช้ '+n;$('uName').value=u.username;$('uName').disabled=true;$('uFull').value=u.name||'';$('uRole').value=u.role;$('uDept').value=u.dept||'';$('uMail').value=u.email||'';$('uAct').value=u.active||'yes';$('uPw').value='';scrollTo({top:$('uTitle').offsetTop-20,behavior:'smooth'})};
+$('uClear').onclick=()=>{$('uTitle').textContent='เพิ่มผู้ใช้';['uName','uFull','uMail','uPw'].forEach(i=>$(i).value='');$('uName').disabled=false;$('uRole').value='dept';$('uDept').value='';$('uAct').value='yes'};
+$('uSave').onclick=async()=>{const u={username:$('uName').value.trim(),name:$('uFull').value.trim(),role:$('uRole').value,dept:$('uDept').value,email:$('uMail').value.trim(),password:$('uPw').value,active:$('uAct').value};
+  if(u.role==='dept'&&!u.dept){$('uMsg').textContent='ผู้ดูแลหน่วยงานต้องเลือกหน่วยงาน';$('uMsg').className='msg err';return}
+  const r=await api({action:'userSave',user:u});msg('uMsg',r,'บันทึกแล้ว');if(r.ok){$('uClear').click();loadCfg()}};
+
+/* ---------- me ---------- */
+$('mSave').onclick=async()=>{const r=await api({action:'password',old:$('mOld').value,pw:$('mNew').value});msg('mMsg',r,'เปลี่ยนรหัสผ่านแล้ว');if(r.ok){$('mOld').value='';$('mNew').value=''}};
+</script>
+</body></html>
