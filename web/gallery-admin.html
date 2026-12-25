@@ -37,6 +37,13 @@ input,select{width:100%;font:inherit;border:1px solid #d6dfec;border-radius:10px
 .msg{margin-top:10px;font-size:14px}.msg.err{color:#c62828}.msg.ok{color:#067a36}
 .hint{font-size:12.5px;color:var(--mute);margin-top:6px}
 #app{display:none}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tabs button{flex:1;font:inherit;font-weight:700;border:0;border-radius:12px;padding:11px;background:#fff;color:var(--blue);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.tabs button.on{background:var(--blue);color:#fff}
+.mg .th .st{font-size:15px;padding:1px 6px}
+.mg .th.star{outline:3px solid var(--gold)}.mg .th.star .st{background:var(--gold);color:#3a2a00}
+.mg .th.wait{opacity:.5}
+.flex{display:flex;gap:8px;align-items:flex-end}.flex input{flex:1}.flex .btn{width:auto;margin:0}
 </style></head><body>
 <header><div><h1>อัปโหลดอัลบั้ม</h1><a href="gallery.html" target="_blank">ดูแกลลอรี่ ›</a></div></header>
 <main>
@@ -46,6 +53,22 @@ input,select{width:100%;font:inherit;border:1px solid #d6dfec;border-radius:10px
   <button class="btn" id="bLogin">เข้าสู่ระบบ</button><div class="msg" id="mLogin"></div>
  </div>
  <div id="app">
+  <div class="tabs"><button id="tUp" class="on">อัปโหลดรูป</button><button id="tMg">จัดการอัลบั้ม</button></div>
+  <div id="pMg" style="display:none">
+   <div class="box">
+    <h2>เลือกอัลบั้ม</h2>
+    <select id="mgSel"></select>
+    <label for="mgName">ชื่ออัลบั้ม (รูปแบบ: ปี-เดือน-วัน-ชื่อ #แท็ก)</label>
+    <div class="flex"><input id="mgName"><button class="btn" id="mgSave">บันทึกชื่อ</button></div>
+    <div class="msg" id="mgMsg"></div>
+   </div>
+   <div class="box">
+    <h2>รูปเด่น</h2>
+    <div class="hint">แตะรูปเพื่อติด/ถอด ★ · รูปที่ติด ★ จะขึ้นสไลด์หน้าแกลลอรี่ · ★ รูปแรกตามลำดับชื่อ = ปกอัลบั้ม</div>
+    <div class="thumbs mg" id="mgGrid"></div>
+   </div>
+  </div>
+  <div id="pUp">
   <div class="box">
    <h2>1. เลือกอัลบั้ม</h2>
    <div class="seg"><button id="sNew" class="on">สร้างอัลบั้มใหม่</button><button id="sOld">เพิ่มรูปในอัลบั้มเดิม</button></div>
@@ -67,6 +90,7 @@ input,select{width:100%;font:inherit;border:1px solid #d6dfec;border-radius:10px
    <div class="bar" id="bar"><i></i></div>
    <button class="btn" id="bUp" disabled>อัปโหลด</button>
    <div class="msg" id="mUp"></div>
+  </div>
   </div>
  </div>
 </main>
@@ -124,5 +148,19 @@ $('bUp').onclick=async()=>{
   }catch(e){$('mUp').textContent='เกิดข้อผิดพลาด: '+e;$('mUp').className='msg err'}
   busy=false;draw();check();
 };
+const th=(id,w)=>'https://drive.google.com/thumbnail?id='+id+'&sz=w'+w;
+function tab(m){$('tUp').classList.toggle('on',m==='up');$('tMg').classList.toggle('on',m==='mg');$('pUp').style.display=m==='up'?'':'none';$('pMg').style.display=m==='mg'?'':'none';if(m==='mg')mgLoad()}
+$('tUp').onclick=()=>tab('up');$('tMg').onclick=()=>tab('mg');
+let MG=[];
+async function mgLoad(){const r=await post({action:'list'});if(!r.ok)return;const v=$('mgSel').value;$('mgSel').innerHTML=r.folders.map(f=>'<option value="'+f.id+'">'+f.name.replace(/</g,'&lt;')+'</option>').join('');if(v)$('mgSel').value=v;mgOpen()}
+async function mgOpen(){const id=$('mgSel').value;if(!id)return;$('mgGrid').innerHTML='<div class="hint">กำลังโหลด…</div>';$('mgMsg').textContent='';
+  const r=await post({action:'photos',folder:id});if(!r.ok){$('mgGrid').innerHTML='<div class="msg err">'+r.err+'</div>';return}
+  $('mgName').value=r.name;MG=r.photos;mgDraw()}
+function mgDraw(){$('mgGrid').innerHTML=MG.map((p,i)=>{const st=/^★/.test(p.name);return'<div class="th'+(st?' star':'')+(p.w?' wait':'')+'" data-i="'+i+'"><img loading="lazy" src="'+th(p.id,300)+'"><span class="st">'+(st?'★':'☆')+'</span></div>'}).join('')||'<div class="hint">อัลบั้มนี้ยังไม่มีรูป</div>'}
+$('mgSel').onchange=mgOpen;
+$('mgGrid').onclick=async e=>{const t=e.target.closest('.th');if(!t)return;const p=MG[+t.dataset.i];if(p.w)return;p.w=1;mgDraw();
+  const r=await post({action:'star',file:p.id,on:!/^★/.test(p.name)});p.w=0;if(r.ok)p.name=r.name;else alert(r.err);mgDraw()};
+$('mgSave').onclick=async()=>{const n=$('mgName').value.trim();if(!n)return;$('mgMsg').textContent='กำลังบันทึก…';$('mgMsg').className='msg';
+  const r=await post({action:'renameAlbum',folder:$('mgSel').value,name:n});$('mgMsg').textContent=r.ok?'บันทึกแล้ว':r.err;$('mgMsg').className='msg '+(r.ok?'ok':'err');if(r.ok){mgLoad();loadList()}};
 </script>
 </body></html>
