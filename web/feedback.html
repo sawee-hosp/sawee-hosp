@@ -46,10 +46,34 @@ textarea{min-height:120px;resize:vertical}
 .st{margin-top:12px;background:#f5f8fc;border-radius:12px;padding:12px;font-size:14.5px;line-height:1.6;display:none}
 .pill{display:inline-block;border-radius:99px;padding:1px 10px;font-weight:700;font-size:13px;background:#eaf1fb;color:var(--blue)}
 .hp{position:absolute;left:-9999px}
+.trk{border:2px solid var(--gold);animation:drop .3s ease}
+@keyframes drop{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.lnk{border:0;background:none;color:var(--sky);font:inherit;font-weight:700;cursor:pointer;margin-top:12px;padding:0}
+.safe{display:flex;gap:12px;background:#ecfdf3;border:1px solid #b7ebc9;border-radius:16px;padding:14px 16px;margin-bottom:14px;color:#14532d;font-size:14px;line-height:1.6}
+.safe .sh-ic{font-size:26px;line-height:1}
+.safe ul{margin:4px 0 0;padding-left:18px}.safe li{margin:2px 0}
+.ferr{color:#c62828;font-size:12.5px;min-height:16px;margin-top:3px}
 @media(max-width:480px){.row2{grid-template-columns:1fr}.ty i{font-size:26px}}
 </style></head><body>
-<header class="sh"><div class="sh-in"><div class="sh-t"><h1>ร้องเรียน · ชื่นชม · ข้อเสนอแนะ</h1><p>โรงพยาบาลสวี · ทุกความเห็นช่วยให้เราดูแลคุณได้ดีขึ้น</p></div><div class="sh-act"><a class="sh-btn" href="#track">ติดตามเรื่อง</a><a class="sh-btn" href="feedback-admin.html" target="_top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>เข้าสู่ระบบ จนท.</a></div></div></header>
+<header class="sh"><div class="sh-in"><div class="sh-t"><h1>ร้องเรียน · ชื่นชม · ข้อเสนอแนะ</h1><p>โรงพยาบาลสวี · ทุกความเห็นช่วยให้เราดูแลคุณได้ดีขึ้น</p></div><div class="sh-act"><button class="sh-btn" id="trkBtn" type="button">ติดตามเรื่อง</button><a class="sh-btn" href="feedback-admin.html" target="_top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>เข้าสู่ระบบ จนท.</a></div></div></header>
 <main>
+ <div class="card trk" id="track" hidden>
+  <h2>ติดตามสถานะเรื่อง</h2>
+  <div class="tr"><input id="tId" placeholder="ใส่เลขเรื่องที่จดไว้ เช่น FB-2612-0012" autocomplete="off"><button class="btn" id="tBtn">ค้นหา</button></div>
+  <div class="st" id="tRes" aria-live="polite"></div>
+  <button class="lnk" id="tClose">‹ กลับไปแจ้งเรื่อง</button>
+ </div>
+ <div class="safe" id="safe">
+  <div class="sh-ic">🔒</div>
+  <div><b>ข้อมูลของท่านปลอดภัย</b>
+   <ul>
+    <li>เลือก <b>ไม่ประสงค์ออกนาม</b> ได้ทุกเรื่อง ไม่ต้องให้ชื่อหรือเบอร์โทร</li>
+    <li>ระบบไม่บันทึกที่อยู่ IP ตำแหน่ง หรือข้อมูลเครื่องของท่าน</li>
+    <li>ชื่อและเบอร์โทร (ถ้าให้ไว้) ใช้เพื่อติดต่อกลับเรื่องนี้เท่านั้น เห็นเฉพาะผู้รับผิดชอบ ไม่เปิดเผย ไม่ส่งต่อ และไม่นำไปใช้เรื่องอื่น</li>
+    <li>การร้องเรียนจะไม่มีผลต่อการรับบริการของท่าน</li>
+   </ul>
+  </div>
+ </div>
  <div id="form">
   <div class="card">
    <h2><b>1</b>ต้องการแจ้งเรื่องอะไร</h2>
@@ -78,8 +102,8 @@ textarea{min-height:120px;resize:vertical}
    <h2><b>4</b>ข้อมูลติดต่อกลับ</h2>
    <label class="chk"><input type="checkbox" id="anon">ไม่ประสงค์ออกนาม</label>
    <div class="row2" id="contact">
-    <div><label for="name">ชื่อ</label><input id="name" maxlength="100" autocomplete="name"></div>
-    <div><label for="phone">เบอร์โทร</label><input id="phone" maxlength="30" inputmode="tel" autocomplete="tel"></div>
+    <div><label for="name">ชื่อ (ไม่บังคับ)</label><input id="name" maxlength="100" autocomplete="name"></div>
+    <div><label for="phone">เบอร์โทร (ไม่บังคับ)</label><input id="phone" maxlength="12" inputmode="tel" autocomplete="tel" placeholder="0812345678" aria-describedby="phErr"><div class="ferr" id="phErr" aria-live="polite"></div></div>
    </div>
    <div class="note">ข้อมูลส่วนบุคคลใช้เพื่อติดต่อกลับเรื่องนี้เท่านั้น เห็นเฉพาะผู้รับผิดชอบ และไม่เปิดเผยต่อสาธารณะ</div>
    <div class="err" id="err" aria-live="polite"></div>
@@ -89,13 +113,8 @@ textarea{min-height:120px;resize:vertical}
  <div class="card done" id="done" hidden>
   <div class="ic" id="dIc">✅</div><h3 id="dT">ได้รับเรื่องแล้ว ขอบคุณค่ะ</h3>
   <div>เลขติดตามเรื่องของคุณ</div><div class="code" id="dCode" title="แตะเพื่อคัดลอก"></div>
-  <div class="note">เก็บเลขนี้ไว้เพื่อติดตามสถานะได้ที่ด้านล่าง</div>
+  <div class="note">จดหรือถ่ายภาพเลขนี้ไว้ แล้วกดปุ่ม "ติดตามเรื่อง" ด้านบนเพื่อดูสถานะ</div>
   <button class="btn" style="margin-top:14px" onclick="location.reload()">แจ้งเรื่องใหม่</button>
- </div>
- <div class="card" id="track">
-  <h2>ติดตามสถานะเรื่อง</h2>
-  <div class="tr"><input id="tId" placeholder="เช่น FB-2612-0012"><button class="btn" id="tBtn">ค้นหา</button></div>
-  <div class="st" id="tRes" aria-live="polite"></div>
  </div>
 </main>
 <script>
@@ -126,10 +145,11 @@ $('send').onclick=async()=>{
   if(!type)return err('กรุณาเลือกประเภทเรื่อง (ข้อ 1)');
   if(type!=='director'&&!$('dept').value)return err('กรุณาเลือกหน่วยงาน (ข้อ 2)');
   if($('detail').value.trim().length<5)return err('กรุณาเขียนรายละเอียด (ข้อ 3)');
+  if(!$('anon').checked&&!phoneOk($('phone').value)){$('phone').focus();return err('เบอร์โทรไม่ถูกต้อง (ขึ้นต้นด้วย 0 และมี 9–10 หลัก) หรือเว้นว่างไว้')}
   const last=+localStorage.getItem('fb_last')||0;if(Date.now()-last<60000)return err('กรุณารอ 1 นาทีก่อนส่งเรื่องใหม่');
   $('send').disabled=true;$('send').textContent='กำลังส่ง…';
   try{
-    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'submit',type,dept:$('dept').value,staff:$('staff').value.trim(),rating,detail:$('detail').value.trim(),photos,anon:$('anon').checked,name:$('name').value.trim(),phone:$('phone').value.trim(),hp:$('hp').value})}).then(r=>r.json());
+    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'submit',type,dept:$('dept').value,staff:$('staff').value.trim(),rating,detail:$('detail').value.trim(),photos,anon:$('anon').checked,name:$('name').value.trim(),phone:$('phone').value.replace(/[\s-]/g,''),hp:$('hp').value})}).then(r=>r.json());
     if(!r.ok)throw r.err;
     localStorage.setItem('fb_last',Date.now());
     $('form').hidden=true;$('done').hidden=false;$('dCode').textContent=r.id;$('tId').value=r.id;
@@ -138,11 +158,17 @@ $('send').onclick=async()=>{
     scrollTo({top:0,behavior:'smooth'});
   }catch(e){err('ส่งไม่สำเร็จ: '+e);$('send').disabled=false;$('send').textContent='ส่งเรื่อง'}
 };
+
+const phoneOk=v=>{const d=v.replace(/[\s-]/g,'');return !d||/^0\d{8,9}$/.test(d)};
+$('phone').oninput=()=>{$('phone').value=$('phone').value.replace(/[^\d\s-]/g,'');$('phErr').textContent=phoneOk($('phone').value)||$('phone').value.replace(/[\s-]/g,'').length<9?'':'เบอร์โทรไม่ถูกต้อง (ขึ้นต้นด้วย 0 และมี 9–10 หลัก)'};
+function showTrack(on){$('track').hidden=!on;$('form').hidden=on||$('done').hidden===false;$('safe').hidden=on;$('trkBtn').textContent=on?'แจ้งเรื่อง':'ติดตามเรื่อง';if(on){scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('tId').focus(),200)}}
+$('trkBtn').onclick=()=>showTrack($('track').hidden);$('tClose').onclick=()=>showTrack(false);
+$('tId').onkeydown=e=>{if(e.key==='Enter')$('tBtn').click()};
 $('dCode').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('dCode').textContent)};
 $('tBtn').onclick=async()=>{const id=$('tId').value.trim();if(!id)return;$('tRes').style.display='block';$('tRes').textContent='กำลังค้นหา…';
   try{const r=await fetch(API+'?action=track&id='+encodeURIComponent(id)).then(r=>r.json());
     $('tRes').innerHTML=r.ok?'<b>'+esc(r.id)+'</b> · '+esc(r.type)+'<br>สถานะ: <span class="pill">'+esc(r.status)+'</span><br><small>แจ้งเมื่อ '+esc(String(r.created).replace('T',' '))+' · อัปเดต '+esc(String(r.updated).replace('T',' '))+'</small>'+(r.reply?'<div style="margin-top:8px;border-left:3px solid var(--gold);padding-left:10px"><b>คำตอบจากโรงพยาบาล</b><br>'+esc(r.reply).replace(/\n/g,'<br>')+'</div>':''):esc(r.err);
   }catch(e){$('tRes').textContent='เชื่อมต่อไม่ได้'}};
-if(Q.get('track')){$('tId').value=Q.get('track');$('tBtn').click()}
+if(Q.get('track')||location.hash==='#track'){showTrack(true);if(Q.get('track')){$('tId').value=Q.get('track');$('tBtn').click()}}
 </script>
 </body></html>
