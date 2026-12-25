@@ -45,6 +45,10 @@ input[type=range]{accent-color:var(--blue);width:140px}
 .btn.full{grid-column:1/-1;background:linear-gradient(135deg,#0fb8a9,#0b8f84)}
 .note{font-size:12px;color:var(--mute);margin-top:10px;text-align:center}
 .warn{font-size:12.5px;color:#b45309;margin-top:6px;min-height:18px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:12px}
+.stats div{background:linear-gradient(135deg,#eaf1fb,#f5f9ff);border-radius:14px;padding:10px;text-align:center}
+.stats b{display:block;font-size:24px;color:var(--blue);font-variant-numeric:tabular-nums}
+.stats span{font-size:12px;color:var(--mute)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:#0d3566;color:#fff;padding:10px 18px;border-radius:999px;transition:transform .3s;font-size:14px}
 .toast.on{transform:translateX(-50%) translateY(0)}
 @media(max-width:820px){.grid{grid-template-columns:1fr}.prev{position:static;order:-1}h1{font-size:23px}}
@@ -66,6 +70,11 @@ input[type=range]{accent-color:var(--blue);width:140px}
     <button class="opt" data-l="up">อัปโหลดเอง</button>
    </div>
    <input type="file" id="file" accept="image/*" hidden>
+   <div class="opts" id="lmode" style="margin-top:8px">
+    <button class="opt on" data-m="color">โลโก้สี</button>
+    <button class="opt" data-m="gray">ขาวดำ (เทา)</button>
+    <button class="opt" data-m="black">ขาวดำ (ดำล้วน)</button>
+   </div>
    <h2><span>4</span>ธีมสี</h2>
    <div class="opts" id="themes"></div>
    <div class="row" style="margin-top:10px">
@@ -101,6 +110,7 @@ input[type=range]{accent-color:var(--blue);width:140px}
      <button class="btn alt" data-f="webp">WEBP</button>
      <button class="btn full" id="copy">คัดลอกรูปไปวาง</button>
     </div>
+    <div class="stats" id="stats"><div><b id="nVisit">–</b><span>ผู้เข้าใช้</span></div><div><b id="nMake">–</b><span>QR ที่สร้างแล้ว</span></div></div>
     <div class="note">PNG/SVG เหมาะงานพิมพ์ · SVG ขยายได้ไม่แตก · ทดสอบสแกนก่อนพิมพ์ทุกครั้ง</div>
    </div>
   </div>
@@ -111,7 +121,18 @@ input[type=range]{accent-color:var(--blue);width:140px}
 const $=id=>document.getElementById(id);
 const THEMES=[['น้ำเงิน รพ.','#0d3566','#1857a3','#e6b54a','#ffffff'],['เขียวสุขภาพ','#0b6e4f','#14a06f','#0b6e4f','#ffffff'],['ฟ้าทะเล','#0369a1','#06b6d4','#0369a1','#ffffff'],['ม่วงทันสมัย','#4c1d95','#7c3aed','#db2777','#ffffff'],['ดำคลาสสิก','#111111','#111111','#111111','#ffffff'],['กลับสี','#ffffff','#dbeafe','#e6b54a','#0d3566']];
 $('themes').innerHTML=THEMES.map((t,i)=>'<button class="opt'+(i?'':' on')+'" data-t="'+i+'"><span class="sw" style="background:linear-gradient(135deg,'+t[1]+','+t[2]+')"></span>'+t[0]+'</button>').join('');
-let logo='sawee-logo50.png',dotT='rounded',eyeT='extra-rounded';
+let logoSrc='sawee-logo50.png',logo=logoSrc,lmode='color',dotT='rounded',eyeT='extra-rounded';
+const CNT='https://script.google.com/macros/s/AKfycbzOqtUGC_lQJIYAfYTWDOH12mnFPv6HGhkyH73FR_1sYKSrGHH9a-25KKzAEcjvqIur/exec?counter=';
+function count(first,inc){fetch(CNT+first+(first==='qr_visit'?',qr_make':',qr_visit')+(inc?'&inc=1':'')).then(r=>r.json()).then(j=>{if(!j.ok)return;anim('nVisit',j.counts.qr_visit);anim('nMake',j.counts.qr_make)}).catch(()=>$('stats').style.display='none')}
+function anim(id,to){const el=$(id),from=+(el.dataset.v||0);el.dataset.v=to;const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/800);el.textContent=Math.round(from+(to-from)*k).toLocaleString('th-TH');if(k<1)requestAnimationFrame(f)})(t0);setTimeout(()=>el.textContent=to.toLocaleString('th-TH'),900)}
+async function applyMode(){
+  if(!logoSrc||lmode==='color'){logo=logoSrc;return}
+  const img=new Image();img.crossOrigin='anonymous';img.src=logoSrc;await img.decode();
+  const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const x=c.getContext('2d');x.drawImage(img,0,0);
+  const d=x.getImageData(0,0,c.width,c.height),a=d.data;
+  for(let i=0;i<a.length;i+=4){let g=.3*a[i]+.59*a[i+1]+.11*a[i+2];if(lmode==='black'){g=g>200?255:0}a[i]=a[i+1]=a[i+2]=g;if(lmode==='black'&&g===255)a[i+3]=0}
+  x.putImageData(d,0,0);logo=c.toDataURL('image/png');
+}
 const qr=new QRCodeStyling({width:280,height:280,type:'canvas',margin:8});
 qr.append($('qr'));
 function cfg(w){
@@ -131,8 +152,9 @@ function draw(){
 function pick(box,attr,fn){$(box).onclick=e=>{const b=e.target.closest('.opt');if(!b)return;$(box).querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset[attr]);draw()}}
 pick('dots','d',v=>dotT=v);pick('eyes','e',v=>eyeT=v);
 pick('themes','t',v=>{const t=THEMES[v];['c1','c2','c3','bg'].forEach((k,i)=>$(k).value=t[i+1])});
-$('logos').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;if(b.dataset.l==='up'){$('file').click();return}$('logos').querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x===b));logo=b.dataset.l;draw()};
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{logo=r.result;$('logos').querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x.dataset.l==='up'));draw()};r.readAsDataURL(f)};
+$('logos').onclick=async e=>{const b=e.target.closest('.opt');if(!b)return;if(b.dataset.l==='up'){$('file').click();return}$('logos').querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x===b));logoSrc=b.dataset.l;await applyMode();draw()};
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{logoSrc=r.result;$('logos').querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x.dataset.l==='up'));await applyMode();draw()};r.readAsDataURL(f)};
+$('lmode').onclick=async e=>{const b=e.target.closest('.opt');if(!b)return;$('lmode').querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x===b));lmode=b.dataset.m;await applyMode();draw()};
 ['data','cap','c1','c2','c3','bg','lsz'].forEach(i=>$(i).addEventListener('input',draw));
 $('size').oninput=()=>$('sizeO').textContent=$('size').value+' px';
 function fname(){return 'QR_'+(($('cap').value||$('data').value).replace(/^https?:\/\//,'').replace(/[^\w\u0E00-\u0E7F-]+/g,'_').slice(0,40)||'sawee')}
@@ -150,10 +172,11 @@ async function render(fmt){
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=async()=>{
   if(!$('data').value.trim())return toast('กรุณาใส่ลิงก์ก่อน');
   const f=b.dataset.f,{blob}=await render(f),a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);a.download=fname()+'.'+(f==='jpeg'?'jpg':f);a.click();toast('บันทึกไฟล์ '+f.toUpperCase()+' แล้ว');
+  a.href=URL.createObjectURL(blob);a.download=fname()+'.'+(f==='jpeg'?'jpg':f);a.click();toast('บันทึกไฟล์ '+f.toUpperCase()+' แล้ว');count('qr_make',1);
 });
-$('copy').onclick=async()=>{try{const{blob}=await render('png');await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);toast('คัดลอกแล้ว วางใน LINE/Word ได้เลย')}catch(e){toast('เบราว์เซอร์นี้คัดลอกรูปไม่ได้ ใช้ปุ่ม PNG แทน')}};
+$('copy').onclick=async()=>{try{const{blob}=await render('png');await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);toast('คัดลอกแล้ว วางใน LINE/Word ได้เลย');count('qr_make',1)}catch(e){toast('เบราว์เซอร์นี้คัดลอกรูปไม่ได้ ใช้ปุ่ม PNG แทน')}};
 function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(window._t);window._t=setTimeout(()=>$('toast').classList.remove('on'),2200)}
 draw();
+if(!sessionStorage.getItem('qrv')){sessionStorage.setItem('qrv',1);count('qr_visit',1)}else count('qr_visit',0);
 </script>
 </body></html>
