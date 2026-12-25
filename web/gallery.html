@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>แกลลอรี่ภาพกิจกรรม · โรงพยาบาลสวี</title>
+<link rel="icon" href="https://saweehospital.moph.go.th/s111/images/new%20logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=Chonburi&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#071c38;--blue:#0d3566;--sky:#1857a3;--gold:#e6b54a;--bg:#f3f6fb;--ink:#1d2b40;--mute:#66758c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Sarabun,Tahoma,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:radial-gradient(120% 120% at 100% 0,rgba(255,255,255,.12),transparent 55%),linear-gradient(140deg,var(--navy),var(--blue) 55%,var(--sky));color:#fff;padding:26px 20px 22px;border-bottom:3px solid var(--gold)}
+.hd{max-width:1100px;margin:auto;display:flex;align-items:center;gap:14px}
+.hd img{width:54px;height:54px;background:#fff;border-radius:14px;padding:4px}
+h1{font-family:Chonburi,serif;font-weight:400;font-size:30px;line-height:1.2}
+.hd p{opacity:.85;font-size:14px}
+main{max-width:1100px;margin:auto;padding:18px 16px 40px}
+.hero{position:relative;border-radius:18px;overflow:hidden;height:340px;background:#0d3566;box-shadow:0 10px 30px rgba(7,28,56,.25);margin-bottom:18px}
+.hero .sl{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.2s;transform:scale(1.04)}
+.hero .sl.on{opacity:1;animation:kb 7s linear forwards}
+@keyframes kb{to{transform:scale(1.12)}}
+.hero .cap{position:absolute;left:0;right:0;bottom:0;padding:40px 20px 16px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;cursor:pointer}
+.hero .cap small{background:var(--gold);color:#3a2a00;font-weight:700;border-radius:999px;padding:2px 10px;font-size:12px}
+.hero .cap b{display:block;font-size:22px;margin-top:6px}
+.dots{position:absolute;right:16px;bottom:18px;display:flex;gap:6px}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.45)}.dots i.on{background:#fff;width:20px;border-radius:5px}
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.search{flex:1 1 240px;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #d9e2ef;border-radius:12px;padding:0 12px}
+.search input{border:0;outline:0;font:inherit;padding:10px 0;width:100%;background:transparent}
+select{font:inherit;border:1px solid #d9e2ef;border-radius:12px;padding:9px 10px;background:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;width:100%}
+.chip{border:1px solid #d9e2ef;background:#fff;border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--mute)}
+.chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:8px}
+.card{background:#fff;border-radius:16px;overflow:hidden;cursor:pointer;box-shadow:0 2px 10px rgba(7,28,56,.08);transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(7,28,56,.16)}
+.card .im{aspect-ratio:4/3;background:#dde6f2 center/cover}
+.card .tx{padding:10px 14px 14px}
+.card b{display:block;font-size:16px;line-height:1.35}
+.card small{color:var(--mute);font-size:13px}
+.tg{display:inline-block;background:#eaf1fb;color:var(--blue);border-radius:6px;font-size:11.5px;padding:1px 7px;margin:6px 4px 0 0}
+.empty{text-align:center;color:var(--mute);padding:50px 0}
+.ab{display:none}.ab.on{display:block}
+.abh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+.back{border:0;background:#fff;border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.abh h2{font-size:22px;flex:1 1 200px}
+.share a,.share button{display:inline-block;border:0;border-radius:10px;padding:7px 12px;font:inherit;font-size:13px;color:#fff;text-decoration:none;cursor:pointer;margin-left:4px}
+.pg{columns:4 220px;column-gap:10px}
+.pg img{width:100%;border-radius:10px;margin-bottom:10px;cursor:zoom-in;display:block;background:#dde6f2;min-height:120px;transition:opacity .2s}
+.pg img:hover{opacity:.85}
+.lb{position:fixed;inset:0;background:rgba(5,12,24,.94);display:none;align-items:center;justify-content:center;z-index:50}
+.lb.on{display:flex}
+.lb img{max-width:94vw;max-height:84vh;border-radius:8px;box-shadow:0 10px 40px #000}
+.lb button{position:absolute;background:rgba(255,255,255,.12);border:0;color:#fff;font-size:26px;width:48px;height:48px;border-radius:50%;cursor:pointer}
+.lb .x{top:14px;right:14px}.lb .p{left:14px}.lb .n{right:14px}
+.lb .c{position:absolute;bottom:14px;color:#cbd6e6;font-size:14px}
+.sk{background:linear-gradient(90deg,#e3eaf4,#f2f6fb,#e3eaf4);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+@media(max-width:600px){h1{font-size:22px}.hero{height:220px}.hero .cap b{font-size:17px}.lb .p,.lb .n{display:none}.pg{columns:2}}
+</style></head><body>
+<header><div class="hd"><img src="https://saweehospital.moph.go.th/s111/images/new%20logo.png" alt=""><div><h1>แกลลอรี่ภาพกิจกรรม</h1><p>โรงพยาบาลสวี · เรื่องราวและความทรงจำของเรา</p></div></div></header>
+<main>
+ <section id="list">
+  <div class="hero" id="hero"><div class="cap" id="cap"></div><div class="dots" id="dots"></div></div>
+  <div class="tools">
+   <label class="search">🔍<input id="q" placeholder="ค้นหากิจกรรม เช่น วิชาการ, วันเด็ก, 2569"></label>
+   <select id="yr"><option value="">ทุกปี</option></select>
+   <div class="chips" id="chips"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+ </section>
+ <section class="ab" id="ab">
+  <div class="abh"><button class="back" id="back">‹ ทั้งหมด</button><h2 id="abt"></h2>
+   <div class="share">
+    <a id="shLine" style="background:#06c755" target="_blank">LINE</a>
+    <a id="shFb" style="background:#1877f2" target="_blank">Facebook</a>
+    <button id="shCp" style="background:#5a6b85">คัดลอกลิงก์</button>
+   </div></div>
+  <div class="pg" id="pg"></div>
+ </section>
+</main>
+<div class="lb" id="lb"><img id="lbi" alt=""><button class="x" id="lx">×</button><button class="p" id="lp">‹</button><button class="n" id="ln">›</button><div class="c" id="lc"></div></div>
+<script>
+const API='https://script.google.com/macros/s/ใส่_URL_ของ_Apps_Script/exec';
+const TH=['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const th=(id,w)=>'https://drive.google.com/thumbnail?id='+id+'&sz=w'+w;
+const $=id=>document.getElementById(id);
+let A=[],tag='',cur=null,li=0;
+const yearOf=a=>a.date?(+a.date.slice(0,4)+(+a.date.slice(0,4)<2400?543:0)):'';
+const fmt=a=>{if(!a.date)return'';const y=yearOf(a),m=+a.date.slice(5,7),d=+a.date.slice(8,10);return(d>1?d+' ':'')+TH[m]+' '+y};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function load(){
+  $('grid').innerHTML=Array(6).fill('<div class="card"><div class="im sk"></div><div class="tx"><b class="sk" style="height:18px;border-radius:6px">&nbsp;</b></div></div>').join('');
+  fetch(API).then(r=>r.json()).then(j=>{A=j.albums||[];init()}).catch(()=>{$('grid').innerHTML='<div class="empty">ยังโหลดอัลบั้มไม่ได้ ลองใหม่อีกครั้ง</div>'});
+}
+function init(){
+  const ys=[...new Set(A.map(yearOf).filter(Boolean))].sort((a,b)=>b-a);
+  $('yr').innerHTML='<option value="">ทุกปี</option>'+ys.map(y=>'<option>'+y+'</option>').join('');
+  const tc={};A.forEach(a=>a.tags.forEach(t=>tc[t]=(tc[t]||0)+1));
+  $('chips').innerHTML=['',...Object.keys(tc)].map(t=>'<button class="chip'+(t===tag?' on':'')+'" data-t="'+esc(t)+'">'+(t?esc(t)+' '+tc[t]:'ทั้งหมด '+A.length)+'</button>').join('');
+  hero();render();route();
+}
+function render(){
+  const q=$('q').value.trim().toLowerCase(),y=$('yr').value;
+  const L=A.filter(a=>(!tag||a.tags.includes(tag))&&(!y||String(yearOf(a))===y)&&(!q||(a.title+' '+a.tags.join(' ')+' '+fmt(a)).toLowerCase().includes(q)));
+  $('grid').innerHTML=L.length?L.map(a=>'<div class="card" data-id="'+a.id+'"><div class="im" style="background-image:url('+th(a.cover,600)+')"></div><div class="tx"><b>'+esc(a.title)+'</b><small>'+fmt(a)+' · '+a.photos.length+' รูป</small><div>'+a.tags.map(t=>'<span class="tg">#'+esc(t)+'</span>').join('')+'</div></div></div>').join(''):'<div class="empty">ไม่พบอัลบั้มที่ค้นหา</div>';
+}
+let hs=[],hi=0,ht;
+function hero(){
+  hs=[];A.forEach(a=>{const st=a.photos.filter(p=>p[1]);(st.length?st:[[a.cover]]).forEach(p=>hs.push({id:p[0],a}))});
+  hs=hs.slice(0,8);if(!hs.length){$('hero').style.display='none';return}
+  $('hero').insertAdjacentHTML('afterbegin',hs.map(h=>'<div class="sl" style="background-image:url('+th(h.id,1600)+')"></div>').join(''));
+  $('dots').innerHTML=hs.map(()=>'<i></i>').join('');show(0);clearInterval(ht);ht=setInterval(()=>show(hi+1),6000);
+}
+function show(i){hi=(i+hs.length)%hs.length;document.querySelectorAll('.sl').forEach((e,k)=>e.classList.toggle('on',k===hi));document.querySelectorAll('.dots i').forEach((e,k)=>e.classList.toggle('on',k===hi));const a=hs[hi].a;$('cap').innerHTML='<small>รูปเด่น</small><b>'+esc(a.title)+'</b><span style="font-size:13px;opacity:.85">'+fmt(a)+'</span>';$('cap').dataset.id=a.id}
+function open(id){cur=A.find(a=>a.id===id);if(!cur)return;$('list').style.display='none';$('ab').classList.add('on');$('abt').textContent=cur.title+' · '+fmt(cur);
+  $('pg').innerHTML=cur.photos.map((p,i)=>'<img loading="lazy" data-i="'+i+'" src="'+th(p[0],500)+'" alt="">').join('');
+  const u=location.href.split('#')[0]+'#a='+id;$('shLine').href='https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(u);$('shFb').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(u);$('shCp').dataset.u=u;scrollTo(0,0)}
+function close(){cur=null;$('ab').classList.remove('on');$('list').style.display='';history.replaceState(null,'',location.pathname)}
+function route(){const m=location.hash.match(/a=([\w-]+)/);m?open(m[1]):(cur&&close())}
+function lb(i){li=(i+cur.photos.length)%cur.photos.length;$('lbi').src=th(cur.photos[li][0],2000);$('lc').textContent=(li+1)+' / '+cur.photos.length;$('lb').classList.add('on')}
+$('q').oninput=render;$('yr').onchange=render;
+$('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;tag=b.dataset.t;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));render()};
+$('grid').onclick=e=>{const c=e.target.closest('.card');if(c&&c.dataset.id)location.hash='a='+c.dataset.id};
+$('cap').onclick=()=>location.hash='a='+$('cap').dataset.id;
+$('back').onclick=()=>{location.hash='';close()};
+window.onhashchange=route;
+$('pg').onclick=e=>{if(e.target.dataset.i)lb(+e.target.dataset.i)};
+$('lx').onclick=()=>$('lb').classList.remove('on');$('lp').onclick=()=>lb(li-1);$('ln').onclick=()=>lb(li+1);
+$('lb').onclick=e=>{if(e.target.id==='lb')$('lb').classList.remove('on')};
+document.onkeydown=e=>{if(!$('lb').classList.contains('on'))return;if(e.key==='Escape')$('lb').classList.remove('on');if(e.key==='ArrowLeft')lb(li-1);if(e.key==='ArrowRight')lb(li+1)};
+let tx=0;$('lb').addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});$('lb').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)lb(li+(d<0?1:-1))});
+$('shCp').onclick=e=>{navigator.clipboard.writeText(e.target.dataset.u);e.target.textContent='คัดลอกแล้ว ✓';setTimeout(()=>e.target.textContent='คัดลอกลิงก์',1500)};
+load();
+</script>
+</body></html>
