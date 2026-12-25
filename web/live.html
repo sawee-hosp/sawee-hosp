@@ -132,7 +132,7 @@ function render(j) {
   $('sPerDoc').textContent = doc && wait != null ? `${(wait / doc).toFixed(1)} คน/แพทย์` : '';
 
   const hours = {}; (j.hours || []).forEach(h => hours[h.h] = h);
-  const cols = []; for (let h = OPEN_H; h <= CLOSE_H; h++) cols.push(h);
+  const cols = []; for (let h = OPEN_H; h < CLOSE_H; h++) cols.push(h);
   const max = Math.max(1, ...cols.map(h => (hours[h] && hours[h].visits) || 0));
   const nowH = bkk().getHours(), fresh = LIVE && LIVE.date === iso(bkk());
   $('chart').innerHTML = cols.map(h => { const v = (hours[h] && hours[h].visits) || 0;
