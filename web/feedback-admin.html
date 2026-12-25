@@ -90,7 +90,12 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
      <div><label>เบอร์โทร / ภายใน</label><input id="dPhone"></div>
      <div><label>อีเมลรับเรื่องของหน่วยงาน (คั่นด้วย ,)</label><input id="dMail"></div>
      <div><label>ลำดับ / แสดง</label><div style="display:flex;gap:6px"><input id="dOrder" type="number" style="width:90px"><select id="dActive"><option value="yes">แสดง</option><option value="no">ซ่อน</option></select></div></div>
+     <div><label>หมวดในหน้าหน่วยงาน</label><select id="dKind"><option value="service">บริการผู้ป่วย</option><option value="clinic">คลินิกพิเศษ</option><option value="support">งานสนับสนุน</option><option value="hidden">ไม่แสดงในหน้าหน่วยงาน</option></select></div>
     </div>
+    <label>คำอธิบายสั้น ๆ</label><input id="dDesc" maxlength="200" placeholder="ให้บริการตรวจรักษาผู้ป่วยทั่วไป...">
+    <label>บริการหลัก (บรรทัดละ 1 รายการ)</label><textarea id="dServ" rows="4" placeholder="ตรวจโรคทั่วไป&#10;ฉีดวัคซีน"></textarea>
+    <label>ประกาศ / เอกสาร / WI (บรรทัดละ 1 รายการ รูปแบบ: ชื่อเอกสาร | ลิงก์ https)</label><textarea id="dDocs" rows="3" placeholder="แนวทางการเตรียมตัวก่อนเจาะเลือด | https://drive.google.com/..."></textarea>
+    <div class="hint">ลิงก์เอกสารต้องเปิดให้ "ทุกคนที่มีลิงก์" ดูได้ · <a id="dView" target="_blank" href="department.html">ดูหน้าหน่วยงานนี้ ›</a></div>
     <div class="row"><button class="btn alt" id="dNew" data-role="super">+ หน่วยงานใหม่</button><button class="btn" id="dSave">บันทึกหน่วยงาน</button></div>
     <div class="msg" id="dMsg"></div>
    </div>
@@ -213,9 +218,9 @@ $('modal').onclick=e=>{if(e.target.id==='modal')$('modal').classList.remove('on'
 
 /* ---------- depts & staff ---------- */
 $('dSel').onchange=showDept;
-function showDept(){const d=DEPTS.find(x=>x.id===$('dSel').value)||{};$('dId').value=d.id||'';$('dId').disabled=!!d.id;$('dName').value=d.name||'';$('dGroup').value=d.group||'';$('dHours').value=d.hours||'';$('dLoc').value=d.location||'';$('dPhone').value=d.phone||'';$('dMail').value=d.admin_email||'';$('dOrder').value=d.order||'';$('dActive').value=d.active||'yes';drawStaff()}
-$('dNew').onclick=()=>{$('dSel').value='';['dId','dName','dGroup','dHours','dLoc','dPhone','dMail','dOrder'].forEach(i=>$(i).value='');$('dId').disabled=false;$('sBody').innerHTML=''};
-$('dSave').onclick=async()=>{const d={id:$('dId').value.trim(),name:$('dName').value.trim(),group:$('dGroup').value,hours:$('dHours').value,location:$('dLoc').value,phone:$('dPhone').value,admin_email:$('dMail').value,order:$('dOrder').value,active:$('dActive').value};
+function showDept(){const d=DEPTS.find(x=>x.id===$('dSel').value)||{};$('dId').value=d.id||'';$('dId').disabled=!!d.id;$('dName').value=d.name||'';$('dGroup').value=d.group||'';$('dHours').value=d.hours||'';$('dLoc').value=d.location||'';$('dPhone').value=d.phone||'';$('dMail').value=d.admin_email||'';$('dOrder').value=d.order||'';$('dActive').value=d.active||'yes';$('dKind').value=d.kind||(d.id==='other'?'hidden':'service');$('dDesc').value=d.desc||'';$('dServ').value=d.services||'';$('dDocs').value=d.docs||'';$('dView').href='department.html'+(d.id?'?d='+encodeURIComponent(d.id):'');drawStaff()}
+$('dNew').onclick=()=>{$('dSel').value='';['dId','dName','dGroup','dHours','dLoc','dPhone','dMail','dOrder','dDesc','dServ','dDocs'].forEach(i=>$(i).value='');$('dId').disabled=false;$('sBody').innerHTML=''};
+$('dSave').onclick=async()=>{const d={id:$('dId').value.trim(),name:$('dName').value.trim(),group:$('dGroup').value,hours:$('dHours').value,location:$('dLoc').value,phone:$('dPhone').value,admin_email:$('dMail').value,order:$('dOrder').value,active:$('dActive').value,kind:$('dKind').value,desc:$('dDesc').value.trim(),services:$('dServ').value.trim(),docs:$('dDocs').value.trim()};
   if(!d.id||!d.name){$('dMsg').textContent='ใส่รหัสและชื่อหน่วยงาน';$('dMsg').className='msg err';return}
   const r=await api({action:'deptSave',dept:d});msg('dMsg',r,'บันทึกแล้ว');if(r.ok){await load();$('dSel').value=d.id;showDept()}};
 function drawStaff(){const id=$('dSel').value;const L=STAFF.filter(s=>s.dept===id).sort((a,b)=>(+a.order||99)-(+b.order||99));

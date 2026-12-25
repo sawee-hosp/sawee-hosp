@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>หน่วยงานภายใน · โรงพยาบาลสวี</title>
+<link rel="icon" href="sawee-favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=Trirong:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sawee-header.css?v=1">
+<style>
+:root{--navy:#0b2a5b;--blue:#1565c0;--gold:#c9a227;--ink:#1d2b3a;--mute:#64748b;--line:#e3e9f2;--bg:#f5f8fc}
+*{box-sizing:border-box}body{margin:0;font-family:Sarabun,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--blue)}
+.wrap{max-width:1040px;margin:0 auto;padding:18px 14px 40px}
+.search{display:flex;gap:8px;margin-bottom:14px}
+.search input{flex:1;font:inherit;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;outline:0}
+.search input:focus{border-color:var(--blue)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+h2.sec{font-family:Trirong,serif;color:var(--navy);font-size:20px;margin:22px 0 10px;padding-left:10px;border-left:4px solid var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;color:inherit;display:block;transition:.15s}
+.card:hover{border-color:var(--blue);box-shadow:0 4px 14px rgba(21,101,192,.12);transform:translateY(-1px)}
+.card b{display:block;color:var(--navy);font-size:16px;margin-bottom:4px}
+.card small{display:block;color:var(--mute);font-size:13.5px;line-height:1.5}
+.empty{color:var(--mute);text-align:center;padding:30px}
+/* detail */
+.back{display:inline-block;margin-bottom:12px;text-decoration:none;font-weight:600}
+.dh{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
+.dh h2{font-family:Trirong,serif;color:var(--navy);margin:0 0 4px;font-size:24px}
+.dh .grp{color:var(--mute);font-size:14px}
+.dh p{margin:10px 0 0;line-height:1.6}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:14px}
+.info div{background:var(--bg);border-radius:12px;padding:10px 12px}
+.info span{display:block;font-size:12.5px;color:var(--mute)}
+.info b{font-weight:600}
+.box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}
+.box h3{font-family:Trirong,serif;color:var(--navy);margin:0 0 10px;font-size:18px}
+.box ul{margin:0;padding-left:20px;line-height:1.8}
+.staff{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.staff div{border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.staff b{display:block;font-weight:600}.staff small{color:var(--mute)}
+.docs a{display:block;padding:9px 0;border-bottom:1px solid var(--line);text-decoration:none;font-weight:500}
+.docs a:last-child{border:0}
+.fbbtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.fbbtn a{flex:1;min-width:150px;text-align:center;padding:11px;border-radius:12px;text-decoration:none;font-weight:600;border:1.5px solid var(--blue)}
+.fbbtn a.p{background:var(--blue);color:#fff}
+.load{text-align:center;color:var(--mute);padding:40px}
+</style>
+</head>
+<body>
+<header class="sh"><div class="sh-in">
+ <div class="sh-t"><h1>หน่วยงานภายใน</h1><p>โรงพยาบาลสวี · เวลาทำการ สถานที่ และบริการของแต่ละหน่วยงาน</p></div>
+ <div class="sh-act"><a class="sh-btn" href="services.html" target="_top">ตารางคลินิก</a><a class="sh-btn" href="tel:077531206">โทร. 077-531206</a></div>
+</div></header>
+<main class="wrap" id="app"><div class="load">กำลังโหลด…</div></main>
+<script>
+const API='https://script.google.com/macros/s/AKfycbxiWhyIpHCDJEpqmBheRkdirF6KvMUs72AVNfEDQ8u03Q2m-1FBoILkYF-LsQIkeMTTEA/exec';
+const KIND={service:'บริการผู้ป่วย',clinic:'คลินิกพิเศษ',support:'งานสนับสนุน'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D=[],S=[],filt='all';
+const kindOf=d=>d.kind||(d.id==='other'?'hidden':'service');
+
+async function init(){
+  try{const r=await fetch(API+'?action=meta').then(r=>r.json());if(!r.ok)throw r.err;
+    D=r.depts.filter(d=>d.id!=='director'&&kindOf(d)!=='hidden');S=r.staff||[];route()}
+  catch(e){$('app').innerHTML='<div class="empty">โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>'}
+}
+function route(){const id=new URLSearchParams(location.search).get('d');const d=id&&D.find(x=>x.id===id);d?detail(d):list()}
+
+function list(){
+  $('app').innerHTML='<div class="search"><input id="q" placeholder="ค้นหาหน่วยงาน บริการ หรือสถานที่…" autocomplete="off"></div><div class="chips" id="chips"></div><div id="res"></div>';
+  const kinds=['all',...Object.keys(KIND).filter(k=>D.some(d=>kindOf(d)===k))];
+  $('chips').innerHTML=kinds.map(k=>'<button class="chip'+(k===filt?' on':'')+'" data-k="'+k+'">'+(k==='all'?'ทั้งหมด':KIND[k])+'</button>').join('');
+  $('chips').onclick=e=>{const k=e.target.dataset.k;if(!k)return;filt=k;[...$('chips').children].forEach(c=>c.classList.toggle('on',c.dataset.k===k));draw()};
+  $('q').oninput=draw;draw();
+}
+function draw(){
+  const q=$('q').value.trim().toLowerCase();
+  const L=D.filter(d=>(filt==='all'||kindOf(d)===filt)&&(!q||[d.name,d.group,d.location,d.services,d.desc].join(' ').toLowerCase().includes(q)));
+  if(!L.length){$('res').innerHTML='<div class="empty">ไม่พบหน่วยงานที่ค้นหา</div>';return}
+  $('res').innerHTML=Object.keys(KIND).map(k=>{const g=L.filter(d=>kindOf(d)===k);if(!g.length)return'';
+    return '<h2 class="sec">'+KIND[k]+'</h2><div class="grid">'+g.map(d=>'<a class="card" href="?d='+encodeURIComponent(d.id)+'"><b>'+esc(d.name)+'</b><small>'+(d.hours?esc(d.hours):'')+(d.location?'<br>'+esc(d.location):'')+(!d.hours&&!d.location?esc(d.group||'ดูรายละเอียด'):'')+'</small></a>').join('')+'</div>'}).join('');
+}
+
+function docs(t){return String(t||'').split('\n').map(l=>{const i=l.lastIndexOf('|');if(i<0)return null;const n=l.slice(0,i).trim(),u=l.slice(i+1).trim();return /^https:\/\//.test(u)&&n?{n,u}:null}).filter(Boolean)}
+function detail(d){
+  const st=S.filter(s=>s.dept===d.id);
+  const sv=String(d.services||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  const dc=docs(d.docs);
+  const inf=[['เวลาทำการ',d.hours],['สถานที่',d.location],['โทรศัพท์',d.phone]].filter(x=>x[1]);
+  document.title=d.name+' · โรงพยาบาลสวี';
+  $('app').innerHTML='<a class="back" href="department.html">‹ หน่วยงานทั้งหมด</a>'+
+   '<div class="dh"><h2>'+esc(d.name)+'</h2><div class="grp">'+esc([KIND[kindOf(d)],d.group].filter(Boolean).join(' · '))+'</div>'+
+   (d.desc?'<p>'+esc(d.desc)+'</p>':'')+
+   (inf.length?'<div class="info">'+inf.map(x=>'<div><span>'+x[0]+'</span><b>'+esc(x[1])+'</b></div>').join('')+'</div>':'')+
+   '<div class="fbbtn"><a class="p" href="feedback.html?d='+encodeURIComponent(d.id)+'&type=praise">ชื่นชมหน่วยงานนี้</a><a href="feedback.html?d='+encodeURIComponent(d.id)+'&type=complaint">ร้องเรียน / เสนอแนะ</a></div></div>'+
+   (sv.length?'<div class="box"><h3>บริการหลัก</h3><ul>'+sv.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'')+
+   (st.length?'<div class="box"><h3>บุคลากร</h3><div class="staff">'+st.map(s=>'<div><b>'+esc(s.name)+'</b><small>'+esc(s.position||'')+'</small></div>').join('')+'</div></div>':'')+
+   (dc.length?'<div class="box docs"><h3>ประกาศ / เอกสาร</h3>'+dc.map(x=>'<a href="'+esc(x.u)+'" target="_blank" rel="noopener">'+esc(x.n)+' ›</a>').join('')+'</div>':'')+
+   (!sv.length&&!st.length&&!dc.length&&!inf.length?'<div class="box empty">หน่วยงานนี้ยังไม่ได้เพิ่มข้อมูล</div>':'');
+  scrollTo(0,0);
+}
+init();
+</script>
+</body>
+</html>
