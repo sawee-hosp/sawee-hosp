@@ -16,6 +16,8 @@ h2 b{background:var(--blue);color:#fff;border-radius:50%;width:24px;height:24px;
 .ty i{display:block;font-style:normal;font-size:30px;line-height:1.2}
 .ty span{font-weight:700;font-size:15px}
 .ty small{display:block;color:var(--mute);font-size:12px}
+.ty.dir{width:100%;margin-top:10px;display:flex;align-items:center;gap:12px;text-align:left;padding:12px 16px}.ty.dir[hidden]{display:none}.ty.dir i{font-size:28px}.ty.dir small{display:block}
+.ty.on[data-t=director]{border-color:#0d3566;background:#eaf1fb}
 .ty.on[data-t=praise]{border-color:#16a34a;background:#f0fdf4}.ty.on[data-t=complaint]{border-color:#dc2626;background:#fef2f2}.ty.on[data-t=suggest]{border-color:#d97706;background:#fffbeb}
 label{display:block;font-size:13.5px;color:var(--mute);margin:12px 0 5px;font-weight:600}
 select,input,textarea{width:100%;font:inherit;font-size:15px;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff;outline:0}
@@ -46,7 +48,7 @@ textarea{min-height:120px;resize:vertical}
 .hp{position:absolute;left:-9999px}
 @media(max-width:480px){.row2{grid-template-columns:1fr}.ty i{font-size:26px}}
 </style></head><body>
-<header class="sh"><div class="sh-in"><div class="sh-t"><h1>ร้องเรียน · ชื่นชม · ข้อเสนอแนะ</h1><p>โรงพยาบาลสวี · ทุกความเห็นช่วยให้เราดูแลคุณได้ดีขึ้น</p></div><div class="sh-act"><a class="sh-btn" href="#track">ติดตามเรื่อง</a></div></div></header>
+<header class="sh"><div class="sh-in"><div class="sh-t"><h1>ร้องเรียน · ชื่นชม · ข้อเสนอแนะ</h1><p>โรงพยาบาลสวี · ทุกความเห็นช่วยให้เราดูแลคุณได้ดีขึ้น</p></div><div class="sh-act"><a class="sh-btn" href="#track">ติดตามเรื่อง</a><a class="sh-btn" href="feedback-admin.html" target="_top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>เข้าสู่ระบบ จนท.</a></div></div></header>
 <main>
  <div id="form">
   <div class="card">
@@ -56,8 +58,9 @@ textarea{min-height:120px;resize:vertical}
     <button class="ty" data-t="complaint"><i>⚠️</i><span>ร้องเรียน</span><small>พบปัญหา ไม่พอใจ</small></button>
     <button class="ty" data-t="suggest"><i>💡</i><span>ข้อเสนอแนะ</span><small>อยากให้ปรับปรุง</small></button>
    </div>
+   <button class="ty dir" data-t="director" id="dirBtn" hidden><i>✉️</i><span>สายตรงผู้อำนวยการ</span><small>ส่งถึงผู้อำนวยการโดยตรง เป็นความลับ</small></button>
   </div>
-  <div class="card">
+  <div class="card" id="c2">
    <h2><b>2</b>หน่วยงาน / เจ้าหน้าที่</h2>
    <label for="dept">หน่วยงานที่เกี่ยวข้อง</label><select id="dept"><option value="">กำลังโหลด…</option></select>
    <label for="staff">ชื่อเจ้าหน้าที่ (ถ้าทราบ)</label><input id="staff" list="staffList" placeholder="พิมพ์ชื่อ หรือเลือกจากรายการ" autocomplete="off"><datalist id="staffList"></datalist>
@@ -96,17 +99,18 @@ textarea{min-height:120px;resize:vertical}
  </div>
 </main>
 <script>
-const API='ใส่_URL_ของ_Apps_Script_feedback';
+const API='https://script.google.com/macros/s/AKfycbxiWhyIpHCDJEpqmBheRkdirF6KvMUs72AVNfEDQ8u03Q2m-1FBoILkYF-LsQIkeMTTEA/exec';
 const $=id=>document.getElementById(id);
 const Q=new URLSearchParams(location.search);
 let type=Q.get('type')||'',rating=0,photos=[],STAFF=[];
 const RT=['','ต้องปรับปรุง','พอใช้','ปานกลาง','ดี','ดีมาก'];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function setType(t){type=t;document.querySelectorAll('.ty').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}
-document.querySelectorAll('.ty').forEach(b=>b.onclick=()=>setType(b.dataset.t));if(type)setType(type);
+function setType(t){type=t;document.querySelectorAll('.ty').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('c2').hidden=t==='director';$('detail').placeholder=t==='director'?'ข้อความถึงผู้อำนวยการ ส่งตรงทางอีเมลของผู้อำนวยการ':'เล่าเหตุการณ์ วันเวลา และสิ่งที่อยากให้เราทราบ'}
+document.querySelectorAll('.ty').forEach(b=>b.onclick=()=>setType(b.dataset.t));if(type&&type!=='director')setType(type);
 $('stars').onclick=e=>{const v=+e.target.dataset.v;if(!v)return;rating=v;[...$('stars').querySelectorAll('button')].forEach(b=>b.classList.toggle('on',+b.dataset.v<=v));$('rt').textContent=RT[v]};
 fetch(API+'?action=meta').then(r=>r.json()).then(j=>{
   $('dept').innerHTML='<option value="">— เลือกหน่วยงาน —</option>'+j.depts.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.name)+'</option>').join('');
+  if(j.director){$('dirBtn').hidden=false;if(Q.get('type')==='director')setType('director')}
   STAFF=j.staff||[];const d=Q.get('d');if(d){$('dept').value=d;fillStaff()}
 }).catch(()=>$('dept').innerHTML='<option value="other">อื่น ๆ</option>');
 function fillStaff(){$('staffList').innerHTML=STAFF.filter(s=>s.dept===$('dept').value).map(s=>'<option value="'+esc(s.name)+'">'+esc(s.position||'')+'</option>').join('')}
@@ -120,7 +124,7 @@ function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.o
 $('send').onclick=async()=>{
   const err=m=>{$('err').textContent=m;return false};err('');
   if(!type)return err('กรุณาเลือกประเภทเรื่อง (ข้อ 1)');
-  if(!$('dept').value)return err('กรุณาเลือกหน่วยงาน (ข้อ 2)');
+  if(type!=='director'&&!$('dept').value)return err('กรุณาเลือกหน่วยงาน (ข้อ 2)');
   if($('detail').value.trim().length<5)return err('กรุณาเขียนรายละเอียด (ข้อ 3)');
   const last=+localStorage.getItem('fb_last')||0;if(Date.now()-last<60000)return err('กรุณารอ 1 นาทีก่อนส่งเรื่องใหม่');
   $('send').disabled=true;$('send').textContent='กำลังส่ง…';
@@ -129,8 +133,8 @@ $('send').onclick=async()=>{
     if(!r.ok)throw r.err;
     localStorage.setItem('fb_last',Date.now());
     $('form').hidden=true;$('done').hidden=false;$('dCode').textContent=r.id;$('tId').value=r.id;
-    $('dIc').textContent=type==='praise'?'💙':type==='complaint'?'🙏':'💡';
-    $('dT').textContent=type==='praise'?'ขอบคุณสำหรับคำชมค่ะ':type==='complaint'?'ได้รับเรื่องแล้ว เราจะรีบดำเนินการ':'ขอบคุณสำหรับข้อเสนอแนะค่ะ';
+    $('dIc').textContent=type==='director'?'✉️':type==='praise'?'💙':type==='complaint'?'🙏':'💡';
+    $('dT').textContent=type==='director'?'ส่งถึงผู้อำนวยการเรียบร้อยแล้ว':type==='praise'?'ขอบคุณสำหรับคำชมค่ะ':type==='complaint'?'ได้รับเรื่องแล้ว เราจะรีบดำเนินการ':'ขอบคุณสำหรับข้อเสนอแนะค่ะ';
     scrollTo({top:0,behavior:'smooth'});
   }catch(e){err('ส่งไม่สำเร็จ: '+e);$('send').disabled=false;$('send').textContent='ส่งเรื่อง'}
 };

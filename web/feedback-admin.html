@@ -27,7 +27,7 @@ textarea{min-height:80px;resize:vertical}
 .item{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;background:#fff}
 .item:hover{border-color:var(--sky)}
 .ic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
-.ic.p{background:#f0fdf4}.ic.c{background:#fef2f2}.ic.s{background:#fffbeb}
+.ic.d{background:#eaf1fb}.ic.p{background:#f0fdf4}.ic.c{background:#fef2f2}.ic.s{background:#fffbeb}
 .item b{display:block}.item small{color:var(--mute)}
 .item .tx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px}
 .pill{display:inline-block;border-radius:99px;padding:1px 10px;font-weight:700;font-size:12.5px;white-space:nowrap}
@@ -68,7 +68,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
    <div class="card">
     <div class="flt">
      <input id="fq" placeholder="ค้นหาเลขเรื่อง ชื่อ รายละเอียด">
-     <select id="ft"><option value="">ทุกประเภท</option><option>ร้องเรียน</option><option>ชื่นชม</option><option>ข้อเสนอแนะ</option></select>
+     <select id="ft"><option value="">ทุกประเภท</option><option>ร้องเรียน</option><option>ชื่นชม</option><option>ข้อเสนอแนะ</option><option>สายตรงผู้อำนวยการ</option></select>
      <select id="fs"><option value="">ทุกสถานะ</option></select>
      <select id="fd"><option value="">ทุกหน่วยงาน</option></select>
     </div>
@@ -118,6 +118,10 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
     <label>อีเมลรับเรื่องร้องเรียนทันที (คั่นด้วย ,)</label><input id="cUrgent">
     <label>อีเมลผู้บริหาร (ได้รับสำเนาเรื่องร้องเรียน, คั่นด้วย ,)</label><input id="cExec">
     <label>แจ้งอีเมลเมื่อมีคำชม/ข้อเสนอแนะด้วย</label><select id="cPraise"><option value="no">ไม่แจ้ง</option><option value="yes">แจ้ง</option></select>
+    <h2 style="margin-top:16px;font-size:16px">สายตรงผู้อำนวยการ</h2>
+    <label>เปิดช่องทาง "สายตรงผู้อำนวยการ" ในหน้าแจ้งเรื่อง</label><select id="cDir"><option value="no">ปิด (ไม่แสดงเมนูนี้)</option><option value="yes">เปิด</option></select>
+    <label>อีเมลผู้อำนวยการ (คั่นด้วย ,)</label><input id="cDirMail">
+    <div class="hint">ข้อความสายตรงส่งถึงอีเมลนี้เท่านั้น ผู้ดูแลหน่วยงานจะไม่เห็น (ผู้ดูแลระบบและผู้บริหารเห็นในรายการ) · ถ้าเปิดแต่ไม่ใส่อีเมล เมนูจะไม่แสดง</div>
     <div class="hint">ผู้ดูแลหน่วยงานที่มีอีเมล และอีเมลรับเรื่องของหน่วยงาน จะได้รับเรื่องของหน่วยงานตัวเองด้วย</div>
     <div class="row"><button class="btn" id="cSave">บันทึก</button></div><div class="msg" id="cMsg"></div>
    </div>
@@ -152,14 +156,14 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 <div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
 
 <script>
-const API='ใส่_URL_ของ_Apps_Script_feedback';
+const API='https://script.google.com/macros/s/AKfycbxiWhyIpHCDJEpqmBheRkdirF6KvMUs72AVNfEDQ8u03Q2m-1FBoILkYF-LsQIkeMTTEA/exec';
 const PUB=location.href.replace(/feedback-admin\.html.*$/,'feedback.html');
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let TOK=sessionStorage.getItem('fb_tok')||'',ME=null,ITEMS=[],DEPTS=[],STAFF=[],STATUS=[];
 const ROLE={super:'ผู้ดูแลระบบ',exec:'ผู้บริหาร',dept:'ผู้ดูแลหน่วยงาน'};
 async function api(o){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({token:TOK},o))}).then(r=>r.json());if(r.relogin){logout();throw r.err}return r}
-const deptName=id=>(DEPTS.find(d=>d.id===id)||{}).name||id;
+const deptName=id=>id==='director'?'ผู้อำนวยการ':(DEPTS.find(d=>d.id===id)||{}).name||id;
 const msg=(id,r,okTxt)=>{$(id).textContent=r.ok?okTxt:r.err;$(id).className='msg '+(r.ok?'ok':'err')};
 
 /* ---------- login ---------- */
@@ -191,7 +195,7 @@ function stats(){const m=new Date().toISOString().slice(0,7),mo=ITEMS.filter(i=>
 ['fq','ft','fs','fd'].forEach(i=>$(i).oninput=render);
 function render(){const q=$('fq').value.toLowerCase(),t=$('ft').value,s=$('fs').value,d=$('fd').value;
   const L=ITEMS.filter(i=>(!t||i.type===t)&&(!s||i.status===s)&&(!d||i.dept===d)&&(!q||[i.id,i.detail,i.name,i.staff].join(' ').toLowerCase().includes(q)));
-  $('list').innerHTML=L.length?L.map(i=>{const c=i.type==='ชื่นชม'?'p':i.type==='ร้องเรียน'?'c':'s';return '<div class="item" data-id="'+esc(i.id)+'"><div class="ic '+c+'">'+(c==='p'?'💙':c==='c'?'⚠️':'💡')+'</div><div><b>'+esc(i.id)+' · '+esc(deptName(i.dept))+(i.rating?' · '+'★'.repeat(i.rating):'')+'</b><small>'+esc(String(i.created).replace('T',' '))+(i.staff?' · ถึง '+esc(i.staff):'')+'</small><div class="tx">'+esc(i.detail)+'</div></div><span class="pill s'+STATUS.indexOf(i.status)+'">'+esc(i.status)+'</span></div>'}).join(''):'<div class="hint" style="padding:20px;text-align:center">ไม่มีเรื่องตามเงื่อนไข</div>'}
+  $('list').innerHTML=L.length?L.map(i=>{const c=i.type==='ชื่นชม'?'p':i.type==='ร้องเรียน'?'c':i.type==='สายตรงผู้อำนวยการ'?'d':'s';return '<div class="item" data-id="'+esc(i.id)+'"><div class="ic '+c+'">'+(c==='p'?'💙':c==='c'?'⚠️':c==='d'?'✉️':'💡')+'</div><div><b>'+esc(i.id)+' · '+esc(deptName(i.dept))+(i.rating?' · '+'★'.repeat(i.rating):'')+'</b><small>'+esc(String(i.created).replace('T',' '))+(i.staff?' · ถึง '+esc(i.staff):'')+'</small><div class="tx">'+esc(i.detail)+'</div></div><span class="pill s'+STATUS.indexOf(i.status)+'">'+esc(i.status)+'</span></div>'}).join(''):'<div class="hint" style="padding:20px;text-align:center">ไม่มีเรื่องตามเงื่อนไข</div>'}
 $('list').onclick=e=>{const it=e.target.closest('.item');if(it)openItem(it.dataset.id)};
 function openItem(id){const i=ITEMS.find(x=>x.id===id),ro=ME.role==='exec';
   $('mbox').innerHTML='<h2>'+esc(i.type)+' · '+esc(i.id)+'</h2><div class="kv"><span>หน่วยงาน</span><div>'+(ro?esc(deptName(i.dept)):'<select id="xDept">'+DEPTS.map(d=>'<option value="'+esc(d.id)+'"'+(d.id===i.dept?' selected':'')+'>'+esc(d.name)+'</option>').join('')+'</select>')+'</div><span>เจ้าหน้าที่</span><div>'+esc(i.staff||'-')+'</div><span>คะแนน</span><div>'+(i.rating?'★'.repeat(i.rating)+' ('+i.rating+'/5)':'-')+'</div><span>วันที่แจ้ง</span><div>'+esc(String(i.created).replace('T',' '))+'</div><span>ผู้แจ้ง</span><div>'+(i.anon?'ไม่ประสงค์ออกนาม':esc((i.name||'-')+' · '+(i.phone||'-')))+'</div></div>'+
@@ -229,8 +233,8 @@ function drawQr(){const L=ME.role==='dept'?DEPTS.filter(d=>d.id===ME.dept):DEPTS
 
 /* ---------- config & users ---------- */
 let USERS=[];
-async function loadCfg(){const r=await api({action:'cfgGet'});if(!r.ok)return;$('cUrgent').value=r.config.urgent_emails||'';$('cExec').value=r.config.exec_emails||'';$('cPraise').value=r.config.notify_praise||'no';USERS=r.users;drawUsers()}
-$('cSave').onclick=async()=>{const r=await api({action:'cfgSave',config:{urgent_emails:$('cUrgent').value,exec_emails:$('cExec').value,notify_praise:$('cPraise').value}});msg('cMsg',r,'บันทึกแล้ว')};
+async function loadCfg(){const r=await api({action:'cfgGet'});if(!r.ok)return;$('cUrgent').value=r.config.urgent_emails||'';$('cExec').value=r.config.exec_emails||'';$('cPraise').value=r.config.notify_praise||'no';$('cDir').value=r.config.director_enabled||'no';$('cDirMail').value=r.config.director_emails||'';USERS=r.users;drawUsers()}
+$('cSave').onclick=async()=>{const r=await api({action:'cfgSave',config:{urgent_emails:$('cUrgent').value,exec_emails:$('cExec').value,notify_praise:$('cPraise').value,director_enabled:$('cDir').value,director_emails:$('cDirMail').value}});msg('cMsg',r,'บันทึกแล้ว')};
 function drawUsers(){$('uBody').innerHTML=USERS.map(u=>'<tr><td><b>'+esc(u.username)+'</b></td><td>'+esc(u.name)+'</td><td>'+ROLE[u.role]+'</td><td>'+esc(u.dept?deptName(u.dept):'-')+'</td><td>'+esc(u.email||'-')+'</td><td>'+(u.active==='no'?'ปิด':'ใช้งาน')+'</td><td><button class="btn sm alt" data-u="'+esc(u.username)+'">แก้ไข</button></td></tr>').join('')}
 $('uBody').onclick=e=>{const n=e.target.dataset.u;if(!n)return;const u=USERS.find(x=>x.username===n);$('uTitle').textContent='แก้ไขผู้ใช้ '+n;$('uName').value=u.username;$('uName').disabled=true;$('uFull').value=u.name||'';$('uRole').value=u.role;$('uDept').value=u.dept||'';$('uMail').value=u.email||'';$('uAct').value=u.active||'yes';$('uPw').value='';scrollTo({top:$('uTitle').offsetTop-20,behavior:'smooth'})};
 $('uClear').onclick=()=>{$('uTitle').textContent='เพิ่มผู้ใช้';['uName','uFull','uMail','uPw'].forEach(i=>$(i).value='');$('uName').disabled=false;$('uRole').value='dept';$('uDept').value='';$('uAct').value='yes'};
