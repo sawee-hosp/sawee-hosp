@@ -37,6 +37,7 @@ iframe { max-width: 100%; }
   #sidebar1 { order: 3; }
   #sidebar2 { order: 2; }
   #main .moduletable, #main .blog, #main .contentpaneopen { width: auto !important; }
+  .above-content { padding-top: 14px !important; }   /* เว้นระยะการ์ดแรกจากแถบเมนู */
   .above-content .moduletable { margin: 0 0 10px !important; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
 
   /* โมดูลข้าง: เต็มความกว้าง เว้นระยะสวย ๆ */
