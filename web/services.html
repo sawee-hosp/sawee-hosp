@@ -6,7 +6,7 @@
 <title>ตารางให้บริการคลินิก โรงพยาบาลสวี</title>
 <meta name="claude:search" content="ตารางให้บริการคลินิกและเวลาทำการของโรงพยาบาลสวี วันจันทร์ถึงศุกร์ ค้นหาคลินิก ดูว่าวันนี้คลินิกไหนเปิด และวันเปิดครั้งถัดไปของแต่ละคลินิก">
 <link rel="icon" type="image/png" href="sawee-favicon.png">
-<link href="https://fonts.googleapis.com/css2?family=Chonburi&family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Trirong:wght@600;700&family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3f7fc;--card:#fff;--ink:#132640;--soft:#5b6f8b;--navy:#0f3a6b;--blue:#2f7fd1;--ice:#e6eff9;--line:#d8e3f0;--gold:#d8b45a;--green:#16a34a}
 *{box-sizing:border-box;min-width:0}
@@ -16,6 +16,7 @@ button,input{font:inherit}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="sawee-header.css?v=1">
 </head>
 <body>
 
@@ -24,7 +25,7 @@ button,input{font:inherit}
 .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 20%,rgba(255,255,255,.14),transparent 40%)}
 .hero .wrap{position:relative;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:24px 26px}
 .hero img{width:58px;background:#fff;border-radius:14px;padding:6px}
-.hero h1{margin:0;font:400 clamp(22px,4vw,32px)/1.2 Chonburi,serif}
+.hero h1{margin:0;font:700 clamp(22px,4vw,32px)/1.2 Trirong,serif}
 .hero p{margin:4px 0 0;color:#cfe0f5;font-size:15px}
 .now{margin-left:auto;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:10px 16px;text-align:right}
 .now b{display:block;font-size:17px}
@@ -33,13 +34,7 @@ button,input{font:inherit}
 .now .on{background:#4ade80;box-shadow:0 0 10px #4ade80;animation:pulse 1.4s infinite}.now .off{background:#94a3b8}
 @keyframes pulse{50%{opacity:.3}}
 </style>
-<header class="hero">
- <div class="wrap">
-  <img src="sawee-favicon.png" alt="ตราโรงพยาบาลสวี">
-  <div><h1>ตารางให้บริการคลินิก</h1><p>โรงพยาบาลสวี · วันจันทร์–ศุกร์ เวลา 08.00–16.00 น.</p></div>
-  <div class="now" aria-live="polite"><b id="nowDay"></b><span><i class="dot off" id="nowDot"></i><span id="nowTxt"></span></span></div>
- </div>
-</header>
+<header class="sh"><div class="sh-in"><div class="sh-t"><h1>ตารางให้บริการคลินิก</h1><p>โรงพยาบาลสวี · วันจันทร์–ศุกร์ เวลา 08.00–16.00 น.</p></div><div class="sh-act"><div class="now" aria-live="polite"><b id="nowDay"></b><span><i class="dot off" id="nowDot"></i><span id="nowTxt"></span></span></div></div></div></header>
 
 <style>
 main{padding:22px 0 36px}

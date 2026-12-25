@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Trirong:wght@600;700&display=swap');
 /* sawee-mobile.css — ทำให้เว็บ Joomla (template js_refresh, grid 960) ใช้งานบนมือถือได้
    ใส่ผ่าน Template Parameters > Header Script  (โรงพยาบาลสวี) */
 
@@ -80,4 +81,10 @@ iframe { max-width: 100%; }
   #header #logo img{max-width:100%!important;margin:0 auto!important}
   #header #banner img{max-width:100%!important;margin:0 auto!important}
   #header #banner .moduletable, #header #banner .bannergroup, #header #banner .banneritem{margin:0!important;padding:0!important}
+}
+
+
+/* v5: หัวเรื่องทั้งเว็บใช้ Trirong */
+h1, h2, h3, .contentheading, .componentheading, .moduletable h3, .moduletable_menu h3, aside h3, #main h2 {
+  font-family: 'Trirong', Georgia, serif !important; font-weight: 700 !important; letter-spacing: 0 !important;
 }

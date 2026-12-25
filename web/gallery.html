@@ -2,7 +2,7 @@
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>แกลลอรี่ภาพกิจกรรม · โรงพยาบาลสวี</title>
 <link rel="icon" href="https://saweehospital.moph.go.th/s111/images/new%20logo.png">
-<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=Chonburi&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=Trirong:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{--navy:#071c38;--blue:#0d3566;--sky:#1857a3;--gold:#e6b54a;--bg:#f3f6fb;--ink:#1d2b40;--mute:#66758c}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -10,7 +10,7 @@ body{font-family:Sarabun,Tahoma,sans-serif;background:var(--bg);color:var(--ink)
 header{background:radial-gradient(120% 120% at 100% 0,rgba(255,255,255,.12),transparent 55%),linear-gradient(140deg,var(--navy),var(--blue) 55%,var(--sky));color:#fff;padding:26px 20px 22px;border-bottom:3px solid var(--gold)}
 .hd{max-width:1100px;margin:auto;display:flex;align-items:center;gap:14px}
 .hd img{width:54px;height:54px;background:#fff;border-radius:14px;padding:4px}
-h1{font-family:Chonburi,serif;font-weight:400;font-size:30px;line-height:1.2}
+h1{font-family:Trirong,serif;font-weight:700;font-size:30px;line-height:1.2}
 .hd p{opacity:.85;font-size:14px}
 main{max-width:1100px;margin:auto;padding:18px 16px 40px}
 .hero{position:relative;border-radius:18px;overflow:hidden;height:340px;background:#0d3566;box-shadow:0 10px 30px rgba(7,28,56,.25);margin-bottom:18px}
@@ -56,8 +56,9 @@ select{font:inherit;border:1px solid #d9e2ef;border-radius:12px;padding:9px 10px
 .sk{background:linear-gradient(90deg,#e3eaf4,#f2f6fb,#e3eaf4);background-size:200% 100%;animation:sk 1.2s infinite}
 @keyframes sk{to{background-position:-200% 0}}
 @media(max-width:600px){h1{font-size:22px}.hero{height:220px}.hero .cap b{font-size:17px}.lb .p,.lb .n{display:none}.pg{columns:2}}
-</style></head><body>
-<header><div class="hd"><div><h1>แกลลอรี่ภาพกิจกรรม</h1><p>โรงพยาบาลสวี · เรื่องราวและความทรงจำของเรา</p></div><a href="gallery-admin.html" style="margin-left:auto;color:#fff;opacity:.75;font-size:13px;text-decoration:none;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:5px 12px">เจ้าหน้าที่</a></div></header>
+</style><link rel="stylesheet" href="sawee-header.css?v=1">
+</head><body>
+<header class="sh"><div class="sh-in"><div class="sh-t"><h1>แกลลอรี่ภาพกิจกรรม</h1><p>โรงพยาบาลสวี · เรื่องราวและความทรงจำของเรา</p></div><div class="sh-act"><a class="sh-btn" href="gallery-admin.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>เจ้าหน้าที่</a></div></div></header>
 <main>
  <section id="list">
   <div class="hero" id="hero"><div class="cap" id="cap"></div><div class="dots" id="dots"></div></div>

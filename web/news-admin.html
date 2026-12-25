@@ -7,7 +7,7 @@
 <title>จัดการประกาศ โรงพยาบาลสวี</title>
 <meta name="claude:search" content="หน้าสำหรับเจ้าหน้าที่โรงพยาบาลสวี เข้าสู่ระบบเพื่อเพิ่ม แก้ไข ปักหมุด หรือลบประกาศที่แสดงบนหน้าแรกของเว็บไซต์">
 <link rel="icon" type="image/png" href="sawee-favicon.png">
-<link href="https://fonts.googleapis.com/css2?family=Chonburi&family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Trirong:wght@600;700&family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3f7fc;--card:#fff;--ink:#132640;--soft:#5b6f8b;--navy:#0f3a6b;--blue:#2f7fd1;--ice:#e6eff9;--line:#d8e3f0;--gold:#d8b45a;--red:#c8443c;--green:#1f8a5b}
 *{box-sizing:border-box;min-width:0}
@@ -18,7 +18,7 @@ button,input,select{font:inherit}
 header{background:linear-gradient(140deg,#08223f,#0f3a6b 55%,#2a73bd);color:#fff;border-bottom:4px double var(--gold)}
 header .wrap{display:flex;align-items:center;gap:14px;padding-block:18px;flex-wrap:wrap}
 header img{width:46px;background:#fff;border-radius:12px;padding:5px}
-header h1{margin:0;font:400 22px/1.2 Chonburi,serif}
+header h1{margin:0;font:700 22px/1.2 Trirong,serif}
 header a,header button{margin-left:auto;color:#fff;text-decoration:none;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:7px 16px;font-weight:700;cursor:pointer;min-height:40px}
 header .out{margin-left:8px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
@@ -31,9 +31,10 @@ input,select{padding:10px 12px;border:1px solid var(--line);border-radius:12px;m
 .msg{font-size:14.5px;min-height:1.4em;margin:8px 0 0}
 .msg.err{color:var(--red)}.msg.ok{color:var(--green)}
 </style>
+<link rel="stylesheet" href="sawee-header.css?v=1">
 </head>
 <body>
-<header><div class="wrap"><img src="sawee-favicon.png" alt=""><h1>จัดการประกาศ</h1><a href="news.html">ดูหน้าประกาศ</a><button class="out" id="logout" hidden>ออกจากระบบ</button></div></header>
+<header class="sh"><div class="sh-in"><div class="sh-t"><h1>จัดการประกาศ</h1><p>สำหรับเจ้าหน้าที่</p></div><div class="sh-act"><a class="sh-btn" href="news.html">ดูหน้าประกาศ</a><button class="sh-btn out" id="logout" hidden>ออกจากระบบ</button></div></div></header>
 
 <style>
 #login{max-width:400px;margin:60px auto}

@@ -6,7 +6,7 @@
 <title>สถิติโรงพยาบาลสวี จาก HDC</title>
 <meta name="claude:search" content="แดชบอร์ดสถิติโรงพยาบาลสวี ดึงข้อมูลสดจาก HDC กระทรวงสาธารณสุข จำนวนผู้ป่วยนอก ผู้ป่วยใน วันนอน ประชากรในเขตรับผิดชอบ และตัวชี้วัดเบาหวาน ความดัน แม่และเด็ก พร้อมกราฟรายเดือน">
 <link rel="icon" type="image/png" href="sawee-favicon.png">
-<link href="https://fonts.googleapis.com/css2?family=Chonburi&family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Trirong:wght@600;700&family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 :root{--bg:#f3f7fc;--card:#fff;--ink:#132640;--soft:#5b6f8b;--navy:#0f3a6b;--blue:#2f7fd1;--sky:#7cc0f2;--ice:#e4eefa;--line:#d6e2f0;--gold:#d8b45a;--good:#1f8a5b;--mid:#d08b12;--low:#c8443c}
@@ -19,6 +19,7 @@ button,select{font:inherit}
 .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.reveal{opacity:1;transform:none}}
 </style>
+<link rel="stylesheet" href="sawee-header.css?v=1">
 </head>
 <body>
 
@@ -26,7 +27,7 @@ button,select{font:inherit}
 header{position:relative;overflow:hidden;background:linear-gradient(150deg,#08223f,#0f3a6b 55%,#2a73bd);color:#fff;border-bottom:4px double var(--gold)}
 header .wrap{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:18px;align-items:center;padding-block:30px 34px}
 header img{width:62px;background:#fff;border-radius:14px;padding:6px}
-header h1{font:400 clamp(24px,4.4vw,36px)/1.2 Chonburi,serif;margin:0}
+header h1{font:700 clamp(24px,4.4vw,36px)/1.2 Trirong,serif;margin:0}
 header p{margin:6px 0 0;color:#cfe0f5;font-size:15px}
 .live{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border-radius:99px;padding:2px 10px;font-size:13px;margin-left:6px;white-space:nowrap}
 .live i{width:8px;height:8px;border-radius:50%;background:#5ee39b;animation:pulse 1.6s infinite}
@@ -37,19 +38,7 @@ header p{margin:6px 0 0;color:#cfe0f5;font-size:15px}
 .waves path{animation:drift 14s linear infinite}
 @keyframes drift{to{transform:translateX(-50%)}}
 </style>
-<header>
- <svg class="waves" viewBox="0 0 2400 90" preserveAspectRatio="none" aria-hidden="true">
-  <path d="M0 50 Q150 10 300 50 T600 50 T900 50 T1200 50 T1500 50 T1800 50 T2100 50 T2400 50 V90 H0Z" fill="#fff"/>
- </svg>
- <div class="wrap">
-  <img src="sawee-favicon.png" alt="ตราโรงพยาบาลสวี">
-  <div>
-   <h1>สถิติโรงพยาบาลสวี</h1>
-   <p>ข้อมูลจาก HDC กระทรวงสาธารณสุข<span class="live"><i></i>ข้อมูลสด</span></p>
-  </div>
-  <div class="hctl"><select id="year" aria-label="ปีงบประมาณ"></select></div>
- </div>
-</header>
+<header class="sh"><div class="sh-in"><div class="sh-t"><h1>สถิติโรงพยาบาลสวี</h1><p>ข้อมูลจาก HDC กระทรวงสาธารณสุข<span class="live"><i></i>ข้อมูลสด</span></p></div><div class="sh-act"><select id="year" aria-label="ปีงบประมาณ"></select></div></div></header>
 
 <style>
 main{padding:26px 0 10px}
