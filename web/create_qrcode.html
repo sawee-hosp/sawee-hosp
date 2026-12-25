@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>สร้าง QR Code · โรงพยาบาลสวี</title>
+<link rel="icon" href="sawee-logo50.png">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=Chonburi&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qr-code-styling@1.6.0/lib/qr-code-styling.js"></script>
+<style>
+:root{--navy:#071c38;--blue:#0d3566;--sky:#1857a3;--gold:#e6b54a;--ink:#1d2b40;--mute:#66758c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Sarabun,Tahoma,sans-serif;color:var(--ink);min-height:100vh;
+ background:radial-gradient(900px 500px at 10% -10%,#2a6fd1 0,transparent 60%),radial-gradient(700px 500px at 110% 10%,#0fb8a9 0,transparent 55%),linear-gradient(160deg,#061629,#0b2b55 60%,#0d3566)}
+.wrap{max-width:1080px;margin:auto;padding:26px 16px 40px}
+header{display:flex;align-items:center;gap:14px;color:#fff;margin-bottom:20px}
+header img{width:58px;height:58px}
+h1{font-family:Chonburi,serif;font-weight:400;font-size:30px;line-height:1.15}
+header p{opacity:.75;font-size:14px}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+.glass{background:rgba(255,255,255,.9);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.6);border-radius:22px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+h2{font-size:15px;color:var(--blue);margin:16px 0 8px;display:flex;align-items:center;gap:8px}
+h2:first-child{margin-top:0}
+h2 span{background:var(--blue);color:#fff;border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+textarea,input[type=text]{width:100%;font:inherit;border:1.5px solid #d4deec;border-radius:14px;padding:12px 14px;outline:0;transition:border .2s;background:#fff}
+textarea:focus,input[type=text]:focus{border-color:var(--sky)}
+textarea{resize:vertical;min-height:72px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:1.5px solid #d4deec;background:#fff;border-radius:14px;padding:8px 12px;cursor:pointer;font:inherit;font-size:13.5px;display:flex;align-items:center;gap:8px;transition:all .15s}
+.opt:hover{border-color:var(--sky)}
+.opt.on{border-color:var(--blue);background:#eaf1fb;box-shadow:0 0 0 3px rgba(24,87,163,.15)}
+.opt img{width:26px;height:26px;object-fit:contain}
+.sw{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #ccd6e4}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.row label{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
+input[type=color]{width:38px;height:32px;border:0;background:none;cursor:pointer}
+input[type=range]{accent-color:var(--blue);width:140px}
+.prev{display:flex;flex-direction:column;align-items:center;position:sticky;top:16px}
+.card{background:#fff;border-radius:24px;padding:22px;box-shadow:0 10px 30px rgba(7,28,56,.18);display:flex;flex-direction:column;align-items:center;transition:transform .3s}
+.card:hover{transform:translateY(-3px)}
+#qr canvas,#qr svg{display:block;width:280px!important;height:280px!important}
+.cap{margin-top:10px;font-weight:700;color:var(--blue);font-size:17px;text-align:center;max-width:280px;word-break:break-word}
+.url{margin-top:4px;font-size:12px;color:var(--mute);max-width:280px;text-align:center;word-break:break-all}
+.dl{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:16px;width:100%}
+.btn{font:inherit;font-weight:700;border:0;border-radius:14px;padding:12px;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--sky),var(--blue));box-shadow:0 6px 16px rgba(13,53,102,.3);transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.alt{background:#fff;color:var(--blue);border:1.5px solid #d4deec;box-shadow:none}
+.btn.full{grid-column:1/-1;background:linear-gradient(135deg,#0fb8a9,#0b8f84)}
+.note{font-size:12px;color:var(--mute);margin-top:10px;text-align:center}
+.warn{font-size:12.5px;color:#b45309;margin-top:6px;min-height:18px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:#0d3566;color:#fff;padding:10px 18px;border-radius:999px;transition:transform .3s;font-size:14px}
+.toast.on{transform:translateX(-50%) translateY(0)}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.prev{position:static;order:-1}h1{font-size:23px}}
+</style></head><body>
+<div class="wrap">
+ <header><img src="sawee-logo50.png" alt=""><div><h1>สร้าง QR Code</h1><p>โรงพยาบาลสวี · ไม่มีโฆษณา · ไม่หมดอายุ · ข้อมูลไม่ออกจากเครื่องคุณ</p></div></header>
+ <div class="grid">
+  <div class="glass">
+   <h2><span>1</span>ลิงก์หรือข้อความ</h2>
+   <textarea id="data" placeholder="วางลิงก์ เช่น https://saweehospital.moph.go.th">https://saweehospital.moph.go.th/s111/</textarea>
+   <div class="warn" id="warn"></div>
+   <h2><span>2</span>ข้อความใต้ QR (ไม่บังคับ)</h2>
+   <input type="text" id="cap" placeholder="เช่น แบบประเมินความพึงพอใจ">
+   <h2><span>3</span>โลโก้กลาง</h2>
+   <div class="opts" id="logos">
+    <button class="opt on" data-l="sawee-logo50.png"><img src="sawee-logo50.png" alt="">50 ปี</button>
+    <button class="opt" data-l="sawee-logo.png"><img src="sawee-logo.png" alt="">โรงพยาบาล</button>
+    <button class="opt" data-l="">ไม่ใส่</button>
+    <button class="opt" data-l="up">อัปโหลดเอง</button>
+   </div>
+   <input type="file" id="file" accept="image/*" hidden>
+   <h2><span>4</span>ธีมสี</h2>
+   <div class="opts" id="themes"></div>
+   <div class="row" style="margin-top:10px">
+    <label>สีจุด <input type="color" id="c1" value="#0d3566"></label>
+    <label>ไล่สี <input type="color" id="c2" value="#1857a3"></label>
+    <label>มุม <input type="color" id="c3" value="#e6b54a"></label>
+    <label>พื้น <input type="color" id="bg" value="#ffffff"></label>
+   </div>
+   <h2><span>5</span>รูปทรง</h2>
+   <div class="opts" id="dots">
+    <button class="opt on" data-d="rounded">มน</button>
+    <button class="opt" data-d="dots">จุดกลม</button>
+    <button class="opt" data-d="classy-rounded">หรูหรา</button>
+    <button class="opt" data-d="extra-rounded">มนพิเศษ</button>
+    <button class="opt" data-d="square">สี่เหลี่ยม</button>
+   </div>
+   <div class="opts" id="eyes" style="margin-top:8px">
+    <button class="opt on" data-e="extra-rounded">มุมโค้ง</button>
+    <button class="opt" data-e="dot">มุมวงกลม</button>
+    <button class="opt" data-e="square">มุมเหลี่ยม</button>
+   </div>
+   <h2><span>6</span>ขนาดไฟล์</h2>
+   <div class="row"><input type="range" id="size" min="300" max="3000" step="100" value="1200"><b id="sizeO">1200 px</b><label style="margin-left:auto">ขนาดโลโก้ <input type="range" id="lsz" min="0.2" max="0.45" step="0.05" value="0.35"></label></div>
+  </div>
+  <div class="prev">
+   <div class="glass" style="width:100%;display:flex;flex-direction:column;align-items:center">
+    <div class="card" id="card"><div id="qr"></div><div class="cap" id="capO"></div></div>
+    <div class="url" id="urlO"></div>
+    <div class="dl">
+     <button class="btn" data-f="png">PNG</button>
+     <button class="btn" data-f="svg">SVG</button>
+     <button class="btn alt" data-f="jpeg">JPG</button>
+     <button class="btn alt" data-f="webp">WEBP</button>
+     <button class="btn full" id="copy">คัดลอกรูปไปวาง</button>
+    </div>
+    <div class="note">PNG/SVG เหมาะงานพิมพ์ · SVG ขยายได้ไม่แตก · ทดสอบสแกนก่อนพิมพ์ทุกครั้ง</div>
+   </div>
+  </div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const THEMES=[['น้ำเงิน รพ.','#0d3566','#1857a3','#e6b54a','#ffffff'],['เขียวสุขภาพ','#0b6e4f','#14a06f','#0b6e4f','#ffffff'],['ฟ้าทะเล','#0369a1','#06b6d4','#0369a1','#ffffff'],['ม่วงทันสมัย','#4c1d95','#7c3aed','#db2777','#ffffff'],['ดำคลาสสิก','#111111','#111111','#111111','#ffffff'],['กลับสี','#ffffff','#dbeafe','#e6b54a','#0d3566']];
+$('themes').innerHTML=THEMES.map((t,i)=>'<button class="opt'+(i?'':' on')+'" data-t="'+i+'"><span class="sw" style="background:linear-gradient(135deg,'+t[1]+','+t[2]+')"></span>'+t[0]+'</button>').join('');
+let logo='sawee-logo50.png',dotT='rounded',eyeT='extra-rounded';
+const qr=new QRCodeStyling({width:280,height:280,type:'canvas',margin:8});
+qr.append($('qr'));
+function cfg(w){
+  const g={type:'linear',rotation:Math.PI/4,colorStops:[{offset:0,color:$('c1').value},{offset:1,color:$('c2').value}]};
+  return{width:w,height:w,data:$('data').value.trim()||' ',image:logo||undefined,margin:Math.round(w*.03),
+   qrOptions:{errorCorrectionLevel:logo?'H':'Q'},
+   dotsOptions:{type:dotT,gradient:g},backgroundOptions:{color:$('bg').value},
+   cornersSquareOptions:{type:eyeT,color:$('c3').value},cornersDotOptions:{type:eyeT==='square'?'square':'dot',color:$('c1').value},
+   imageOptions:{crossOrigin:'anonymous',margin:Math.round(w*.012),imageSize:+$('lsz').value,hideBackgroundDots:true}};
+}
+function draw(){
+  const d=$('data').value.trim();
+  $('warn').textContent=!d?'กรุณาใส่ลิงก์หรือข้อความ':d.length>300?'ข้อความยาวมาก QR จะละเอียดและสแกนยากขึ้น ลองใช้ลิงก์สั้น':'';
+  qr.update(cfg(280));$('capO').textContent=$('cap').value;$('urlO').textContent=d;
+  $('card').style.background=$('bg').value;$('capO').style.color=$('c1').value==='#ffffff'?'#fff':$('c1').value;
+}
+function pick(box,attr,fn){$(box).onclick=e=>{const b=e.target.closest('.opt');if(!b)return;$(box).querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset[attr]);draw()}}
+pick('dots','d',v=>dotT=v);pick('eyes','e',v=>eyeT=v);
+pick('themes','t',v=>{const t=THEMES[v];['c1','c2','c3','bg'].forEach((k,i)=>$(k).value=t[i+1])});
+$('logos').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;if(b.dataset.l==='up'){$('file').click();return}$('logos').querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x===b));logo=b.dataset.l;draw()};
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{logo=r.result;$('logos').querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x.dataset.l==='up'));draw()};r.readAsDataURL(f)};
+['data','cap','c1','c2','c3','bg','lsz'].forEach(i=>$(i).addEventListener('input',draw));
+$('size').oninput=()=>$('sizeO').textContent=$('size').value+' px';
+function fname(){return 'QR_'+(($('cap').value||$('data').value).replace(/^https?:\/\//,'').replace(/[^\w\u0E00-\u0E7F-]+/g,'_').slice(0,40)||'sawee')}
+async function render(fmt){
+  const W=+$('size').value,cap=$('cap').value.trim(),isSvg=fmt==='svg';
+  const q=new QRCodeStyling(Object.assign(cfg(W),{type:isSvg?'svg':'canvas'}));
+  if(isSvg||!cap)return{q,blob:await q.getRawData(fmt)};
+  const raw=await q.getRawData('png'),img=await createImageBitmap(raw);
+  const fs=Math.round(W*.06),pad=Math.round(W*.04),c=document.createElement('canvas');
+  c.width=W;c.height=W+fs+pad*2;const x=c.getContext('2d');x.fillStyle=$('bg').value;x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0);
+  await document.fonts.load('700 '+fs+'px Sarabun');x.font='700 '+fs+'px Sarabun';x.textAlign='center';x.fillStyle=$('capO').style.color||'#0d3566';
+  x.fillText(cap,W/2,W+pad+fs*.8,W-pad*2);
+  return{blob:await new Promise(r=>c.toBlob(r,'image/'+fmt,.95))};
+}
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=async()=>{
+  if(!$('data').value.trim())return toast('กรุณาใส่ลิงก์ก่อน');
+  const f=b.dataset.f,{blob}=await render(f),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=fname()+'.'+(f==='jpeg'?'jpg':f);a.click();toast('บันทึกไฟล์ '+f.toUpperCase()+' แล้ว');
+});
+$('copy').onclick=async()=>{try{const{blob}=await render('png');await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);toast('คัดลอกแล้ว วางใน LINE/Word ได้เลย')}catch(e){toast('เบราว์เซอร์นี้คัดลอกรูปไม่ได้ ใช้ปุ่ม PNG แทน')}};
+function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(window._t);window._t=setTimeout(()=>$('toast').classList.remove('on'),2200)}
+draw();
+</script>
+</body></html>
