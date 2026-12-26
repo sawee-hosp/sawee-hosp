@@ -209,19 +209,20 @@
   function users() {
     const dn = {}; AD.depts.forEach(d => dn[d.id] = d.name);
     const L = AD.users.slice().sort((a, b) => String(b.created || '').localeCompare(String(a.created || '')));
-    $('ssA').innerHTML = '<div class="ss-tw"><table class="ss-tbl"><thead><tr><th>ชื่อ / อีเมล</th><th>หน่วยงาน</th><th>ประเภท</th><th>สิทธิ์</th><th>ใช้งาน</th><th></th></tr></thead><tbody>' +
+    $('ssA').innerHTML = '<div class="ss-tw"><table class="ss-tbl"><thead><tr><th>ชื่อ / อีเมล</th><th>หน่วยงาน</th><th>ทีมคุณภาพ</th><th>ประเภท</th><th>สิทธิ์</th><th>ใช้งาน</th><th></th></tr></thead><tbody>' +
       L.map((u, i) => '<tr data-i="' + i + '" class="' + (u.active === 'no' ? 'off' : '') + '"><td><b>' + esc(u.name || u.username) + '</b><br><small>' + esc(u.email || u.username) + '</small><br><small style="color:#94a3b8">ล่าสุด ' + esc(u.last || '-') + '</small></td>' +
-        '<td><select data-k="dept"><option value="">—</option>' + AD.depts.map(d => '<option value="' + esc(d.id) + '"' + (d.id === u.dept ? ' selected' : '') + '>' + esc(d.name) + '</option>').join('') + '</select></td>' +
+        '<td><select data-k="dept"><option value="">—</option>' + AD.depts.filter(d => d.kind !== 'team').map(d => '<option value="' + esc(d.id) + '"' + (d.id === u.dept ? ' selected' : '') + '>' + esc(d.name) + '</option>').join('') + '</select></td>' +
+        '<td><div class="ss-pc">' + AD.depts.filter(d => d.kind === 'team').map(d => '<label title="' + esc(d.name) + '"><input type="checkbox" data-t="' + esc(d.id) + '"' + (String(u.teams || '').split(',').indexOf(d.id) >= 0 ? ' checked' : '') + '>' + esc(d.name.split(' ')[0]) + '</label>').join('') + '</div></td>' +
         '<td><select data-k="role">' + Object.keys(RN).map(k => '<option value="' + k + '"' + (k === u.role ? ' selected' : '') + '>' + RN[k] + '</option>').join('') + '</select></td>' +
         '<td><div class="ss-pc">' + AD.perms.map(p => '<label><input type="checkbox" data-p="' + p + '"' + (String(u.perms || '').split(',').indexOf(p) >= 0 ? ' checked' : '') + '>' + PN[p] + '</label>').join('') + '</div></td>' +
         '<td><input type="checkbox" data-k="active"' + (u.active === 'no' ? '' : ' checked') + '></td>' +
         '<td><button class="ss-b sm" data-sv>บันทึก</button><br><button class="ss-b sm alt" data-rp style="margin-top:4px">ตั้งรหัสใหม่</button></td></tr>').join('') +
-      '</tbody></table></div><div class="ss-msg" id="ssM"></div><div class="ss-hint">ผู้ดูแลสูงสุดมีสิทธิ์ทุกระบบโดยอัตโนมัติ · ยกเลิกช่อง "ใช้งาน" เพื่อปิดบัญชี (ไม่ลบประวัติ)</div>';
+      '</tbody></table></div><div class="ss-msg" id="ssM"></div><div class="ss-hint">ติ๊กทีมคุณภาพเพื่อให้แก้หน้าทีมนั้นได้ (ต้องมีสิทธิ์ "หน้าหน่วยงาน" ด้วย) · ผู้ดูแลสูงสุดมีสิทธิ์ทุกระบบโดยอัตโนมัติ · ยกเลิกช่อง "ใช้งาน" เพื่อปิดบัญชี (ไม่ลบประวัติ)</div>';
     $('ssA').querySelectorAll('tr[data-i]').forEach(tr => {
       const u = L[+tr.dataset.i];
       const save = (extra) => {
         const o = Object.assign({ username: u.username, name: u.name, email: u.email, dept: tr.querySelector('[data-k=dept]').value, role: tr.querySelector('[data-k=role]').value,
-          active: tr.querySelector('[data-k=active]').checked ? 'yes' : 'no', perms: [...tr.querySelectorAll('[data-p]')].filter(c => c.checked).map(c => c.dataset.p).join(',') }, extra || {});
+          active: tr.querySelector('[data-k=active]').checked ? 'yes' : 'no', perms: [...tr.querySelectorAll('[data-p]')].filter(c => c.checked).map(c => c.dataset.p).join(','), teams: [...tr.querySelectorAll('[data-t]')].filter(c => c.checked).map(c => c.dataset.t).join(',') }, extra || {});
         if (u.username === USER.username && (o.role !== 'super' || o.active === 'no')) return msg('ssM', 'เปลี่ยนสิทธิ์หรือปิดบัญชีของตัวเองไม่ได้');
         return api({ action: 'userSave', user: o }).then(r => { msg('ssM', r.ok ? 'บันทึก ' + (u.name || u.username) + ' แล้ว' : r.err, r.ok); if (r.ok) { Object.assign(u, o); delete u.password; tr.className = o.active === 'no' ? 'off' : ''; } });
       };

@@ -108,6 +108,16 @@ label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px;font-weig
 .modal h2{margin:0 0 6px;font-family:Trirong,serif;color:var(--navy);font-size:20px}
 .ph{display:flex;align-items:center;gap:12px;margin-top:6px}
 .ph .av{margin:0;width:60px;height:60px;flex:none}
+.vsw{display:flex;gap:6px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:14px;max-width:420px}
+.vsw button{flex:1;border:0;background:none;padding:9px 10px;border-radius:10px;font:600 14.5px Sarabun,sans-serif;color:var(--mute);cursor:pointer}
+.vsw button.on{background:var(--navy);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 12px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font:500 13.5px Sarabun,sans-serif;color:var(--ink);cursor:pointer}
+.chips button.on{background:var(--sky);border-color:var(--blue);color:var(--blue)}
+.dtag{display:inline-block;background:var(--sky);color:var(--blue);border-radius:6px;padding:0 7px;margin-right:6px;font-size:12px}
+.dtag.t{background:#fdf3d7;color:#8a6200}
+.dcard.team{border-top:3px solid var(--gold)}
+.dcard.team i{display:inline-block;font-style:normal;font-weight:700;font-size:12px;color:#8a6200;background:#fdf3d7;border-radius:6px;padding:1px 8px;margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -120,7 +130,8 @@ label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px;font-weig
 <script src="sawee-staff.js"></script>
 <script>
 const API='https://script.google.com/macros/s/AKfycbxiWhyIpHCDJEpqmBheRkdirF6KvMUs72AVNfEDQ8u03Q2m-1FBoILkYF-LsQIkeMTTEA/exec';
-const KIND={service:'บริการผู้ป่วย',clinic:'คลินิกพิเศษ',support:'งานสนับสนุน'};
+const KIND={team:'ทีมคุณภาพ',service:'บริการผู้ป่วย',clinic:'คลินิกพิเศษ',support:'งานสนับสนุน'};
+const QS=new URLSearchParams(location.search),ONLY=QS.get('k'),VIEW=QS.get('v');
 const TABS=[['staff','แผนผังเจ้าหน้าที่'],['docs','เอกสาร'],['about','เกี่ยวกับหน่วยงาน']];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -128,19 +139,39 @@ const kindOf=d=>d.kind||(d.id==='other'?'hidden':'service');
 const DID=new URLSearchParams(location.search).get('d');
 let D=null,S=[],DOCS=[],TAB='staff',EDIT=false;
 let USER=null;
-const canEdit=()=>!!(USER&&D&&(USER.role==='super'||(USER.dept===D.id&&SaweeStaff.has('dept'))));
+const canEdit=()=>!!(USER&&D&&(USER.role==='super'||((USER.dept===D.id||String(USER.teams||'').split(',').includes(D.id))&&SaweeStaff.has('dept'))));
 
 async function post(o){const r=await SaweeStaff.api(o);if(r.relogin){alert('หมดเวลาเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่');SaweeStaff.open()}return r}
 function msg(id,r,ok){const m=$(id);if(!m)return;m.textContent=r.ok?ok:(r.err||'เกิดข้อผิดพลาด');m.className='msg '+(r.ok?'ok':'err')}
 
 /* ================= รายชื่อหน่วยงาน ================= */
 async function list(){
+  if(ONLY==='team'){$('ttl').textContent='ทีมคุณภาพ';$('sub').textContent='โรงพยาบาลสวี';document.title='ทีมคุณภาพ · โรงพยาบาลสวี'}
+  $('app').innerHTML='<div class="vsw"><button data-v="u" class="'+(VIEW!=='docs'?'on':'')+'">'+(ONLY==='team'?'ทีมทั้งหมด':'หน่วยงาน / ทีม')+'</button><button data-v="docs" class="'+(VIEW==='docs'?'on':'')+'">เอกสารทั้งหมด</button></div><div id="lv"></div>';
+  $('app').querySelector('.vsw').onclick=e=>{const v=e.target.dataset.v;if(!v)return;const q=new URLSearchParams(location.search);v==='docs'?q.set('v','docs'):q.delete('v');const s=q.toString();location.href='department.html'+(s?'?'+s:'')};
+  if(VIEW==='docs')return allDocs();
   const r=await fetch(API+'?action=meta').then(r=>r.json());
-  const L=r.depts.filter(d=>d.id!=='director'&&kindOf(d)!=='hidden');
-  $('app').innerHTML='<div class="search"><input id="q" placeholder="ค้นหาหน่วยงาน…" autocomplete="off"></div><div id="res"></div>';
+  const L=r.depts.filter(d=>d.id!=='director'&&kindOf(d)!=='hidden'&&(!ONLY||kindOf(d)===ONLY));
+  $('lv').innerHTML='<div class="search"><input id="q" placeholder="ค้นหาหน่วยงาน / ทีม…" autocomplete="off"></div><div id="res"></div>';
+  const nm=(d,k)=>k==='team'?(d.name.split(' ').slice(1).join(' ')||d.name):d.name;
   const draw=()=>{const q=$('q').value.trim().toLowerCase();const F=L.filter(d=>!q||[d.name,d.group,d.location].join(' ').toLowerCase().includes(q));
     $('res').innerHTML=Object.keys(KIND).map(k=>{const g=F.filter(d=>kindOf(d)===k);if(!g.length)return'';
-      return '<h2 class="sec">'+KIND[k]+'</h2><div class="grid">'+g.map((d,i)=>'<a class="dcard" style="animation-delay:'+i*.03+'s" href="?d='+encodeURIComponent(d.id)+'"><b>'+esc(d.name)+'</b><small>'+esc(d.hours||d.group||'')+'</small></a>').join('')+'</div>'}).join('')||'<div class="empty">ไม่พบหน่วยงาน</div>'};
+      return '<h2 class="sec">'+KIND[k]+'</h2><div class="grid">'+g.map((d,i)=>'<a class="dcard'+(k==='team'?' team':'')+'" style="animation-delay:'+i*.03+'s" href="?d='+encodeURIComponent(d.id)+'">'+(k==='team'?'<i>'+esc(d.name.split(' ')[0])+'</i>':'')+'<b>'+esc(nm(d,k))+'</b><small>'+esc(d.hours||(k==='team'?'':d.group)||'')+'</small></a>').join('')+'</div>'}).join('')||'<div class="empty">ไม่พบหน่วยงาน</div>'};
+  $('q').oninput=draw;draw();
+}
+async function allDocs(){
+  $('lv').innerHTML='<div class="load">กำลังโหลด…</div>';
+  const r=await fetch(API+'?action=alldocs').then(r=>r.json());
+  if(!r.ok){$('lv').innerHTML='<div class="empty">โหลดเอกสารไม่สำเร็จ</div>';return}
+  const dm={};r.depts.forEach(d=>dm[d.id]=d);
+  let F=ONLY==='team'?'team':'all';
+  $('lv').innerHTML='<div class="search"><input id="q" placeholder="ค้นหาชื่อเอกสาร / หน่วยงาน…" autocomplete="off"></div><div class="chips" id="fc"><button data-f="all">ทั้งหมด</button><button data-f="team">ทีมคุณภาพ</button><button data-f="unit">หน่วยงาน</button></div><div id="res"></div>';
+  const isT=d=>(dm[d.dept]||{}).kind==='team';
+  const draw=()=>{const q=$('q').value.trim().toLowerCase();
+    $('fc').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.f===F));
+    const L=r.docs.filter(d=>{if(F==='team'&&!isT(d)||F==='unit'&&isT(d))return false;return !q||[d.title,(dm[d.dept]||{}).name].join(' ').toLowerCase().includes(q)});
+    $('res').innerHTML=L.length?'<div class="hint" style="margin:0 0 8px">'+L.length+' เอกสาร</div>'+L.map((d,i)=>'<a class="doc" style="animation-delay:'+Math.min(i,20)*.03+'s" href="'+esc(/^https:\/\//.test(d.url)?d.url:'#')+'" target="_blank" rel="noopener">'+docIcon(d)+'<div class="tx"><b>'+esc(d.title)+'</b><small><span class="dtag'+(isT(d)?' t':'')+'">'+esc((dm[d.dept]||{}).name||d.dept)+'</span>'+esc(thd(d.created))+'</small></div><span style="color:var(--blue);font-size:20px">›</span></a>').join(''):'<div class="empty">ไม่พบเอกสาร</div>'};
+  $('fc').onclick=e=>{const f=e.target.dataset.f;if(!f)return;F=f;draw()};
   $('q').oninput=draw;draw();
 }
 
@@ -149,7 +180,7 @@ async function loadDept(){
   const r=await fetch(API+'?action=dept&d='+encodeURIComponent(DID)).then(r=>r.json());
   if(!r.ok){$('app').innerHTML='<div class="empty">ไม่พบหน่วยงานนี้ · <a href="department.html">ดูหน่วยงานทั้งหมด</a></div>';return false}
   D=r.dept;S=r.staff||[];DOCS=r.docs||[];
-  $('ttl').textContent=D.name;$('sub').textContent=[KIND[kindOf(D)],D.group].filter(Boolean).join(' · ')||'โรงพยาบาลสวี';
+  $('ttl').textContent=D.name;$('sub').textContent=(kindOf(D)==='team'?KIND.team:[KIND[kindOf(D)],D.group].filter(Boolean).join(' · '))||'โรงพยาบาลสวี';$('bAll').href=kindOf(D)==='team'?'department.html?k=team':'department.html';$('bAll').textContent=kindOf(D)==='team'?'ทีมทั้งหมด':'หน่วยงานทั้งหมด';
   document.title=D.name+' · โรงพยาบาลสวี';$('bAll').hidden=false;return true
 }
 function render(){
