@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>อากาศกับสุขภาพ · อำเภอสวี</title>
+<link rel="icon" type="image/png" href="sawee-favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:transparent}
+body{font:14px/1.4 Sarabun,system-ui,sans-serif;color:#13263f}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.w{max-width:420px;margin:0 auto;border-radius:16px;overflow:hidden;background:linear-gradient(150deg,#071c38,#0d3566 60%,#1857a3);border-bottom:3px solid #e6b54a;box-shadow:0 6px 18px rgba(7,28,56,.22)}
+.hd{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;color:#fff}
+.hd .ic{font-size:26px;line-height:1}
+.hd .t{flex:1}
+.hd b{display:block;font-size:15px;font-weight:800}
+.hd small{display:block;font-size:11.5px;color:#cfe0f5}
+.hd .tp{font:800 24px/1 Sarabun;white-space:nowrap}
+.hd .tp small{display:inline;font-size:13px;font-weight:600}
+.alert{margin:2px 10px 8px;border-radius:10px;padding:6px 9px;font-size:12.5px;font-weight:700;line-height:1.35;display:flex;gap:6px;align-items:flex-start}
+.alert.ok{background:rgba(255,255,255,.12);color:#dff0ff;font-weight:600}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 10px}
+.k{background:#fff;border-radius:11px;padding:6px 8px 7px;display:flex;flex-direction:column;gap:1px;border-left:5px solid var(--c,#cbd5e1)}
+.k .l{font-size:11px;color:#5b6f8b;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k .v{font:800 21px/1.1 Sarabun;color:#0f3a6b;font-variant-numeric:tabular-nums;white-space:nowrap}
+.k .v small{font-size:11px;font-weight:600;color:#5b6f8b;margin-left:2px}
+.k .s{font-size:11px;font-weight:800;color:var(--c,#5b6f8b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px 10px 0}
+.d{background:rgba(255,255,255,.1);border-radius:10px;padding:5px 4px;text-align:center;color:#fff;font-size:11.5px;line-height:1.3}
+.d b{display:block;font-size:12px}
+.d .e{font-size:20px;line-height:1.1}
+.d small{display:block;color:#cfe0f5;font-size:10.5px}
+.ft{padding:7px 10px 8px;font-size:10px;color:#a9c3e3;text-align:center;line-height:1.35}
+.ft a{color:#cfe0f5}
+.load{color:#cfe0f5;text-align:center;padding:30px 10px;font-size:13px}
+@media(max-width:200px){.g{grid-template-columns:1fr}.fc{grid-template-columns:repeat(3,1fr)}.hd .tp{font-size:20px}}
+</style>
+</head>
+<body>
+<section class="w" id="w" aria-label="อากาศกับสุขภาพ อำเภอสวี"><div class="load">กำลังโหลดข้อมูลอากาศ…</div></section>
+<script>
+{
+const LAT = 10.258, LON = 99.093;  // อำเภอสวี จังหวัดชุมพร
+const W = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON +
+  '&current=temperature_2m,relative_humidity_2m,weather_code,uv_index,is_day' +
+  '&hourly=temperature_2m,relative_humidity_2m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,uv_index_max,weather_code' +
+  '&timezone=Asia%2FBangkok&forecast_days=3';
+const A = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + LAT + '&longitude=' + LON +
+  '&current=pm2_5&hourly=pm2_5&timezone=Asia%2FBangkok&forecast_days=2';
+const $ = id => document.getElementById(id);
+const DS = ['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'], MON = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+
+// PM2.5 เกณฑ์กรมควบคุมมลพิษ (ค่าเฉลี่ย 24 ชม., มิ.ย. 2566)
+const pmLv = v => v <= 15 ? ['ดีมาก', '#1e88e5'] : v <= 25 ? ['ดี', '#2e9d4f'] : v <= 37.5 ? ['ปานกลาง', '#e0a100'] : v <= 75 ? ['เริ่มมีผลกระทบ', '#e8590c'] : ['มีผลกระทบต่อสุขภาพ', '#c62828'];
+// ดัชนีความร้อน เกณฑ์กรมควบคุมโรค
+const hiLv = v => v < 27 ? ['ปกติ', '#2e9d4f'] : v < 33 ? ['เฝ้าระวัง', '#e0a100'] : v < 42 ? ['เตือนภัย', '#e8590c'] : v < 52 ? ['อันตราย', '#c62828'] : ['อันตรายมาก', '#7b1fa2'];
+const uvLv = v => v < 3 ? ['ต่ำ', '#2e9d4f'] : v < 6 ? ['ปานกลาง', '#e0a100'] : v < 8 ? ['สูง', '#e8590c'] : v < 11 ? ['สูงมาก', '#c62828'] : ['อันตราย', '#7b1fa2'];
+const rnLv = p => p < 30 ? ['โอกาสน้อย', '#2e9d4f'] : p < 60 ? ['อาจมีฝน', '#1e88e5'] : ['ฝนตกบางพื้นที่', '#0d47a1'];
+// ดัชนีความร้อน (NOAA, Rothfusz) จากอุณหภูมิ °C และความชื้น %
+function heatIndex(t, rh) {
+  const f = t * 9 / 5 + 32;
+  let hi = 0.5 * (f + 61 + (f - 68) * 1.2 + rh * 0.094);
+  if (hi >= 80) {
+    hi = -42.379 + 2.04901523 * f + 10.14333127 * rh - .22475541 * f * rh - .00683783 * f * f - .05481717 * rh * rh + .00122874 * f * f * rh + .00085282 * f * rh * rh - .00000199 * f * f * rh * rh;
+    if (rh < 13 && f >= 80 && f <= 112) hi -= ((13 - rh) / 4) * Math.sqrt((17 - Math.abs(f - 95)) / 17);
+    else if (rh > 85 && f >= 80 && f <= 87) hi += ((rh - 85) / 10) * ((87 - f) / 5);
+  }
+  return (hi - 32) * 5 / 9;
+}
+const WX = c => c === 0 ? ['☀️', 'ท้องฟ้าแจ่มใส'] : c <= 2 ? ['🌤️', 'มีเมฆบางส่วน'] : c === 3 ? ['☁️', 'มีเมฆมาก'] : c <= 48 ? ['🌫️', 'มีหมอก'] : c <= 57 ? ['🌦️', 'ฝนปรอย'] : c <= 67 ? ['🌧️', 'ฝนตก'] : c <= 77 ? ['🌨️', 'หิมะ'] : c <= 82 ? ['🌧️', 'ฝนตกเป็นช่วง'] : ['⛈️', 'พายุฝนฟ้าคะนอง'];
+const r1 = v => Math.round(v * 10) / 10;
+const tile = (l, v, u, lv) => `<div class="k" style="--c:${lv[1]}"><span class="l">${l}</span><span class="v">${v}<small>${u}</small></span><span class="s">${lv[0]}</span></div>`;
+
+async function load() {
+  try {
+    const [w, a] = await Promise.all([fetch(W).then(r => r.json()), fetch(A).then(r => r.json()).catch(() => null)]);
+    const c = w.current, d = w.daily, today = d.time[0];
+    // ดัชนีความร้อนสูงสุดของวันนี้ (รายชั่วโมง)
+    let hiMax = -99;
+    w.hourly.time.forEach((t, i) => { if (t.startsWith(today)) hiMax = Math.max(hiMax, heatIndex(w.hourly.temperature_2m[i], w.hourly.relative_humidity_2m[i])); });
+    const hiNow = heatIndex(c.temperature_2m, c.relative_humidity_2m);
+    // PM2.5: ค่าปัจจุบัน + ค่าเฉลี่ย 24 ชม.ล่าสุด
+    let pm = null, pm24 = null;
+    if (a && a.current) {
+      pm = a.current.pm2_5;
+      const now = a.current.time, arr = a.hourly.time.map((t, i) => [t, a.hourly.pm2_5[i]]).filter(x => x[0] <= now && x[1] != null).slice(-24).map(x => x[1]);
+      if (arr.length) pm24 = arr.reduce((s, x) => s + x, 0) / arr.length;
+    }
+    const pmV = pm24 ?? pm, rain = d.precipitation_probability_max[0] ?? 0, uv = d.uv_index_max[0] ?? 0;
+    const pmL = pmV == null ? ['ไม่มีข้อมูล', '#94a3b8'] : pmLv(pmV), hiL = hiLv(hiMax), uvL = uvLv(uv), rnL = rnLv(rain);
+    // คำแนะนำ: เลือกเรื่องที่สำคัญที่สุด
+    const tips = [];
+    if (pmV != null && pmV > 37.5) tips.push(['😷', pmV > 75 ? 'ฝุ่นสูงมาก ทุกคนควรลดกิจกรรมกลางแจ้งและสวมหน้ากาก N95 · ผู้ป่วยโรคหัวใจ/ปอด หากมีอาการผิดปกติรีบพบแพทย์' : 'ฝุ่นเริ่มมีผลกระทบ ผู้ป่วยโรคหัวใจ ปอด หอบหืด เด็กและผู้สูงอายุ ควรสวมหน้ากากเมื่อออกนอกบ้าน', pmL[1]]);
+    if (hiMax >= 42) tips.push(['🥵', 'ความร้อนระดับอันตราย เสี่ยงโรคลมแดด งดกิจกรรมกลางแจ้งช่วงเที่ยง–บ่าย ดื่มน้ำบ่อย ๆ', hiL[1]]);
+    else if (hiMax >= 33) tips.push(['💧', 'อากาศร้อน ดื่มน้ำบ่อย ๆ หลีกเลี่ยงแดดจัดช่วง 11.00–15.00 น.', hiL[1]]);
+    if (uv >= 8) tips.push(['🧴', 'รังสี UV สูงมาก ใช้ร่ม หมวก หรือครีมกันแดดเมื่ออยู่กลางแจ้ง', uvL[1]]);
+    if (rain >= 60) tips.push(['☔', 'มีโอกาสฝนตก พกร่มเมื่อมาโรงพยาบาล และเทน้ำขังรอบบ้านป้องกันยุงลาย', rnL[1]]);
+    const tip = tips[0];
+    const wx = WX(c.weather_code), dt = new Date(c.time);
+    const days = d.time.map((t, i) => { const x = new Date(t + 'T00:00'), e = WX(d.weather_code[i]);
+      return `<div class="d"><b>${i ? DS[x.getDay()] + ' ' + x.getDate() : 'วันนี้'}</b><div class="e" title="${e[1]}">${e[0]}</div>${Math.round(d.temperature_2m_min[i])}–${Math.round(d.temperature_2m_max[i])}°<small>ฝน ${d.precipitation_probability_max[i] ?? 0}%</small></div>`; }).join('');
+    $('w').innerHTML =
+      `<div class="hd"><span class="ic">${wx[0]}</span><div class="t"><b>อากาศกับสุขภาพ</b><small>อ.สวี · ${wx[1]} · ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')} น.</small></div><span class="tp">${Math.round(c.temperature_2m)}<small>°C</small></span></div>` +
+      (tip ? `<div class="alert" style="background:${tip[2]};color:#fff"><span>${tip[0]}</span><span>${tip[1]}</span></div>` : `<div class="alert ok"><span>✅</span><span>วันนี้อากาศอยู่ในเกณฑ์ปกติ ดูแลสุขภาพ ดื่มน้ำให้เพียงพอ</span></div>`) +
+      `<div class="g">${tile('ฝุ่น PM2.5' + (pm24 != null ? ' (เฉลี่ย 24 ชม.)' : ''), pmV == null ? '–' : r1(pmV), 'มคก./ลบ.ม.', pmL)}${tile('ดัชนีความร้อนสูงสุด', Math.round(hiMax), '°C', hiL)}${tile('รังสี UV สูงสุด', r1(uv), '', uvL)}${tile('โอกาสฝนตกวันนี้', rain, '%', rnL)}</div>` +
+      `<div class="fc">${days}</div>` +
+      `<div class="ft">ข้อมูลพยากรณ์จาก <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (แบบจำลอง ไม่ใช่สถานีตรวจวัด) · เกณฑ์ PM2.5 กรมควบคุมมลพิษ · ดัชนีความร้อน กรมควบคุมโรค</div>`;
+  } catch (e) {
+    $('w').innerHTML = '<div class="load">โหลดข้อมูลอากาศไม่สำเร็จ จะลองใหม่อัตโนมัติ</div>';
+  }
+  try { parent.postMessage({ type: 'sawee-h', h: document.documentElement.scrollHeight }, '*'); } catch (e) {}
+}
+load();
+setInterval(load, 30 * 60 * 1000);
+}
+</script>
+</body>
+</html>
