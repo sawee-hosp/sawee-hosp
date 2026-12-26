@@ -181,8 +181,7 @@ label.f em{color:var(--red);font-style:normal}
       </div>
       <input class="in hidden" id="bkTableNote" style="margin-top:8px" maxlength="200" placeholder="รูปแบบการจัดโต๊ะ เช่น ตัว U, ห้องเรียน, จัดเลี้ยงอาหารว่าง">
       <div class="row2">
-        <div><label class="f">จำนวนผู้เข้าร่วม (โดยประมาณ)</label><input class="in" id="bkPeople" type="number" min="1" max="999" inputmode="numeric"></div>
-        <div><label class="f">รหัสยกเลิก 4–6 หลัก <em>*</em></label><input class="in" id="bkPin" inputmode="numeric" maxlength="6" placeholder="ตั้งเองสำหรับยกเลิกภายหลัง" autocomplete="off"></div>
+        <div style="grid-column:1/-1"><label class="f">จำนวนผู้เข้าร่วม (โดยประมาณ)</label><input class="in" id="bkPeople" type="number" min="1" max="999" inputmode="numeric"></div>
       </div>
       <label class="f">หมายเหตุ</label>
       <textarea class="in" id="bkNote" rows="2" maxlength="300"></textarea>
@@ -202,7 +201,7 @@ label.f em{color:var(--red);font-style:normal}
 <script>
 'use strict';
 // ใส่ URL ของ Web App (Apps Script ระบบจองห้อง) ที่นี่
-const API='';
+const API='https://script.google.com/macros/s/AKfycbwiRw5CxoWTVxRJ2zyqMUYkUDH7S7dUoj5xIYsf8siWmLs9FZd4toXEQAsSyizizirb/exec';
 const STAFF_API='https://script.google.com/macros/s/AKfycbxiWhyIpHCDJEpqmBheRkdirF6KvMUs72AVNfEDQ8u03Q2m-1FBoILkYF-LsQIkeMTTEA/exec';
 let ROOMS=[
   {id:'hp',name:'ห้องประชุมใหญ่อาคารส่งเสริมสุขภาพฯ',short:'ห้องใหญ่ ส่งเสริมฯ',color:'#1565c0'},
@@ -354,7 +353,7 @@ function openBook(day){
   $('bkRooms').querySelectorAll('input').forEach(i=>i.onchange=checkBusy);
   const today=iso(new Date());$('bkDate').min=today;
   $('bkDate').value=day&&day>=today?day:(sel>=today?sel:today);$('bkDate').onchange=checkBusy;
-  ['bkTopic','bkNote','bkPin','bkPeople','bkTableNote'].forEach(id=>$(id).value='');
+  ['bkTopic','bkNote','bkPeople','bkTableNote'].forEach(id=>$(id).value='');
   ['bkTable','bkComputer','bkProjector'].forEach(id=>$(id).checked=false);$('bkTableNote').classList.add('hidden');
   $('bkDept').value=ls.get('room_dept')||'';$('bkBooker').value=ls.get('room_booker')||'';$('bkPhone').value=ls.get('room_phone')||'';
   fillTimes();$('ovBook').classList.add('on');
@@ -363,22 +362,21 @@ async function saveBook(){
   const o={action:'book',room:pickedRoom(),date:$('bkDate').value,start:$('bkStart').value,end:$('bkEnd').value,
     dept:$('bkDept').value.trim(),topic:$('bkTopic').value.trim(),booker:$('bkBooker').value.trim(),phone:$('bkPhone').value.trim(),
     people:$('bkPeople').value,table:$('bkTable').checked,table_note:$('bkTableNote').value.trim(),
-    computer:$('bkComputer').checked,projector:$('bkProjector').checked,note:$('bkNote').value.trim(),pin:$('bkPin').value.trim()};
+    computer:$('bkComputer').checked,projector:$('bkProjector').checked,note:$('bkNote').value.trim(),pin:newPin()};
   const miss=!o.room?'ห้องประชุม':!o.date?'วันที่':!o.dept?'หน่วยงาน':!o.topic?'วัตถุประสงค์/เรื่อง':!o.booker?'ผู้จอง':!o.phone?'เบอร์ติดต่อ':'';
   if(miss)return toast('กรุณากรอก '+miss);
-  if(!/^\d{4,6}$/.test(o.pin))return toast('รหัสยกเลิกต้องเป็นตัวเลข 4–6 หลัก');
   if(!API)return toast('ระบบยังไม่ได้เชื่อมต่อฐานข้อมูล');
   const btn=$('bkSave');btn.disabled=true;btn.textContent='กำลังจอง...';
   try{
     const j=await post(o);
     if(!j.ok){toast(j.err||'จองไม่สำเร็จ');checkBusy();return;}
-    ls.set('room_dept',o.dept);ls.set('room_booker',o.booker);ls.set('room_phone',o.phone);
+    savePin(j.id,o.pin);ls.set('room_dept',o.dept);ls.set('room_booker',o.booker);ls.set('room_phone',o.phone);
     const r=room(o.room);
     $('bkForm').classList.add('hidden');
     $('bkDone').innerHTML='<div class="ok-box"><div class="big">✅</div><h3 style="justify-content:center;margin:4px 0">จองห้องประชุมเรียบร้อย</h3>'+
       '<div>'+esc(r.name)+'</div><div><b>'+thDateLong(o.date)+'</b> เวลา <b>'+o.start+'–'+o.end+' น.</b></div>'+
       '<div style="margin-top:10px">รหัสการจอง</div><div class="code">'+esc(j.id)+'</div>'+
-      '<p class="hint">หากต้องการยกเลิก ให้กดที่รายการในปฏิทิน แล้วใส่รหัสยกเลิกที่ตั้งไว้</p>'+
+      '<p class="hint">ยกเลิกเองได้จากเครื่องนี้ โดยกดที่รายการในปฏิทิน · ถ้าใช้เครื่องอื่น ติดต่อผู้ดูแลห้องประชุม</p>'+
       '<div class="act" style="justify-content:center"><button class="btn pri" onclick="closeOv(\'ovBook\')">ปิด</button></div></div>';
     $('bkDone').classList.remove('hidden');
     sel=o.date;const d=parseIso(o.date);cur=new Date(d.getFullYear(),d.getMonth(),1);load(true);
@@ -396,21 +394,25 @@ function showItem(id){
     '<dt>ผู้เข้าร่วม</dt><dd>'+(x.people?esc(x.people)+' คน':'-')+'</dd><dt>ต้องการ</dt><dd>'+esc(need)+'</dd>'+
     (x.note?'<dt>หมายเหตุ</dt><dd>'+esc(x.note)+'</dd>':'')+'<dt>รหัสการจอง</dt><dd>'+esc(x.id)+'</dd></dl>'+
     (past?'':'<div id="cxBox" style="margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)">'+
-      (admin?'<div class="act" style="justify-content:flex-start;margin:0"><button class="btn red" id="cxGo">ยกเลิกการจองนี้ (ผู้ดูแล)</button></div>'
-      :'<label class="f" style="margin-top:0">ยกเลิกการจอง: ใส่รหัสยกเลิกที่ผู้จองตั้งไว้</label><div style="display:flex;gap:8px"><input class="in" id="cxPin" inputmode="numeric" maxlength="6" style="max-width:160px" autocomplete="off"><button class="btn red" id="cxGo">ยกเลิกการจอง</button></div>')+'</div>');
+      (admin||myPin(x.id)?'<div class="act" style="justify-content:flex-start;margin:0"><button class="btn red" id="cxGo">ยกเลิกการจองนี้'+(admin&&!myPin(x.id)?' (ผู้ดูแล)':'')+'</button></div>'
+      :'<p class="hint" style="margin:0">ต้องการยกเลิก? ยกเลิกได้จากเครื่องที่ใช้จอง หรือติดต่อผู้ดูแลห้องประชุม</p>')+'</div>');
   const go=$('cxGo');
   if(go)go.onclick=async()=>{
-    const pin=admin?'':$('cxPin').value.trim();
-    if(!admin&&!/^\d{4,6}$/.test(pin))return toast('กรุณาใส่รหัสยกเลิก');
+    const pin=myPin(x.id);
     if(!confirm('ยืนยันยกเลิกการจอง "'+x.topic+'" ?'))return;
     go.disabled=true;
-    try{const j=await post(admin?{action:'cancel',id:x.id,token:staffToken()}:{action:'cancel',id:x.id,pin});
+    try{const j=await post(pin?{action:'cancel',id:x.id,pin}:{action:'cancel',id:x.id,token:staffToken()});
       if(!j.ok){toast(j.err||'ยกเลิกไม่สำเร็จ');go.disabled=false;return;}
       closeOv('ovView');toast('ยกเลิกการจองแล้ว');load(true);
     }catch(e){toast('เชื่อมต่อไม่สำเร็จ');go.disabled=false;}
   };
   $('ovView').classList.add('on');
 }
+// รหัสยกเลิกสร้างอัตโนมัติ เก็บไว้ในเครื่องที่จอง (ผู้ใช้ไม่ต้องตั้งเอง)
+function newPin(){const a=new Uint32Array(1);crypto.getRandomValues(a);return String(a[0]%900000+100000);}
+function pins(){try{return JSON.parse(ls.get('room_pins')||'{}');}catch(e){return {};}}
+function savePin(id,pin){const p=pins();p[id]=pin;ls.set('room_pins',JSON.stringify(p));}
+function myPin(id){return pins()[id]||'';}
 function closeOv(id){$(id).classList.remove('on');}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')['ovBook','ovView'].forEach(closeOv);});
 
