@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>อัตลักษณ์องค์กร · โรงพยาบาลสวี</title>
+<link rel="icon" href="sawee-favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=Trirong:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sawee-header.css?v=1">
+<style>
+:root{--navy:#0b2a5b;--blue:#1565c0;--sky:#e8f1fc;--gold:#c9a227;--ink:#1d2b3a;--mute:#64748b;--line:#e3e9f2;--bg:#f5f8fc}
+*{box-sizing:border-box}
+body{margin:0;font-family:Sarabun,sans-serif;color:var(--ink);background:var(--bg)}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:16px 14px 50px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:16px;box-shadow:0 2px 10px rgba(11,42,91,.05);overflow-x:auto}
+.tab{flex:1;min-width:max-content;border:0;background:none;padding:10px 14px;border-radius:10px;color:var(--mute);font-weight:600;font-size:15px;transition:.25s}
+.tab.on{color:#fff;background:linear-gradient(135deg,var(--navy),var(--blue))}
+.pane{display:none;animation:up .35s both}.pane.on{display:block}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+h2{font-family:Trirong,serif;color:var(--navy);font-size:20px;margin:0 0 4px}
+.hint{font-size:13.5px;color:var(--mute);margin:0 0 12px}
+.btn{border:0;border-radius:10px;padding:9px 14px;background:var(--blue);color:#fff;font-weight:600;font-size:14px}
+.btn.alt{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+.btn.gold{background:var(--gold)}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px;font-weight:600}
+input,select{width:100%;font:inherit;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;outline:0}
+input:focus,select:focus{border-color:var(--blue)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font-size:14px;color:var(--ink)}
+.seg button.on{border-color:var(--blue);background:var(--sky);color:var(--navy);font-weight:600}
+.msg{font-size:13.5px;color:var(--mute);min-height:18px;margin-top:8px}
+/* logos */
+.lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.lc{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.lc .pv{height:170px;display:grid;place-items:center;padding:14px;background-color:#fff;background-image:linear-gradient(45deg,#eef2f7 25%,transparent 25%),linear-gradient(-45deg,#eef2f7 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#eef2f7 75%),linear-gradient(-45deg,transparent 75%,#eef2f7 75%);background-size:18px 18px;background-position:0 0,0 9px,9px -9px,-9px 0;transition:background .3s}
+.lc .pv.dark{background:linear-gradient(135deg,var(--navy),var(--blue))}
+.lc .pv img{max-width:100%;max-height:140px}
+.lc .ft{padding:10px 12px}
+.lc b{display:block;color:var(--navy)}
+.lc small{color:var(--mute);font-size:12.5px}
+.lc .seg{margin:8px 0}
+.lc .seg button{padding:4px 9px;font-size:12.5px}
+/* colors */
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sw{border-radius:14px;overflow:hidden;border:1px solid var(--line);cursor:pointer;background:#fff;transition:transform .15s}
+.sw:hover{transform:translateY(-2px)}
+.sw .c{height:80px}
+.sw div:last-child{padding:8px 10px;font-size:13px}
+.sw b{display:block;font-size:14px;color:var(--ink)}
+.sw code{color:var(--mute)}
+.grad{height:90px;border-radius:14px;cursor:pointer;display:flex;align-items:flex-end;padding:10px;color:#fff;font-size:13px}
+.fontc{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.fontc{grid-template-columns:1fr}}
+.fontc>div{border:1px solid var(--line);border-radius:14px;padding:14px}
+/* builders */
+.bld{display:grid;grid-template-columns:330px 1fr;gap:14px;align-items:start}
+@media(max-width:820px){.bld{grid-template-columns:1fr}}
+.stage{background:#dfe6ef;border-radius:16px;padding:16px;display:flex;justify-content:center;align-items:flex-start;min-height:300px}
+.stage canvas{max-width:100%;height:auto;box-shadow:0 10px 30px rgba(11,26,51,.25);background:#fff}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.thumbs canvas{width:100%;height:auto;border-radius:8px;box-shadow:0 4px 12px rgba(11,26,51,.15);cursor:pointer;outline:3px solid transparent}
+.thumbs canvas.on{outline-color:var(--gold)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--navy);color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;transition:.3s;z-index:9}
+.toast.on{transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<header class="sh"><div class="sh-in">
+ <div class="sh-t"><h1>อัตลักษณ์องค์กร</h1><p>โลโก้ สี ฟอนต์ หัวกระดาษ และสไลด์นำเสนอ · โรงพยาบาลสวี</p></div>
+</div></header>
+<main class="wrap">
+ <div class="tabs" id="tabs">
+  <button class="tab on" data-t="logo">โลโก้</button>
+  <button class="tab" data-t="color">สีและฟอนต์</button>
+  <button class="tab" data-t="letter">หัวกระดาษ / แบบฟอร์ม</button>
+  <button class="tab" data-t="slide">สไลด์นำเสนอ</button>
+ </div>
+
+ <!-- ============ LOGO ============ -->
+ <section class="pane on" id="p-logo">
+  <div class="box"><h2>ดาวน์โหลดโลโก้</h2><p class="hint">ไฟล์ PNG พื้นใส · เลือกสีโลโก้ได้ (ขาวสำหรับพื้นเข้ม, ขาวดำสำหรับพิมพ์) · กด "ดูบนพื้นเข้ม" เพื่อดูตัวอย่าง</p>
+   <div class="lg" id="logos"></div>
+  </div>
+  <div class="box"><h2>ข้อควรปฏิบัติ</h2>
+   <ul style="margin:6px 0 0;padding-left:20px;line-height:1.9;font-size:14.5px">
+    <li>เว้นที่ว่างรอบโลโก้อย่างน้อยเท่ากับความสูงของตัวอักษร "ร"</li>
+    <li>ห้ามยืด บีบ หมุน หรือเปลี่ยนสีโลโก้นอกจากแบบที่ให้ไว้</li>
+    <li>พื้นหลังเข้มให้ใช้โลโก้สีขาว · พื้นหลังลวดลายมากให้วางบนกรอบสีขาว</li>
+    <li>โลโก้ 50 ปี ใช้ในช่วงปีเฉลิมฉลอง 2569–2570</li>
+   </ul>
+  </div>
+ </section>
+
+ <!-- ============ COLOR ============ -->
+ <section class="pane" id="p-color">
+  <div class="box"><h2>ชุดสีองค์กร</h2><p class="hint">คลิกเพื่อคัดลอกรหัสสี</p><div class="pal" id="pal"></div></div>
+  <div class="box"><h2>Gradient</h2><p class="hint">คลิกเพื่อคัดลอก CSS</p>
+   <div class="pal">
+    <div class="grad" data-css="linear-gradient(135deg,#0b2a5b,#1565c0)" style="background:linear-gradient(135deg,#0b2a5b,#1565c0)">น้ำเงินเข้ม → น้ำเงิน</div>
+    <div class="grad" data-css="linear-gradient(135deg,#0b2a5b,#1565c0 60%,#5aa0e8)" style="background:linear-gradient(135deg,#0b2a5b,#1565c0 60%,#5aa0e8)">น้ำเงิน → ฟ้า</div>
+    <div class="grad" data-css="linear-gradient(180deg,#1565c0,#ffffff)" style="background:linear-gradient(180deg,#1565c0,#ffffff);color:#0b2a5b">น้ำเงิน → ขาว</div>
+    <div class="grad" data-css="linear-gradient(135deg,#8a5a00,#d99a00,#f6c21c)" style="background:linear-gradient(135deg,#8a5a00,#d99a00,#f6c21c)">ทอง</div>
+   </div>
+  </div>
+  <div class="box"><h2>ฟอนต์</h2><p class="hint">ใช้ได้ฟรี (Google Fonts) · ในเอกสารราชการใช้ TH Sarabun New ได้ตามระเบียบ</p>
+   <div class="fontc">
+    <div><small style="color:var(--mute)">หัวเรื่อง</small><div style="font-family:Trirong,serif;font-size:30px;color:var(--navy)">Trirong ตรีรงค์</div><div style="font-family:Trirong,serif">โรงพยาบาลสวี สุขภาพดิจิทัลก้าวไกล</div><a href="https://fonts.google.com/specimen/Trirong" target="_blank" rel="noopener">ดาวน์โหลด ›</a></div>
+    <div><small style="color:var(--mute)">เนื้อหา</small><div style="font-family:Sarabun;font-size:30px;color:var(--navy);font-weight:600">Sarabun สารบรรณ</div><div>โรงพยาบาลสวี ใกล้ชิดชุมชน 0123456789</div><a href="https://fonts.google.com/specimen/Sarabun" target="_blank" rel="noopener">ดาวน์โหลด ›</a></div>
+   </div>
+  </div>
+ </section>
+
+ <!-- ============ LETTERHEAD ============ -->
+ <section class="pane" id="p-letter">
+  <div class="bld">
+   <div class="box">
+    <h2>หัวกระดาษ A4</h2><p class="hint">ปรับแล้วดาวน์โหลดเป็น Word / PDF / รูป</p>
+    <label>รูปแบบ</label><div class="seg" id="lhStyle"><button data-v="wave" class="on">คลื่นน้ำเงิน</button><button data-v="band">แถบบน-ล่าง</button><button data-v="line">เส้นเรียบ</button><button data-v="side">แถบข้าง</button></div>
+    <label>โลโก้</label><div class="seg" id="lhLogo"><button data-v="sawee-logo.png" class="on">โรงพยาบาล</button><button data-v="sawee-logo50.png">50 ปี</button><button data-v="both">ทั้งสอง</button></div>
+    <label>ชื่อหน่วยงาน (บรรทัด 1)</label><input id="lh1" value="โรงพยาบาลสวี">
+    <label>บรรทัด 2</label><input id="lh2" value="Sawee Hospital">
+    <label>บรรทัด 3 (เว้นว่างได้)</label><input id="lh3" value="">
+    <label>ท้ายกระดาษ</label><input id="lhF" value="อำเภอสวี จังหวัดชุมพร 86130 · โทร. 077-531206 · saweehospital.moph.go.th">
+    <label><input type="checkbox" id="lhWm" style="width:auto"> ลายน้ำโลโก้จาง ๆ กลางหน้า</label>
+    <div class="row" style="margin-top:14px">
+     <button class="btn" id="lhDocx">Word (.docx)</button>
+     <button class="btn alt" id="lhPdf">PDF</button>
+     <button class="btn alt" id="lhPng">PNG ทั้งหน้า</button>
+     <button class="btn alt" id="lhHead">PNG หัว/ท้าย</button>
+    </div>
+    <div class="msg" id="lhMsg"></div>
+   </div>
+   <div class="stage"><canvas id="lhCv" width="1240" height="1754"></canvas></div>
+  </div>
+ </section>
+
+ <!-- ============ SLIDES ============ -->
+ <section class="pane" id="p-slide">
+  <div class="bld">
+   <div class="box">
+    <h2>เทมเพลตสไลด์ 16:9</h2><p class="hint">ได้ 6 แบบ: ปก · หัวข้อ · เนื้อหา · 2 คอลัมน์ · รูปภาพ · ขอบคุณ — ข้อความแก้ไขได้ใน PowerPoint / Google Slides</p>
+    <label>ธีม</label><div class="seg" id="slTheme"><button data-v="navy" class="on">น้ำเงิน</button><button data-v="sky">ฟ้าขาว</button><button data-v="gold">น้ำเงิน-ทอง</button></div>
+    <label>โลโก้</label><div class="seg" id="slLogo"><button data-v="sawee-logo.png" class="on">โรงพยาบาล</button><button data-v="sawee-logo50.png">50 ปี</button><button data-v="both">ทั้งสอง</button></div>
+    <label>ชื่อเรื่อง</label><input id="slT" value="หัวข้อการนำเสนอ">
+    <label>หัวข้อรอง</label><input id="slS" value="โรงพยาบาลสวี จังหวัดชุมพร">
+    <label>ผู้นำเสนอ / วันที่</label><input id="slP" value="">
+    <label>ฟอนต์ในไฟล์ PowerPoint</label><select id="slF"><option>TH Sarabun New</option><option>Sarabun</option><option>Tahoma</option><option>Leelawadee UI</option></select>
+    <div class="row" style="margin-top:14px"><button class="btn" id="slPptx">PowerPoint (.pptx)</button><button class="btn alt" id="slPdf">PDF</button><button class="btn alt" id="slPng">PNG สไลด์นี้</button></div>
+    <div class="msg" id="slMsg"></div>
+   </div>
+   <div>
+    <div class="stage"><canvas id="slCv" width="1600" height="900"></canvas></div>
+    <div class="thumbs" id="slThumbs"></div>
+   </div>
+  </div>
+ </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)};
+const C={navy:'#0b2a5b',blue:'#1565c0',sky:'#e8f1fc',gold:'#c9a227',ink:'#1d2b3a',mute:'#64748b'};
+$('tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));if(t==='letter')drawLH();if(t==='slide')drawSlides()};
+function seg(id,cb){const el=$(id);el.onclick=e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cb&&cb(b.dataset.v)};return()=>el.querySelector('.on').dataset.v}
+const IMG={};function img(src){return IMG[src]||(IMG[src]=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src}))}
+function dl(href,name){const a=document.createElement('a');a.href=href;a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function canvasBlob(cv,type='image/png',q){return new Promise(ok=>cv.toBlob(ok,type,q))}
+function lib(url,glob){return window[glob]?Promise.resolve(window[glob]):new Promise((ok,no)=>{const s=document.createElement('script');s.src=url;s.onload=()=>ok(window[glob]);s.onerror=()=>no(new Error('โหลดไลบรารีไม่สำเร็จ'));document.head.appendChild(s)})}
+const fontsReady=Promise.all(['700 40px Trirong','400 30px Sarabun','600 30px Sarabun'].map(f=>document.fonts.load(f))).catch(()=>{});
+
+/* ================= LOGO ================= */
+const LOGOS=[
+ {f:'sawee-logo.png',n:'โลโก้โรงพยาบาลสวี',d:'แนวตั้ง พร้อมชื่อ'},
+ {f:'sawee-logo-500x144.png',n:'โลโก้แนวนอน',d:'สำหรับหัวเว็บ / หัวกระดาษ'},
+ {f:'sawee-logo50.png',n:'ตราสัญลักษณ์ 50 ปี',d:'2569–2570 · 900×900 px'},
+ {f:'sawee-favicon.png',n:'สัญลักษณ์ (ไอคอน)',d:'ไม่มีตัวอักษร · 128×128 px'}];
+async function recolor(src,mode,scale=1){const i=await img(src);const c=document.createElement('canvas');c.width=i.width*scale;c.height=i.height*scale;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(i,0,0,c.width,c.height);
+ if(mode!=='color'){const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let k=0;k<p.length;k+=4){if(mode==='white'){p[k]=p[k+1]=p[k+2]=255}else{const g=.3*p[k]+.59*p[k+1]+.11*p[k+2];const v=mode==='black'?(g<200?20:255):g;p[k]=p[k+1]=p[k+2]=v;if(mode==='black'&&g>=200)p[k+3]=0}}x.putImageData(d,0,0)}return c}
+$('logos').innerHTML=LOGOS.map((l,i)=>'<div class="lc" data-i="'+i+'"><div class="pv"><img src="'+l.f+'" alt=""></div><div class="ft"><b>'+l.n+'</b><small>'+l.d+'</small><div class="seg"><button data-m="color" class="on">สี</button><button data-m="gray">เทา</button><button data-m="black">ดำ</button><button data-m="white">ขาว</button></div><div class="row"><button class="btn" data-dl="1">ดาวน์โหลด PNG</button><button class="btn alt" data-bg="1">ดูบนพื้นเข้ม</button></div></div></div>').join('');
+$('logos').onclick=async e=>{const card=e.target.closest('.lc');if(!card)return;const L=LOGOS[+card.dataset.i];const m=e.target.dataset.m;
+ if(m){card.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b===e.target));card.querySelector('.pv img').src=m==='color'?L.f:(await recolor(L.f,m)).toDataURL();card.querySelector('.pv').classList.toggle('dark',m==='white')}
+ if(e.target.dataset.bg)card.querySelector('.pv').classList.toggle('dark');
+ if(e.target.dataset.dl){const mode=card.querySelector('[data-m].on').dataset.m;const c=await recolor(L.f,mode);dl(URL.createObjectURL(await canvasBlob(c)),L.f.replace('.png','')+(mode==='color'?'':'-'+mode)+'.png')}};
+
+/* ================= COLORS ================= */
+const PAL=[['น้ำเงินเข้ม (หลัก)','#0B2A5B'],['น้ำเงิน','#1565C0'],['ฟ้าอ่อน','#E8F1FC'],['ทอง','#C9A227'],['ทองหัวใจ (โลโก้)','#EBB34B'],['เขียว 50 ปี','#1E6B3A'],['ตัวอักษร','#1D2B3A'],['เทา','#64748B']];
+$('pal').innerHTML=PAL.map(p=>'<div class="sw" data-c="'+p[1]+'"><div class="c" style="background:'+p[1]+'"></div><div><b>'+p[0]+'</b><code>'+p[1]+'</code></div></div>').join('');
+document.addEventListener('click',e=>{const s=e.target.closest('[data-c],[data-css]');if(!s)return;const v=s.dataset.c||s.dataset.css;navigator.clipboard.writeText(v).then(()=>toast('คัดลอก '+v));});
+
+/* ================= drawing helpers ================= */
+function grad(x,x0,y0,x1,y1,stops){const g=x.createLinearGradient(x0,y0,x1,y1);stops.forEach(([o,c])=>g.addColorStop(o,c));return g}
+async function logos(which){return which==='both'?[await img('sawee-logo.png'),await img('sawee-logo50.png')]:[await img(which)]}
+function drawLogos(x,L,X,Y,H,gap){let cx=X;L.forEach(i=>{const w=i.width*H/i.height;x.drawImage(i,cx,Y,w,H);cx+=w+gap});return cx-gap}
+function fitText(x,t,maxW,font,size){let s=size;x.font=font.replace('{s}',s);while(x.measureText(t).width>maxW&&s>10){s-=2;x.font=font.replace('{s}',s)}return s}
+
+/* ================= LETTERHEAD ================= */
+const lhStyle=seg('lhStyle',drawLH),lhLogo=seg('lhLogo',drawLH);
+['lh1','lh2','lh3','lhF'].forEach(i=>$(i).oninput=()=>{clearTimeout(drawLH.t);drawLH.t=setTimeout(drawLH,250)});$('lhWm').onchange=drawLH;
+let LH_HEAD=0,LH_FOOT=0;
+async function renderLH(cv){await fontsReady;const W=cv.width,H=cv.height,x=cv.getContext('2d'),k=W/1240,st=lhStyle(),L=await logos(lhLogo());
+ x.clearRect(0,0,W,H);x.fillStyle='#fff';x.fillRect(0,0,W,H);
+ const t1=$('lh1').value,t2=$('lh2').value,t3=$('lh3').value,ft=$('lhF').value;
+ let head=0,foot=0,dark=false,tx=0,lx=70*k,ly=0,lh=0;
+ if(st==='wave'){head=230*k;x.fillStyle=grad(x,0,0,W,head,[[0,C.navy],[.65,C.blue],[1,'#5aa0e8']]);x.beginPath();x.moveTo(0,0);x.lineTo(W,0);x.lineTo(W,head*.72);x.bezierCurveTo(W*.7,head*1.05,W*.35,head*.55,0,head*.95);x.closePath();x.fill();
+  x.strokeStyle=C.gold;x.lineWidth=5*k;x.beginPath();x.moveTo(0,head*.95+12*k);x.bezierCurveTo(W*.35,head*.55+12*k,W*.7,head*1.05+12*k,W,head*.72+12*k);x.stroke();
+  x.globalAlpha=.07;x.fillStyle='#fff';x.beginPath();x.arc(W-120*k,-40*k,220*k,0,7);x.fill();x.globalAlpha=1;dark=true;ly=35*k;lh=120*k}
+ else if(st==='band'){head=190*k;x.fillStyle=grad(x,0,0,W,0,[[0,C.navy],[1,C.blue]]);x.fillRect(0,0,W,22*k);x.fillStyle=C.gold;x.fillRect(0,22*k,W,5*k);ly=48*k;lh=110*k;
+  x.strokeStyle='#d6e0ee';x.lineWidth=2*k;x.beginPath();x.moveTo(lx,head);x.lineTo(W-lx,head);x.stroke()}
+ else if(st==='line'){head=200*k;ly=40*k;lh=120*k;x.fillStyle=C.navy;x.fillRect(lx,head-8*k,W-2*lx,5*k);x.fillStyle=C.gold;x.fillRect(lx,head+2*k,W-2*lx,2*k)}
+ else if(st==='side'){head=180*k;x.fillStyle=grad(x,0,0,0,H,[[0,C.navy],[.6,C.blue],[1,'#5aa0e8']]);x.fillRect(0,0,34*k,H);x.fillStyle=C.gold;x.fillRect(34*k,0,6*k,H);lx=90*k;ly=45*k;lh=105*k}
+ // logos + text
+ if(dark){/* กรอบขาวหลังโลโก้บนพื้นเข้ม */const lw=L.reduce((a,i)=>a+i.width*lh/i.height+16*k,-16*k),pd=14*k;x.fillStyle='rgba(255,255,255,.96)';x.beginPath();x.roundRect(lx-pd,ly-pd,lw+2*pd,lh+2*pd,18*k);x.fill()}
+ tx=drawLogos(x,L,lx,ly,lh,16*k)+(dark?40:28)*k;
+ const col=dark?'#fff':C.navy,col2=dark?'#d6e4f7':C.mute,maxW=W-tx-60*k;
+ const lines=[t1,t2,t3].filter(Boolean);const sizes=[48,26,22].map(s=>s*k);let y=ly+lh/2-(lines.length===1?-16*k:lines.length===2?2*k:20*k);
+ lines.forEach((t,i)=>{const s=fitText(x,t,maxW,(i?'500 {s}px Sarabun':'700 {s}px Trirong'),sizes[i]);x.fillStyle=i?col2:col;x.textBaseline='alphabetic';x.fillText(t,tx,y+(i===0?0:0));y+=s*1.25+(i===0?4*k:0)});
+ // footer
+ foot=110*k;const fy=H-foot;
+ if(st==='wave'){x.fillStyle=grad(x,0,0,W,0,[[0,C.navy],[1,C.blue]]);x.beginPath();x.moveTo(0,H);x.lineTo(0,fy+50*k);x.bezierCurveTo(W*.3,fy+10*k,W*.65,fy+70*k,W,fy+30*k);x.lineTo(W,H);x.fill();x.fillStyle='#fff'}
+ else if(st==='band'){x.fillStyle=C.gold;x.fillRect(0,H-27*k,W,5*k);x.fillStyle=grad(x,0,0,W,0,[[0,C.navy],[1,C.blue]]);x.fillRect(0,H-22*k,W,22*k);x.fillStyle=C.mute}
+ else{x.strokeStyle='#d6e0ee';x.lineWidth=2*k;x.beginPath();x.moveTo(lx,fy+20*k);x.lineTo(W-70*k,fy+20*k);x.stroke();x.fillStyle=C.mute}
+ const fs=fitText(x,ft,W-2*lx,'400 {s}px Sarabun',20*k);x.textAlign='center';x.fillText(ft,(st==='side'?(W+lx-70*k)/2:W/2),st==='band'?H-48*k:st==='wave'?H-30*k:fy+62*k);x.textAlign='left';
+ if($('lhWm').checked){const w=await img(L[L.length-1].src);const s=520*k,ww=w.width*s/Math.max(w.width,w.height),hh=w.height*s/Math.max(w.width,w.height);x.globalAlpha=.06;x.drawImage(w,(W-ww)/2,(H-hh)/2,ww,hh);x.globalAlpha=1}
+ return {head:head+30*k,foot}}
+async function drawLH(){const r=await renderLH($('lhCv'));LH_HEAD=r.head/1240;LH_FOOT=r.foot/1240}
+async function bigLH(){const c=document.createElement('canvas');c.width=2480;c.height=3508;const r=await renderLH(c);return{c,r}}
+$('lhPng').onclick=async()=>{const{c}=await bigLH();dl(URL.createObjectURL(await canvasBlob(c)),'หัวกระดาษ-รพสวี-A4.png')};
+$('lhHead').onclick=async()=>{const{c,r}=await bigLH();const cut=(y,h,n)=>{const o=document.createElement('canvas');o.width=c.width;o.height=h;o.getContext('2d').drawImage(c,0,y,c.width,h,0,0,c.width,h);return canvasBlob(o).then(b=>dl(URL.createObjectURL(b),n))};
+ await cut(0,Math.round(r.head),'หัวกระดาษ-รพสวี.png');setTimeout(()=>cut(c.height-Math.round(r.foot),Math.round(r.foot),'ท้ายกระดาษ-รพสวี.png'),400)};
+$('lhPdf').onclick=async()=>{const m=$('lhMsg');m.textContent='กำลังสร้าง PDF…';try{const J=(await lib('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js','jspdf')).jsPDF;const{c}=await bigLH();const pdf=new J({unit:'mm',format:'a4'});pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297);pdf.save('หัวกระดาษ-รพสวี.pdf');m.textContent='ดาวน์โหลดแล้ว'}catch(e){m.textContent=e.message}};
+$('lhDocx').onclick=async()=>{const m=$('lhMsg');m.textContent='กำลังสร้างไฟล์ Word…';$('lhDocx').disabled=true;
+ try{const D=await lib('https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js','docx');const{c,r}=await bigLH();const png=await (await canvasBlob(c)).arrayBuffer();
+  const twip=mm=>Math.round(mm*56.7),topMm=r.head/2480*210+4,botMm=r.foot/2480*210+6;
+  const bg=new D.ImageRun({data:png,transformation:{width:794,height:1123},floating:{horizontalPosition:{relative:D.HorizontalPositionRelativeFrom.PAGE,offset:0},verticalPosition:{relative:D.VerticalPositionRelativeFrom.PAGE,offset:0},behindDocument:true,allowOverlap:true,wrap:{type:D.TextWrappingType.NONE}}});
+  const doc=new D.Document({styles:{default:{document:{run:{font:'TH Sarabun New',size:32}}}},sections:[{properties:{page:{size:{width:twip(210),height:twip(297)},margin:{top:twip(topMm),bottom:twip(botMm),left:twip(25),right:twip(20),header:0,footer:0}}},
+   headers:{default:new D.Header({children:[new D.Paragraph({children:[bg]})]})},
+   children:[new D.Paragraph({children:[new D.TextRun('เรื่อง  ')]}),new D.Paragraph({children:[new D.TextRun('เรียน  ')]}),new D.Paragraph({children:[new D.TextRun('')]}),new D.Paragraph({indent:{firstLine:twip(25)},children:[new D.TextRun('พิมพ์ข้อความที่นี่')]})]}]});
+  const blob=await D.Packer.toBlob(doc);dl(URL.createObjectURL(blob),'หัวกระดาษ-รพสวี.docx');m.textContent='ดาวน์โหลดแล้ว · หัว/ท้ายกระดาษอยู่ในส่วน Header จะติดทุกหน้า'}
+ catch(e){console.error(e);m.textContent='สร้างไม่สำเร็จ: '+e.message}$('lhDocx').disabled=false};
+
+/* ================= SLIDES ================= */
+const slTheme=seg('slTheme',drawSlides),slLogo=seg('slLogo',drawSlides);['slT','slS','slP'].forEach(i=>$(i).oninput=()=>{clearTimeout(drawSlides.t);drawSlides.t=setTimeout(drawSlides,300)});
+const KINDS=[['title','ปก'],['section','หัวข้อ'],['content','เนื้อหา'],['two','2 คอลัมน์'],['image','รูปภาพ'],['end','ขอบคุณ']];
+let CUR=0;
+function themeC(){const t=slTheme();return t==='sky'?{a:'#1565c0',b:'#5aa0e8',acc:'#0b2a5b',soft:'#e8f1fc'}:t==='gold'?{a:'#0b2a5b',b:'#163d7a',acc:'#c9a227',soft:'#fbf3df'}:{a:'#0b2a5b',b:'#1565c0',acc:'#c9a227',soft:'#e8f1fc'}}
+/* วาดพื้นหลัง (text=true วาดข้อความตัวอย่างด้วยสำหรับพรีวิว/PDF) */
+async function renderSlide(cv,kind,text){await fontsReady;const W=cv.width,H=cv.height,x=cv.getContext('2d'),k=W/1600,T=themeC(),L=await logos(slLogo());
+ x.clearRect(0,0,W,H);x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textBaseline='alphabetic';x.textAlign='left';
+ const t=$('slT').value,s=$('slS').value,p=$('slP').value;
+ const full=()=>{x.fillStyle=grad(x,0,0,W,H,[[0,T.a],[.7,T.b],[1,T.b]]);x.fillRect(0,0,W,H);x.globalAlpha=.07;x.fillStyle='#fff';x.beginPath();x.arc(W*.88,H*.1,380*k,0,7);x.fill();x.beginPath();x.arc(W*.05,H*1.05,300*k,0,7);x.fill();x.globalAlpha=1};
+ const topbar=()=>{x.fillStyle=grad(x,0,0,W,0,[[0,T.a],[1,T.b]]);x.fillRect(0,0,W,120*k);x.fillStyle=T.acc;x.fillRect(0,120*k,W,6*k);drawLogos(x,L,W-60*k-L.reduce((a,i)=>a+i.width*80*k/i.height+14*k,-14*k),20*k,80*k,14*k);
+  x.fillStyle=T.soft;x.fillRect(0,H-46*k,W,46*k);x.fillStyle='#64748b';x.font=`400 ${20*k}px Sarabun`;x.fillText('โรงพยาบาลสวี · Sawee Hospital',60*k,H-16*k)};
+ if(kind==='title'||kind==='end'){full();const lw=L.reduce((a,i)=>a+i.width*170*k/i.height+24*k,-24*k);
+  // กรอบขาวหลังโลโก้
+  x.fillStyle='rgba(255,255,255,.95)';const pad=22*k;const rx=(W-lw)/2-pad,ry=kind==='end'?170*k:120*k;x.beginPath();x.roundRect(rx,ry-pad,lw+2*pad,170*k+2*pad,24*k);x.fill();drawLogos(x,L,(W-lw)/2,ry,170*k,24*k);
+  x.fillStyle=T.acc;x.fillRect(W/2-60*k,kind==='end'?520*k:470*k,120*k,6*k);x.textAlign='center';
+  if(kind==='title'&&text){x.fillStyle='#fff';fitText(x,t,W-240*k,'700 {s}px Trirong',84*k);x.fillText(t,W/2,600*k);x.fillStyle='#d6e4f7';fitText(x,s,W-240*k,'500 {s}px Sarabun',38*k);x.fillText(s,W/2,670*k);if(p){x.font=`400 ${30*k}px Sarabun`;x.fillText(p,W/2,740*k)}}
+  if(kind==='end'&&text){x.fillStyle='#fff';x.font=`700 ${96*k}px Trirong`;x.fillText('ขอบคุณ',W/2,660*k);x.fillStyle='#d6e4f7';x.font=`400 ${32*k}px Sarabun`;x.fillText('Thank you',W/2,725*k)}x.textAlign='left'}
+ else if(kind==='section'){x.fillStyle=grad(x,0,0,W*.42,H,[[0,T.a],[1,T.b]]);x.fillRect(0,0,W*.42,H);x.fillStyle=T.acc;x.fillRect(W*.42,0,8*k,H);x.globalAlpha=.08;x.fillStyle='#fff';x.beginPath();x.arc(W*.1,H*.85,260*k,0,7);x.fill();x.globalAlpha=1;
+  drawLogos(x,L,60*k,60*k,100*k,14*k);if(text){x.fillStyle='#fff';x.font=`700 ${200*k}px Trirong`;x.fillText('01',90*k,H*.68);x.fillStyle=T.a;fitText(x,'ชื่อหัวข้อ',W*.5,'700 {s}px Trirong',80*k);x.fillText('ชื่อหัวข้อ',W*.48,H*.48);x.fillStyle='#64748b';x.font=`400 ${34*k}px Sarabun`;x.fillText('คำอธิบายสั้น ๆ ของหัวข้อนี้',W*.48,H*.48+70*k)}}
+ else{topbar();if(text){x.fillStyle='#fff';fitText(x,'หัวข้อสไลด์',W-500*k,'700 {s}px Trirong',52*k);x.fillText('หัวข้อสไลด์',60*k,80*k);x.fillStyle='#1d2b3a';x.font=`400 ${34*k}px Sarabun`;
+   if(kind==='content')['ประเด็นที่ 1','ประเด็นที่ 2','ประเด็นที่ 3'].forEach((b,i)=>{x.fillStyle=T.acc;x.beginPath();x.arc(84*k,232*k+i*80*k,9*k,0,7);x.fill();x.fillStyle='#1d2b3a';x.fillText(b,110*k,244*k+i*80*k)});
+   if(kind==='two'){[60,830].forEach((cx,i)=>{x.fillStyle=T.soft;x.beginPath();x.roundRect(cx*k,180*k,710*k,600*k,24*k);x.fill();x.fillStyle=T.a;x.font=`700 ${40*k}px Trirong`;x.fillText(i?'หัวข้อขวา':'หัวข้อซ้าย',(cx+36)*k,250*k);x.fillStyle='#1d2b3a';x.font=`400 ${30*k}px Sarabun`;x.fillText('รายละเอียด',(cx+36)*k,310*k)})}
+   if(kind==='image'){x.fillStyle=T.soft;x.beginPath();x.roundRect(60*k,170*k,980*k,620*k,24*k);x.fill();x.fillStyle='#94a3b8';x.font=`500 ${36*k}px Sarabun`;x.textAlign='center';x.fillText('วางรูปภาพที่นี่',550*k,490*k);x.textAlign='left';x.fillStyle='#1d2b3a';x.font=`400 ${30*k}px Sarabun`;x.fillText('คำอธิบายรูป',1080*k,230*k)}}
+  else if(kind==='two'){[60,830].forEach(cx=>{x.fillStyle=T.soft;x.beginPath();x.roundRect(cx*k,180*k,710*k,600*k,24*k);x.fill()})}
+  else if(kind==='image'){x.fillStyle=T.soft;x.beginPath();x.roundRect(60*k,170*k,980*k,620*k,24*k);x.fill()}}}
+async function drawSlides(){const th=$('slThumbs');if(!th.children.length)th.innerHTML=KINDS.map((k,i)=>'<canvas width="480" height="270" data-i="'+i+'" title="'+k[1]+'"></canvas>').join('');
+ for(const c of th.children)await renderSlide(c,KINDS[+c.dataset.i][0],true);[...th.children].forEach((c,i)=>c.classList.toggle('on',i===CUR));await renderSlide($('slCv'),KINDS[CUR][0],true)}
+$('slThumbs').onclick=e=>{if(e.target.dataset.i){CUR=+e.target.dataset.i;drawSlides()}};
+$('slPng').onclick=async()=>dl(URL.createObjectURL(await canvasBlob($('slCv'))),'สไลด์-'+KINDS[CUR][1]+'.png');
+$('slPdf').onclick=async()=>{const m=$('slMsg');m.textContent='กำลังสร้าง PDF…';try{const J=(await lib('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js','jspdf')).jsPDF;const pdf=new J({orientation:'landscape',unit:'px',format:[1600,900]});const c=document.createElement('canvas');c.width=1600;c.height=900;
+ for(let i=0;i<KINDS.length;i++){await renderSlide(c,KINDS[i][0],true);if(i)pdf.addPage([1600,900],'landscape');pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,1600,900)}pdf.save('เทมเพลตสไลด์-รพสวี.pdf');m.textContent='ดาวน์โหลดแล้ว'}catch(e){m.textContent=e.message}};
+$('slPptx').onclick=async()=>{const m=$('slMsg');m.textContent='กำลังสร้าง PowerPoint…';$('slPptx').disabled=true;
+ try{const P=await lib('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js','PptxGenJS');const pp=new P();pp.layout='LAYOUT_WIDE';pp.title=$('slT').value;pp.company='โรงพยาบาลสวี';
+  const F=$('slF').value,T=themeC(),c=document.createElement('canvas');c.width=1920;c.height=1080;const bg=async k=>{await renderSlide(c,k,false);return c.toDataURL('image/png').replace(/^data:/,'')};
+  const bgSlide=async k=>{const sl=pp.addSlide();sl.addImage({data:await bg(k),x:0,y:0,w:13.333,h:7.5});return sl};const W=13.333,Hh=7.5,hex=v=>v.replace('#','');const tx=(sl,t,o)=>sl.addText(t,Object.assign({fontFace:F,margin:0},o));
+  let s=await bgSlide('title');tx(s,$('slT').value,{x:.8,y:4.55,w:W-1.6,h:.9,fontSize:44,bold:true,color:'FFFFFF',align:'center'});tx(s,$('slS').value,{x:.8,y:5.45,w:W-1.6,h:.5,fontSize:24,color:'D6E4F7',align:'center'});tx(s,$('slP').value||'ผู้นำเสนอ · วันที่',{x:.8,y:6.0,w:W-1.6,h:.45,fontSize:18,color:'D6E4F7',align:'center'});
+  s=await bgSlide('section');tx(s,'01',{x:.6,y:3.9,w:4.5,h:1.6,fontSize:110,bold:true,color:'FFFFFF'});tx(s,'ชื่อหัวข้อ',{x:6.4,y:2.9,w:6.4,h:1,fontSize:44,bold:true,color:hex(T.a)});tx(s,'คำอธิบายสั้น ๆ ของหัวข้อนี้',{x:6.4,y:3.95,w:6.4,h:.6,fontSize:22,color:'64748B'});
+  const head=sl=>tx(sl,'หัวข้อสไลด์',{x:.5,y:.15,w:9.2,h:.75,fontSize:32,bold:true,color:'FFFFFF',valign:'middle'});
+  s=await bgSlide('content');head(s);tx(s,[{text:'ประเด็นที่ 1',options:{bullet:true}},{text:'ประเด็นที่ 2',options:{bullet:true}},{text:'ประเด็นที่ 3',options:{bullet:true}}],{x:.6,y:1.4,w:12,h:5,fontSize:24,color:'1D2B3A',valign:'top',paraSpaceAfter:12});
+  s=await bgSlide('two');head(s);[[.75,'หัวข้อซ้าย'],[7.15,'หัวข้อขวา']].forEach(([x0,h])=>{tx(s,h,{x:x0,y:1.75,w:5.4,h:.6,fontSize:26,bold:true,color:hex(T.a)});tx(s,'รายละเอียด',{x:x0,y:2.45,w:5.4,h:3.8,fontSize:20,color:'1D2B3A',valign:'top'})});
+  s=await bgSlide('image');head(s);tx(s,'วางรูปภาพที่นี่ (Insert › Picture)',{x:.5,y:3.6,w:8.2,h:.5,fontSize:18,color:'94A3B8',align:'center'});tx(s,'คำอธิบายรูป',{x:9,y:1.6,w:3.9,h:4.5,fontSize:20,color:'1D2B3A',valign:'top'});
+  s=await bgSlide('end');tx(s,'ขอบคุณ',{x:.8,y:4.65,w:W-1.6,h:1,fontSize:54,bold:true,color:'FFFFFF',align:'center'});tx(s,'Thank you',{x:.8,y:5.65,w:W-1.6,h:.5,fontSize:22,color:'D6E4F7',align:'center'});
+  await pp.writeFile({fileName:'เทมเพลตสไลด์-รพสวี.pptx'});m.textContent='ดาวน์โหลดแล้ว · คัดลอกสไลด์ที่ต้องการแล้วแก้ข้อความได้เลย'}
+ catch(e){console.error(e);m.textContent='สร้างไม่สำเร็จ: '+e.message}$('slPptx').disabled=false};
+</script>
+</body>
+</html>
