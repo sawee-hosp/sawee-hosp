@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ภาพประชาสัมพันธ์ · โรงพยาบาลสวี</title>
+<link rel="icon" type="image/png" href="sawee-favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:transparent}
+body{font:14px/1.45 Sarabun,system-ui,sans-serif;color:#13263f}
+:focus-visible{outline:3px solid #e6b54a;outline-offset:2px}
+.wrap{position:relative;max-width:760px;margin:0 auto;border-radius:20px;overflow:hidden;background:#071c38;box-shadow:0 10px 26px rgba(7,28,56,.28);isolation:isolate}
+.stage{position:relative;aspect-ratio:var(--ratio,4/3);perspective:1400px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(34px) saturate(1.4) brightness(.55);transform:scale(1.15);transition:opacity 1.1s ease,background-image 0s;z-index:0}
+.bg.b2{opacity:0}
+.slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:1;opacity:0;pointer-events:none;
+  transform:translate3d(0,0,-260px) rotateY(0deg) scale(.86);filter:blur(10px);transition:transform .95s cubic-bezier(.77,0,.18,1),opacity .95s cubic-bezier(.77,0,.18,1),filter .95s cubic-bezier(.77,0,.18,1);will-change:transform,opacity,filter}
+.slide.on{opacity:1;pointer-events:auto;transform:none;filter:none;z-index:2}
+.slide.in-r{transform:translate3d(60%,0,-200px) rotateY(-28deg) scale(.9);opacity:0;filter:blur(8px);transition:none}
+.slide.in-l{transform:translate3d(-60%,0,-200px) rotateY(28deg) scale(.9);opacity:0;filter:blur(8px);transition:none}
+.slide.out-l{transform:translate3d(-45%,0,-320px) rotateY(24deg) scale(.82);opacity:0;filter:blur(12px)}
+.slide.out-r{transform:translate3d(45%,0,-320px) rotateY(-24deg) scale(.82);opacity:0;filter:blur(12px)}
+.slide img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;box-shadow:0 18px 40px rgba(0,0,0,.45);cursor:zoom-in;-webkit-user-drag:none}
+.slide.on img{animation:kb var(--dur,7s) ease-out forwards}
+.slide.link img{cursor:pointer}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.035)}}
+.slide .sk{position:absolute;inset:18% 22%;border-radius:12px;background:linear-gradient(100deg,rgba(255,255,255,.05) 40%,rgba(255,255,255,.14) 50%,rgba(255,255,255,.05) 60%) 0 0/200% 100%;animation:sk 1.3s linear infinite}
+@keyframes sk{to{background-position:-200% 0}}
+/* progress (story style) */
+.prog{position:absolute;top:10px;left:12px;right:12px;display:flex;gap:4px;z-index:5}
+.prog i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden;position:relative}
+.prog i b{position:absolute;inset:0;width:0;background:#fff;border-radius:3px}
+.prog i.done b{width:100%}
+.prog i.now b{animation:pg var(--dur,7s) linear forwards}
+.paused .prog i.now b{animation-play-state:paused}
+@keyframes pg{to{width:100%}}
+/* nav */
+.nav{position:absolute;top:50%;transform:translateY(-50%);z-index:6;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(7,28,56,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font-size:18px;cursor:pointer;display:grid;place-items:center;opacity:0;transition:opacity .3s,background .2s,transform .2s}
+.nav:hover{background:rgba(255,255,255,.22)}
+.nav.p{left:12px}.nav.n{right:12px}
+.wrap:hover .nav,.nav:focus-visible{opacity:1}
+@media (hover:none){.nav{opacity:.85;width:36px;height:36px}}
+.bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:linear-gradient(90deg,#071c38,#0d3566);color:#fff;border-top:2px solid #e6b54a}
+.cap{flex:1;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cnt{font:700 12px/1 Sarabun;color:#cfe0f5;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dots{display:flex;gap:5px}
+.dots button{width:8px;height:8px;border-radius:99px;border:0;padding:0;background:rgba(255,255,255,.35);cursor:pointer;transition:width .4s cubic-bezier(.77,0,.18,1),background .3s}
+.dots button.on{width:22px;background:#e6b54a}
+.pp{border:0;background:rgba(255,255,255,.12);color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:12px}
+.tools{display:flex;gap:6px;align-items:center}
+/* staff button */
+.sh-act{display:flex;align-items:center}
+.sh-act #ssBtn{font:600 11.5px/1 Sarabun,sans-serif!important;padding:5px 9px!important;gap:4px!important;background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.35)!important}
+.sh-act #ssBtn svg{width:12px!important;height:12px!important}
+.sh-act #ssBtn.on{background:#fff!important;color:#0d47a1!important}
+.mgr{border:1px solid #e6b54a;background:rgba(230,181,74,.16);color:#ffe7a8;border-radius:99px;font:700 11.5px Sarabun;padding:5px 10px;cursor:pointer}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#cfe0f5;z-index:2;text-align:center;padding:20px}
+.empty img{width:70px;background:#fff;border-radius:16px;padding:8px}
+/* lightbox */
+.lb{position:fixed;inset:0;background:rgba(3,12,26,.92);z-index:80;display:none;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+.lb.on{display:flex;animation:fi .3s ease}
+.lb img{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+@keyframes fi{from{opacity:0}}
+/* admin */
+.ov{position:fixed;inset:0;background:rgba(9,28,52,.6);z-index:70;display:none;align-items:flex-start;justify-content:center;padding:18px 10px;overflow-y:auto}
+.ov.on{display:flex}
+.mb{background:#fff;border-radius:16px;width:100%;max-width:720px;padding:16px 18px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.mb h3{margin:0 0 10px;font:800 18px Sarabun;color:#0f3a6b;display:flex;justify-content:space-between;align-items:center}
+.x{border:0;background:#e6eff9;border-radius:8px;width:32px;height:32px;cursor:pointer}
+.drop{border:2px dashed #c9d8ea;border-radius:12px;padding:16px;text-align:center;color:#5b6f8b;cursor:pointer}
+.drop.on{border-color:#1f6fc4;background:#f3f8ff}
+.drop b{color:#0f3a6b}
+.hint{font-size:12px;color:#5b6f8b}
+.row{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid #e3ebf5}
+.row img{width:86px;height:86px;object-fit:cover;border-radius:8px;background:#eef3f9}
+.row.off img{opacity:.4;filter:grayscale(1)}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.f .w2{grid-column:1/-1}
+.f input{width:100%;border:1px solid #d3e0ef;border-radius:7px;padding:5px 8px;font:13.5px Sarabun}
+.f label{font-size:11.5px;color:#5b6f8b;display:flex;flex-direction:column;gap:2px}
+.ra{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.ra button{border:1px solid #d3e0ef;background:#fff;border-radius:7px;padding:3px 9px;cursor:pointer;font:600 12.5px Sarabun}
+.ra .del{color:#c62828;border-color:#f1c4c4}
+.ra .sv{background:#0f3a6b;color:#fff;border-color:#0f3a6b}
+.ra .tg{font-size:12.5px;display:flex;gap:4px;align-items:center}
+.msg{font-size:13px;margin:8px 0 0;min-height:1.2em}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#132640;color:#fff;padding:8px 16px;border-radius:10px;z-index:90;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.slide,.slide.on img,.prog i b,.dots button{transition:opacity .3s!important;animation:none!important;transform:none!important;filter:none!important}}
+</style>
+</head>
+<body>
+<section class="wrap" id="wrap" aria-roledescription="carousel" aria-label="ภาพประชาสัมพันธ์ โรงพยาบาลสวี">
+  <div class="stage" id="stage">
+    <div class="bg" id="bg1"></div><div class="bg b2" id="bg2"></div>
+    <div class="prog" id="prog"></div>
+    <button class="nav p" id="prev" aria-label="ภาพก่อนหน้า">❮</button>
+    <button class="nav n" id="next" aria-label="ภาพถัดไป">❯</button>
+  </div>
+  <div class="bar">
+    <span class="cap" id="cap" aria-live="polite">ภาพประชาสัมพันธ์</span>
+    <div class="dots" id="dots" role="tablist"></div>
+    <span class="cnt" id="cnt"></span>
+    <div class="tools"><button class="pp" id="pp" aria-label="หยุดเลื่อนอัตโนมัติ">❚❚</button><button class="mgr" id="mgr" hidden>จัดการสไลด์</button><div class="sh-act"></div></div>
+  </div>
+</section>
+
+<div class="lb" id="lb" role="dialog" aria-label="ดูภาพขนาดใหญ่"><img id="lbImg" alt=""></div>
+
+<div class="ov" id="ov" onclick="if(event.target===this)closeMgr()">
+  <div class="mb" role="dialog" aria-label="จัดการสไลด์">
+    <h3>จัดการภาพประชาสัมพันธ์<button class="x" onclick="closeMgr()" aria-label="ปิด">✕</button></h3>
+    <div class="drop" id="drop" tabindex="0" role="button"><b>เพิ่มรูปภาพ</b> — เลือกหรือลากวางได้หลายรูป<div class="hint">JPG / PNG / WebP ไม่เกิน 10 MB ต่อรูป · รูปใหม่จะขึ้นเป็นภาพแรก</div></div>
+    <input type="file" id="file" accept="image/*" multiple hidden>
+    <div class="msg" id="msg"></div>
+    <div id="list"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbzXP5UTYUWqnl1wedFWPm4PkacngiR91-1sn4XI2W-WW17wwKLhsVjtsO5h1mToXKQF/exec';
+const P = new URLSearchParams(location.search);
+const DUR = Math.max(3, +(P.get('sec') || 7)) * 1000;
+if (P.get('ratio')) document.documentElement.style.setProperty('--ratio', P.get('ratio'));
+document.documentElement.style.setProperty('--dur', DUR / 1000 + 's');
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const img = (id, w = 1600) => 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + w;
+const img2 = (id, w = 1600) => 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(id) + '=w' + w;
+const toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600); };
+const canEdit = () => !!(window.SaweeStaff && SaweeStaff.user && SaweeStaff.has && SaweeStaff.has('news'));
+
+let S = [], cur = 0, timer = null, playing = true, bgFlip = false, busy = false;
+
+function build() {
+  const st = $('stage');
+  st.querySelectorAll('.slide,.empty').forEach(e => e.remove());
+  $('prog').innerHTML = S.map(() => '<i><b></b></i>').join('');
+  $('dots').innerHTML = S.length > 1 ? S.map((s, i) => `<button role="tab" aria-label="ภาพที่ ${i + 1}: ${esc(s.title)}"></button>`).join('') : '';
+  $('prog').style.display = S.length > 1 ? '' : 'none';
+  ['prev','next','pp'].forEach(id => $(id).hidden = S.length < 2);
+  if (!S.length) {
+    st.insertAdjacentHTML('beforeend', '<div class="empty"><img src="sawee-favicon.png" alt=""><div>ยังไม่มีภาพประชาสัมพันธ์</div></div>');
+    $('cap').textContent = 'ภาพประชาสัมพันธ์ โรงพยาบาลสวี'; $('cnt').textContent = ''; return;
+  }
+  S.forEach((s, i) => {
+    const d = document.createElement('div');
+    d.className = 'slide' + (s.link ? ' link' : ''); d.setAttribute('role', 'group'); d.setAttribute('aria-roledescription', 'slide'); d.setAttribute('aria-label', (i + 1) + ' / ' + S.length);
+    d.innerHTML = `<div class="sk"></div><img alt="${esc(s.title)}" draggable="false" ${i < 2 ? '' : 'loading="lazy"'}>`;
+    const im = d.querySelector('img');
+    im.onload = () => d.querySelector('.sk')?.remove();
+    im.onerror = () => { if (!im.dataset.f) { im.dataset.f = 1; im.src = img2(s.file); } };
+    im.src = img(s.file);
+    im.addEventListener('click', () => { if (drag.moved) return; s.link ? window.open(s.link, '_blank', 'noopener') : openLb(s); });
+    st.appendChild(d);
+  });
+  cur = Math.min(cur, S.length - 1);
+  show(cur, 0, true);
+}
+function show(i, dir, first) {
+  const els = [...$('stage').querySelectorAll('.slide')];
+  if (!els.length) return;
+  i = (i + S.length) % S.length;
+  const prev = els[cur], next = els[i];
+  if (!first && i !== cur) {
+    next.classList.remove('out-l','out-r'); next.classList.add(dir > 0 ? 'in-r' : 'in-l');
+    void next.offsetWidth;
+    next.classList.remove('in-r','in-l');
+    prev.classList.remove('on'); prev.classList.add(dir > 0 ? 'out-l' : 'out-r');
+    setTimeout(() => prev.classList.remove('out-l','out-r'), 1000);
+  }
+  next.classList.add('on');
+  els.forEach((e, k) => { if (k !== i && k !== cur) e.classList.remove('on'); });
+  cur = i;
+  // พื้นหลังเบลอ crossfade
+  const a = $(bgFlip ? 'bg1' : 'bg2'), b = $(bgFlip ? 'bg2' : 'bg1');
+  a.style.backgroundImage = `url("${img(S[i].file, 400)}")`; a.style.opacity = 1; b.style.opacity = 0; bgFlip = !bgFlip;
+  $('cap').textContent = S[i].title || 'ภาพประชาสัมพันธ์';
+  $('cnt').textContent = S.length > 1 ? (i + 1) + ' / ' + S.length : '';
+  [...$('dots').children].forEach((d, k) => { d.classList.toggle('on', k === i); d.setAttribute('aria-selected', k === i); });
+  [...$('prog').children].forEach((p, k) => { p.className = k < i ? 'done' : ''; });
+  const now = $('prog').children[i]; if (now) { void now.offsetWidth; now.className = 'now'; }
+  // preload ถัดไป
+  const nx = els[(i + 1) % els.length]?.querySelector('img'); if (nx && nx.loading === 'lazy') nx.loading = 'eager';
+  arm();
+}
+function arm() { clearTimeout(timer); if (playing && S.length > 1 && !document.hidden) timer = setTimeout(() => show(cur + 1, 1), DUR); }
+function go(d) { if (S.length < 2) return; show(cur + d, d); }
+function setPlay(p) { playing = p; $('wrap').classList.toggle('paused', !p); $('pp').textContent = p ? '❚❚' : '▶'; $('pp').setAttribute('aria-label', p ? 'หยุดเลื่อนอัตโนมัติ' : 'เล่นอัตโนมัติ'); if (p) show(cur, 0, true); else clearTimeout(timer); }
+
+$('prev').onclick = () => go(-1); $('next').onclick = () => go(1);
+$('pp').onclick = () => setPlay(!playing);
+$('dots').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = [...$('dots').children].indexOf(b); if (i !== cur) show(i, i > cur ? 1 : -1); };
+document.addEventListener('visibilitychange', arm);
+$('wrap').addEventListener('mouseenter', () => { if (playing) { clearTimeout(timer); $('wrap').classList.add('paused'); } });
+$('wrap').addEventListener('mouseleave', () => { if (playing) { $('wrap').classList.remove('paused'); show(cur, 0, true); } });
+$('wrap').addEventListener('keydown', e => { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); });
+// ปัด (swipe)
+const drag = { x: 0, on: false, moved: false };
+$('stage').addEventListener('pointerdown', e => { drag.x = e.clientX; drag.on = true; drag.moved = false; });
+$('stage').addEventListener('pointermove', e => { if (drag.on && Math.abs(e.clientX - drag.x) > 8) drag.moved = true; });
+$('stage').addEventListener('pointerup', e => { if (!drag.on) return; drag.on = false; const dx = e.clientX - drag.x; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); setTimeout(() => drag.moved = false, 50); });
+$('stage').addEventListener('pointercancel', () => drag.on = false);
+// lightbox
+function openLb(s) { $('lbImg').src = img(s.file, 2400); $('lbImg').alt = s.title || ''; $('lb').classList.add('on'); clearTimeout(timer); }
+$('lb').onclick = () => { $('lb').classList.remove('on'); arm(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('lb').classList.remove('on'); closeMgr(); } });
+
+async function load() {
+  try {
+    const j = await fetch(API + '?sheet=slides', {cache: 'no-store'}).then(r => r.json());
+    S = (j.items || []).filter(s => s.file);
+  } catch (e) { S = []; }
+  build(); height();
+}
+function height() { try { parent.postMessage({type: 'sawee-h', h: document.documentElement.scrollHeight}, '*'); } catch (e) {} }
+addEventListener('resize', height);
+
+/* ---------- จัดการ (เจ้าหน้าที่สิทธิ์ประกาศ) ---------- */
+let A = [];
+async function post(o) { return fetch(API, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({token: SaweeStaff.token}, o))}).then(r => r.json()); }
+async function openMgr() { $('ov').classList.add('on'); clearTimeout(timer); await loadA(); }
+function closeMgr() { if (!$('ov').classList.contains('on')) return; $('ov').classList.remove('on'); load(); }
+async function loadA() {
+  $('list').innerHTML = '<p class="hint">กำลังโหลด…</p>';
+  try { const j = await post({action: 'slideList'}); if (!j.ok) { $('list').innerHTML = '<p class="hint">' + esc(j.error || 'โหลดไม่สำเร็จ') + '</p>'; return; } A = j.items || []; }
+  catch (e) { $('list').innerHTML = '<p class="hint">เชื่อมต่อไม่สำเร็จ</p>'; return; }
+  renderA();
+}
+function renderA() {
+  if (!A.length) { $('list').innerHTML = '<p class="hint" style="text-align:center;padding:14px">ยังไม่มีสไลด์</p>'; return; }
+  $('list').innerHTML = A.map((s, i) => `<div class="row${s.active ? '' : ' off'}" data-id="${esc(s.id)}"><img src="${img(s.file, 300)}" alt="" onerror="this.onerror=null;this.src='${img2(s.file, 300)}'">
+    <div><div class="f"><label class="w2">ชื่อ/คำบรรยาย<input data-k="title" value="${esc(s.title)}" maxlength="200"></label>
+    <label class="w2">ลิงก์เมื่อคลิกภาพ (ไม่ใส่ = ขยายภาพ)<input data-k="link" value="${esc(s.link)}" placeholder="https://"></label>
+    <label>แสดงตั้งแต่<input type="date" data-k="start" value="${esc(s.start)}"></label><label>ถึงวันที่<input type="date" data-k="end" value="${esc(s.end)}"></label></div>
+    <div class="ra"><button data-a="up" ${i ? '' : 'disabled'} aria-label="เลื่อนขึ้น">↑</button><button data-a="down" ${i < A.length - 1 ? '' : 'disabled'} aria-label="เลื่อนลง">↓</button>
+    <label class="tg"><input type="checkbox" data-k="active" ${s.active ? 'checked' : ''}> แสดง</label>
+    <button class="sv" data-a="save">บันทึก</button><button class="del" data-a="del">ลบ</button></div></div></div>`).join('');
+}
+$('list').addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const row = b.closest('.row'), id = row.dataset.id, i = A.findIndex(s => s.id === id), a = b.dataset.a;
+  if (a === 'up' || a === 'down') {
+    const j = a === 'up' ? i - 1 : i + 1; [A[i], A[j]] = [A[j], A[i]]; renderA();
+    try { const r = await post({action: 'slideOrder', ids: A.map(s => s.id)}); toast(r.ok ? 'บันทึกลำดับแล้ว' : (r.error || 'บันทึกไม่สำเร็จ')); } catch (x) { toast('เชื่อมต่อไม่สำเร็จ'); }
+  } else if (a === 'save') {
+    const v = k => row.querySelector(`[data-k="${k}"]`);
+    const item = {id, title: v('title').value.trim(), link: v('link').value.trim(), start: v('start').value, end: v('end').value, active: v('active').checked};
+    if (item.link && !/^https?:\/\//.test(item.link)) return toast('ลิงก์ต้องขึ้นต้นด้วย http:// หรือ https://');
+    b.disabled = true;
+    try { const r = await post({action: 'slideSave', item}); if (r.ok) { Object.assign(A[i], item); renderA(); toast('บันทึกแล้ว'); } else toast(r.error || 'บันทึกไม่สำเร็จ'); } catch (x) { toast('เชื่อมต่อไม่สำเร็จ'); }
+    b.disabled = false;
+  } else if (a === 'del') {
+    if (!confirm('ลบสไลด์ "' + (A[i].title || '') + '" ?\nรูปจะย้ายไปถังขยะของ Drive (กู้คืนได้ 30 วัน)')) return;
+    try { const r = await post({action: 'slideDelete', id}); if (r.ok) { A.splice(i, 1); renderA(); toast('ลบแล้ว'); } else toast(r.error || 'ลบไม่สำเร็จ'); } catch (x) { toast('เชื่อมต่อไม่สำเร็จ'); }
+  }
+});
+const b64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(f); });
+async function upload(files) {
+  files = [...files].filter(f => /^image\//.test(f.type));
+  if (!files.length) return toast('เลือกไฟล์รูปภาพ');
+  let ok = 0;
+  for (let k = 0; k < files.length; k++) {
+    const f = files[k];
+    if (f.size > 10 * 1024 * 1024) { toast(f.name + ' ใหญ่เกิน 10 MB'); continue; }
+    $('msg').textContent = `กำลังอัปโหลด ${k + 1}/${files.length}: ${f.name}`;
+    try { const r = await post({action: 'slideUpload', name: f.name, mime: f.type, title: f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '), data: await b64(f)}); if (r.ok) ok++; else toast(r.error || 'อัปโหลดไม่สำเร็จ'); }
+    catch (x) { toast('เชื่อมต่อไม่สำเร็จ'); }
+  }
+  $('msg').textContent = ok ? `อัปโหลดแล้ว ${ok} รูป` : '';
+  await loadA();
+}
+$('drop').onclick = () => $('file').click();
+$('drop').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } };
+$('file').onchange = e => { upload(e.target.files); e.target.value = ''; };
+['dragover','dragenter'].forEach(t => $('drop').addEventListener(t, e => { e.preventDefault(); $('drop').classList.add('on'); }));
+['dragleave','drop'].forEach(t => $('drop').addEventListener(t, e => { e.preventDefault(); $('drop').classList.remove('on'); }));
+$('drop').addEventListener('drop', e => upload(e.dataTransfer.files));
+$('mgr').onclick = openMgr;
+
+document.addEventListener('DOMContentLoaded', () => {
+  load();
+  if (window.SaweeStaff) SaweeStaff.on(() => { $('mgr').hidden = !canEdit(); });
+});
+</script>
+<script src="sawee-staff.js?v=3"></script>
+</body>
+</html>
