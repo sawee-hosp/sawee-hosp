@@ -362,7 +362,7 @@ details.pd{font-size:12.5px;color:var(--text-light);margin-top:10px}details.pd s
         <div class="form-row">
           <div class="form-group">
             <label>ตั้งรหัสผ่าน</label>
-            <div class="pwbox"><input type="password" id="reg-password" autocomplete="new-password" placeholder="อย่างน้อย 6 ตัว"><button type="button" class="eye" onclick="togglePw('reg-password',this)">แสดง</button></div>
+            <div class="pwbox"><input type="password" id="reg-password" autocomplete="new-password"><button type="button" class="eye" onclick="togglePw('reg-password',this)">แสดง</button></div>
           </div>
           <div class="form-group">
             <label>ยืนยันรหัสผ่าน</label>
@@ -402,7 +402,7 @@ details.pd{font-size:12.5px;color:var(--text-light);margin-top:10px}details.pd s
             </div>
             <div class="form-group">
               <label>รหัสผ่านใหม่</label>
-              <input type="password" id="rst-password" autocomplete="new-password" placeholder="อย่างน้อย 6 ตัว">
+              <input type="password" id="rst-password" autocomplete="new-password">
             </div>
           </div>
           <button class="btn-success big" onclick="doResetConfirm()">ตั้งรหัสผ่านใหม่</button>
@@ -748,6 +748,14 @@ details.pd{font-size:12.5px;color:var(--text-light);margin-top:10px}details.pd s
               </label>
             </div>
             <div class="form-group"><label>สิ้นสุด</label><input type="date" data-thai="1" id="fm-end3"></div>
+          </div>
+        </div>
+
+        <div class="hosp-group" style="border-color:#1565c033;background:#f3f8ff">
+          <div class="hosp-group-label">ผู้ตรวจสอบ (ลงนามท้ายเอกสาร ทั้งหน้า 1 และหน้า 2)</div>
+          <div class="form-row">
+            <div class="form-group"><label>ชื่อ-สกุล ผู้ตรวจสอบ</label><input type="text" id="fm-checker-name" placeholder="เว้นว่างไว้ถ้าจะเขียนเอง"></div>
+            <div class="form-group"><label>ตำแหน่ง</label><input type="text" id="fm-checker-title" placeholder="เว้นว่างไว้ถ้าจะเขียนเอง"></div>
           </div>
         </div>
 
@@ -1121,7 +1129,6 @@ async function doCloudRegister(){
   const email=gv('reg-email'),password=$('reg-password').value;
   if(!email||!password)return showAlert('กรุณากรอก Email และตั้งรหัสผ่าน');
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return showAlert('รูปแบบ Email ไม่ถูกต้อง');
-  if(password.length<6)return showAlert('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร');
   if(password!==$('reg-password2').value)return showAlert('ยืนยันรหัสผ่านไม่ตรงกัน');
   const btn=$('btn-reg');btn.disabled=true;btn.innerHTML='<span class="spinner"></span> กำลังสมัคร...';
   try{
@@ -1146,7 +1153,6 @@ async function doResetRequest(){
 async function doResetConfirm(){
   const email=gv('rst-email'),code=gv('rst-code'),password=$('rst-password').value;
   if(!email||!code||!password)return showAlert('กรุณากรอกรหัสยืนยันและรหัสผ่านใหม่');
-  if(password.length<6)return showAlert('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร');
   try{
     const res=await gasCall('resetConfirm',{email,code,password});
     if(!res.ok)return showAlert(res.error||'ตั้งรหัสผ่านไม่สำเร็จ');
@@ -1299,8 +1305,10 @@ function applyModeUI(){
 }
 
 // PROFILES / FORM
+const CHECKER_NAME='นางสาวณัฎชฎา สุทธิพงศ์',CHECKER_TITLE='นักวิชาการสาธารณสุข';
 function emptyProfile(){
   return {
+    checker_name:CHECKER_NAME,checker_title:CHECKER_TITLE,
     id:uid(),name:'',surname:'',job:'',emp_type:'ข้าราชการ',money:0,start_date:'',
     hospital1:'',province1:'',level1:'',start_date1:'',end_date1:'',
     hospital2:'',province2:'',level2:'',start_date2:'',end_date2:'',
@@ -1359,6 +1367,7 @@ function populateForm(p){
 
   sv('fm-name',p.name);sv('fm-surname',p.surname);sv('fm-job',p.job);
   sv('fm-money',p.money||'');sv('fm-start-all',p.start_date);
+  sv('fm-checker-name',p.checker_name??CHECKER_NAME);sv('fm-checker-title',p.checker_title??CHECKER_TITLE);
   document.querySelectorAll('input[name="emp-type"]').forEach(r=>{
     r.checked=r.value===(p.emp_type||'ข้าราชการ');
   });
@@ -1395,6 +1404,7 @@ function clearForm(){
   $('fm-count-extra-days2').checked=true;
   $('fm-count-extra-days3').checked=true;
   $('chk-doctor').checked=false;
+  sv('fm-checker-name',CHECKER_NAME);sv('fm-checker-title',CHECKER_TITLE);
   toggleDoctorForm(false);
 }
 function getFormData(){
@@ -1403,6 +1413,7 @@ function getFormData(){
     emp_type:document.querySelector('input[name="emp-type"]:checked')?.value||'ข้าราชการ',
     start_date:gv('fm-start-all'),money:parseFloat(gv('fm-money'))||0,
     doctor_mode:$('chk-doctor').checked,
+    checker_name:gv('fm-checker-name'),checker_title:gv('fm-checker-title'),
     train_y:gv('fm-train-y'),train_m:gv('fm-train-m'),
     count_extra_days_all:$('fm-count-extra-days-all').checked,
     count_extra_days1:$('fm-count-extra-days1').checked,
@@ -1799,13 +1810,30 @@ function flow(x1,x2,B,parts,fs=FS){
       if(v!==''){
         const avail=Math.max(0,w-3),m=mw(v,fs,true);
         const f2=m>avail&&m>0?Math.max(10,fs*avail/m):fs;
-        if(p.left)h+=tx(x+mw(' ',fs)+.5,B,esc(v),{b:1,fs:+f2.toFixed(2)});
+        if(p.left)h+=tx(x+(p.left>1?p.left:6),B,esc(v),{b:1,fs:+f2.toFixed(2)});
         else h+=txc(x+w/2-250,x+w/2+250,B,esc(v),{b:1,fs:+f2.toFixed(2)});
       }
     }
     x+=w;
   });
   return h;
+}
+// ลายเซ็น: ชื่อ/ตำแหน่งจัดกึ่งกลางที่แกน cx เสมอ ไม่ว่าจะยาวเท่าใด
+function sigFit(val,fs,minW,maxW){
+  const nw=val?mw(val,fs,true):0;
+  let w=Math.max(minW,nw+18),f=fs;
+  if(w>maxW){w=maxW;f=Math.max(11,fs*(maxW-14)/nw);}
+  return {w,f};
+}
+function sigName(cx,B,name,minW,maxW,fs=FS){
+  const {w,f}=sigFit(name,fs,minW,maxW),x1=cx-w/2,x2=cx+w/2;
+  return tx(+(x1-mw('(',fs)-2).toFixed(2),B,'(',{fs})+dots(x1,x2,B,fs)+
+    (name?txc(cx-250,cx+250,B,esc(name),{b:1,fs:+f.toFixed(2)}):'')+tx(+(x2+2).toFixed(2),B,')',{fs});
+}
+function sigLine(cx,B,label,val,minW,maxW,fs=FS){
+  const {w,f}=sigFit(val,fs,minW,maxW),x1=cx-w/2,x2=cx+w/2;
+  return tx(+(x1-mw(label,fs)-3).toFixed(2),B,label,{fs})+dots(x1,x2,B,fs)+
+    (val?txc(cx-250,cx+250,B,esc(val),{b:1,fs:+f.toFixed(2)}):'');
 }
 function wrapSpaces(text,fs,w1,w2){
   const words=text.split(' '),lines=[];let cur='',lim=w1;
@@ -1835,10 +1863,10 @@ function renderPage1(data,workDur,totalDur,hospitals,moneyFmt,moneyTxt){
   h+=txc(169,469,B[1],t1,{b:1,fs:TF})+txc(169,469,B[2],t2,{b:1,fs:TF});
   let xk=319-mw(t2,TF,true)/2+mw('ที่ปฏิบัติงานในหน่วยบริการสังกัด',TF,true);
   if(!(xk>330&&xk<430))xk=376.8;
-  h+=flow(xk,R,B[3],[{t:'หน่วยบริการ'},{f:curHosp,w:1}]);
-  h+=flow(xk,R,B[4],[{t:'ประจำเดือน'},{f:S.currentMonthYear,w:1}]);
-  h+=flow(L,R,B[5],[{t:'ข้าพเจ้า ชื่อ'},{f:data.name,w:105.5},{t:'นามสกุล'},{f:data.surname,w:81},{t:'ตำแหน่ง'},{f:data.job,w:159.5}]);
-  h+=flow(L,R,B[6],[{t:'ปัจจุบันปฏิบัติงานที่'},{f:curHosp,w:114.5},{t:'จังหวัด'},{f:curProv,w:93},{t:'ระดับ/กลุ่ม'},{f:curLevel,w:102}]);
+  h+=flow(xk,R,B[3],[{t:'หน่วยบริการ'},{f:curHosp,w:1,left:10}]);
+  h+=flow(xk,R,B[4],[{t:'ประจำเดือน'},{f:S.currentMonthYear,w:1,left:10}]);
+  h+=flow(L,R,B[5],[{t:'ข้าพเจ้า ชื่อ'},{f:data.name,w:105.5,left:8},{t:'นามสกุล'},{f:data.surname,w:81,left:7},{t:'ตำแหน่ง'},{f:data.job,w:159.5,left:7}]);
+  h+=flow(L,R,B[6],[{t:'ปัจจุบันปฏิบัติงานที่'},{f:curHosp,w:114.5},{t:'จังหวัด'},{f:curProv,w:93},{t:'ระดับ/กลุ่ม'},{f:curLevel,w:102,left:10}]);
   h+=flow(L,R,B[7],[{t:'ปฏิบัติงานในหน่วยบริการ'},{f:durationText(workDur.y),fw:81.5},{t:'ปี'},{f:durationText(workDur.m),fw:86.5},{t:'เดือน (นับถึงสิ้นเดือนที่เบิกจ่าย)'}]);
   h+=tx(L,B[8],'โดยมีรายละเอียดการปฏิบัติงาน ดังนี้ ( เฉพาะสายแพทย์ตอบข้อ 1 ด้วย )');
   h+=flow(L,500,B[9],[{t:'1. ฝึกเพิ่มพูนทักษะ (ปีที่ 1) รวมระยะเวลาการปฏิบัติงาน'},{f:doc?durationText(data.train_y):'',w:1},{t:'ปี'},{f:doc?durationText(data.train_m):'',w:1},{t:'เดือนดังนี้'}]);
@@ -1847,24 +1875,24 @@ function renderPage1(data,workDur,totalDur,hospitals,moneyFmt,moneyTxt){
   h+=bullet(94.9,B[11])+flow(103,R,B[11],[{t:'รพช./'},{f:doc?data.train_hosp2_name:'',w:125.5},{t:'จังหวัด'},{f:doc?data.train_hosp2_prov:'',w:65},{t:'ตั้งแต่'},{f:tdate(data.train_hosp2_start),w:75},{t:'ถึง'},{f:tdate(data.train_hosp2_end),w:68.5}]);
   for(let i=0;i<4;i++){
     const hp=hospitals[i]||{},rl=12+i*2,rd=13+i*2;
-    h+=flow(L,R,B[rl],[{t:(i+2)+'. ปฏิบัติงานที่โรงพยาบาล'},{f:hp.name||'',w:126},{t:'จังหวัด'},{f:hp.prov||'',w:87},{t:'จัดระดับ'},{f:hp.level||'',w:74}]);
-    h+=flow(81,R,B[rd],[{t:'ตั้งแต่วันที่'},{f:hp.start||'',w:121.5},{t:'ถึงวันที่'},{f:hp.end||'',w:117.5},{t:'รวม'},{f:s(hp.y),w:30},{t:'ปี'},{f:s(hp.m),w:26},{t:'เดือน'},{f:s(hp.d),w:24},{t:'วัน'}]);
+    h+=flow(L,R,B[rl],[{t:(i+2)+'. ปฏิบัติงานที่โรงพยาบาล'},{f:hp.name||'',w:126},{t:'จังหวัด'},{f:hp.prov||'',w:87},{t:'จัดระดับ'},{f:hp.level||'',w:74,left:4}]);
+    h+=flow(81,R,B[rd],[{t:'ตั้งแต่วันที่'},{f:hp.start||'',w:121.5,left:8},{t:'ถึงวันที่'},{f:hp.end||'',w:117.5,left:7},{t:'รวม'},{f:s(hp.y),w:30},{t:'ปี'},{f:s(hp.m),w:26},{t:'เดือน'},{f:s(hp.d),w:24},{t:'วัน'}]);
   }
   h+=flow(113.9,R,B[20],[{t:'รวมทั้งสิ้น',b:1},{f:durationText(totalDur.y),fw:100.5},{t:'ปี',b:1},{f:durationText(totalDur.m),fw:62},{t:'เดือน',b:1},{f:durationText(totalDur.d),fw:51.5},{t:'วัน',b:1}]);
   const mfw=Math.max(161,mw(moneyTxt||'',FS,true)+12);
-  h+=flow(114.1,R,B[21],[{t:'ได้รับเงินจำนวน',b:1},{f:moneyFmt,fw:95},{t:'บาท (',b:1},{f:moneyTxt,fw:mfw,left:1},{t:')',b:1}]);
+  h+=flow(114.1,R,B[21],[{t:'ได้รับเงินจำนวน',b:1},{f:moneyFmt,fw:95,left:6},{t:'บาท (',b:1},{f:moneyTxt,fw:mfw,left:4},{t:')',b:1}]);
   const cert='ข้าพเจ้าขอรับรองว่า ข้อมูลดังกล่าวเป็นความจริงทุกประการ และหากมีการเรียกเงินคืน ข้าพเจ้า ขอรับผิดชอบคืนเงินแต่เพียงผู้เดียว';
-  const cl=wrapSpaces(cert,FS,R-142.6,R-L);
+  const cl=wrapSpaces(cert,FS,R+6-142.6,R-L);
   h+=tx(142.6,B[22],cl[0]);
   if(cl.length>1)h+=tx(L+1.2,B[23],cl.slice(1).join(' '));
-  h+=flow(303,434,B[24],[{t:'('},{f:fullName,w:1},{t:')'}]);
-  h+=flow(254.4,R-30,B[25],[{t:'ตำแหน่ง'},{f:data.job,w:1}]);
+  h+=sigName(365,B[24],fullName,112,250);
+  h+=sigLine(365,B[25],'ตำแหน่ง',data.job,150,250);
   h+=tx(321.8,B[26],'เรียน ผู้อำนวยการโรงพยาบาลสวี');
   h+=tx(349.5,B[27],'ได้ตรวจสอบ / วันปฏิบัติงานแล้ว');
   h+=flow(321,R-8,B[28],[{t:'('},{sp:2.2},{t:')'},{sp:1},{t:'ครบ 15 วันทำการ'},{sp:1},{t:'('},{sp:2.2},{t:')'},{sp:1},{t:'ไม่ครบ 15 วันทำการ'}]);
   h+=flow(359,526,B[29],[{t:'(ลงชื่อ)'},{f:'',w:1}]);
-  h+=flow(389.2,521.5,B[30],[{t:'('},{f:'',w:1},{t:')'}]);
-  h+=flow(359.1,522.1,B[31],[{t:'ตำแหน่ง'},{f:'',w:1}]);
+  h+=sigName(455,B[30],data.checker_name,124,190);
+  h+=sigLine(460,B[31],'ตำแหน่ง',data.checker_title,125,180);
   if(data.emp_type==='ลูกจ้าง'){
     h+=tx(L,B[26],'ตรวจสอบแล้วถูกต้อง');
     h+=flow(82,285,B[27],[{t:'(ลงชื่อ)'},{f:'',w:1}]);
@@ -1925,8 +1953,8 @@ function renderPage2(data){
   h+=cell(0,S.currentMonthYear,false)+cell(1,sick.text,true)+cell(2,per.text,true)+cell(3,vac.text,true)+cell(4,totalStr,true);
   h+=txc(219.8,335.9,468.9,'ตรวจสอบแล้วถูกต้อง',{b:1,fs:21});
   h+=flow(282.4,474.9,529.7,[{t:'(ลงชื่อ)'},{f:'',w:1}],F2);
-  h+=flow(341.2,462.5,553.6,[{t:'('},{f:'',w:1},{t:')'}],F2);
-  h+=flow(283.5,477.2,578.7,[{t:'ตำแหน่ง'},{f:'',w:1}],F2);
+  h+=sigName(403,553.6,data.checker_name,109,230,F2);
+  h+=sigLine(400,578.7,'ตำแหน่ง',data.checker_title,154,230,F2);
   return h;
 }
 
@@ -2653,12 +2681,12 @@ function statTable2(F,d){
   h+=F.line(180,975,780,975)+F.line(180,1157,780,1157)+F.line(180,975,180,1157)+F.line(780,975,780,1157);
   h+=F.line(373,975,373,1157)+F.line(586,975,586,1157)+F.line(180,1062,780,1062)+F.line(180,1103,780,1103);
   [[277,'ลามาแล้ว'],[480,'ลาครั้งนี้'],[683,'รวมเป็น']].forEach(a=>{
-    h+=F.tc(a[0],995,a[1],{b:1})+F.tc(a[0],1042,'(วันทำการ)',{b:1});
+    h+=F.tc(a[0],1003,a[1],{b:1})+F.tc(a[0],1047,'(วันทำการ)',{b:1});
   });
   return h;
 }
 function renderVacationForm(f){
-  const F=mkF(.397,.397,0,0),d=derive(f),dp=dParts(f.date);let h='';
+  const F=mkF(.397,.397,-8,36),d=derive(f),dp=dParts(f.date);let h='';
   const acc=parseFloat(f.vacAcc)||0,right=parseFloat(f.vacRight)||0;
   h+=F.u(785,105,'แบบใบลาพักผ่อน',{b:1,fs:20});
   h+=F.tr(1358,183,'โรงพยาบาลสวี&nbsp;&nbsp;อ.สวี&nbsp;&nbsp;จ.ชุมพร&nbsp;&nbsp;&nbsp;&nbsp;86130');
@@ -2699,7 +2727,7 @@ function renderVacationForm(f){
   return h;
 }
 function renderSickForm(f){
-  const F=mkF(.426,.426,-21.3,-12.8),d=derive(f),dp=dParts(f.date);
+  const F=mkF(.4,.4,-1.8,28),d=derive(f),dp=dParts(f.date);
   const sick=f.kind==='ลาป่วย',pers=f.kind==='ลากิจ';let h='';
   h+=F.tc(760,75,'ใบลาป่วย&nbsp;&nbsp;&nbsp;ลาคลอดบุตร&nbsp;&nbsp;&nbsp;ลากิจส่วนตัว',{b:1,fs:20});
   h+=F.tr(1316,140,'โรงพยาบาลสวี&nbsp;&nbsp;อ.สวี&nbsp;&nbsp;จ.ชุมพร&nbsp;&nbsp;&nbsp;86130');
@@ -2728,7 +2756,7 @@ function renderSickForm(f){
   h+=F.line(325,1115,795,1115)+F.line(175,1205,795,1205)+F.line(175,1292,795,1292);
   h+=F.tc(250,1097,'ประเภทลา',{b:1})+F.tc(403,1097,'ลามาแล้ว',{b:1})+F.tc(559,1097,'ลาครั้งนี้',{b:1})+F.tc(716,1097,'รวมเป็น',{b:1});
   [403,559,716].forEach(x=>h+=F.tc(x,1140,'(วันทำการ)',{b:1})+F.tc(x,1227,'(วันทำการ)',{b:1}));
-  h+=F.tc(250,1185,'ป่วย',{b:1})+F.tc(237,1275,'กิจส่วนตัว',{b:1})+F.tc(250,1322,'คลอดบุตร',{b:1});
+  h+=F.tc(250,1185,'ป่วย',{b:1})+F.tc(250,1275,'กิจส่วนตัว',{b:1,fs:16})+F.tc(250,1322,'คลอดบุตร',{b:1});
   const ry=sick?1180:pers?1268:0;
   h+=F.t(808,1095,'ความเห็นผู้บังคับบัญชา',{b:1});
   h+=F.d(850,1322,1142)+F.d(850,1322,1186);
