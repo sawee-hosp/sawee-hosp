@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LINE Official รพ.สวี · โรงพยาบาลสวี</title>
+<link rel="icon" href="sawee-favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=Trirong:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sawee-header.css?v=1">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Sarabun,sans-serif;color:#1d2b3a;background:#f5f8fc;line-height:1.7}
+.wrap{max-width:1000px;margin:0 auto;padding:18px 14px 48px}
+.box{background:#fff;border:1px solid #e3e9f2;border-radius:18px;padding:22px;margin-bottom:14px}
+.soon{text-align:center;padding:46px 22px}.soon .ic{font-size:46px}.soon h2{font-family:Trirong,serif;color:#0b2a5b;margin:8px 0 4px;font-size:23px}.soon p{color:#64748b;margin:0}
+.btn{display:inline-flex;align-items:center;gap:8px;background:#1565c0;color:#fff;text-decoration:none;border-radius:12px;padding:11px 20px;font-weight:600}.btn.alt{background:#e8f1fc;color:#0b2a5b}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.oa{display:grid;grid-template-columns:260px 1fr;gap:24px;align-items:center}.qr{background:#fff;border:1px solid #e3e9f2;border-radius:16px;padding:14px;text-align:center}.qr div{display:grid;place-items:center}.qr canvas,.qr img{width:200px;height:200px}.qr small{color:#64748b}.oa h2{font-family:Trirong,serif;color:#0b2a5b;margin:0 0 6px}.line{background:#06c755}.oa ul{margin:8px 0 0;padding-left:20px;color:#334155}@media(max-width:700px){.oa{grid-template-columns:1fr;text-align:center}.oa ul{text-align:left}}
+</style>
+</head>
+<body>
+<header class="sh"><div class="sh-in"><div class="sh-t"><h1>LINE Official รพ.สวี</h1><p>เพิ่มเพื่อนเพื่อรับข่าวสารและติดต่อโรงพยาบาล</p></div><div class="sh-act"></div></div></header>
+<main class="wrap">
+<div class="box"><div class="oa"><div class="qr"><div id="qr"></div><small>สแกนเพื่อเพิ่มเพื่อน</small></div><div><h2>LINE Official Account โรงพยาบาลสวี</h2><p>ติดตามข่าวสาร ประกาศ และช่องทางติดต่อโรงพยาบาลสวีผ่าน LINE</p><ul><li>ข่าวประชาสัมพันธ์และประกาศจากโรงพยาบาล</li><li>ข้อมูลการให้บริการและช่องทางติดต่อ</li><li>บริการออนไลน์อื่น ๆ ที่จะเพิ่มเติมในอนาคต</li></ul><div class="row" style="justify-content:flex-start"><a class="btn line" href="https://lin.ee/WvgBezc" target="_blank" rel="noopener">เพิ่มเพื่อนใน LINE</a></div></div></div></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>try{const q=qrcode(0,"M");q.addData("https://lin.ee/WvgBezc");q.make();document.getElementById("qr").innerHTML=q.createImgTag(6,8)}catch(e){}</script>
+<script src="sawee-staff.js"></script>
+</body>
+</html>
