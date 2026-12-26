@@ -103,7 +103,7 @@ async function load() {
       return `<div class="d"><b>${i ? DS[x.getDay()] + ' ' + x.getDate() : 'วันนี้'}</b><div class="e" title="${e[1]}">${e[0]}</div>${Math.round(d.temperature_2m_min[i])}–${Math.round(d.temperature_2m_max[i])}°<small>ฝน ${d.precipitation_probability_max[i] ?? 0}%</small></div>`; }).join('');
     $('w').innerHTML =
       `<div class="hd"><span class="ic">${wx[0]}</span><div class="t"><b>อากาศกับสุขภาพ</b><small>อ.สวี · ${wx[1]} · ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')} น.</small></div><span class="tp">${Math.round(c.temperature_2m)}<small>°C</small></span></div>` +
-      (tip ? `<div class="alert" style="background:${tip[2]};color:#fff"><span>${tip[0]}</span><span>${tip[1]}</span></div>` : `<div class="alert ok"><span>✅</span><span>วันนี้อากาศอยู่ในเกณฑ์ปกติ ดูแลสุขภาพ ดื่มน้ำให้เพียงพอ</span></div>`) +
+      (tip ? `<div class="alert" style="background:${tip[2]};color:#fff"><span>${tip[0]}</span><span>${tip[1]}</span></div>` : `<div class="alert ok"><span>✅</span><span>วันนี้ไม่มีค่าที่ต้องเตือนเป็นพิเศษ ดื่มน้ำให้เพียงพอ</span></div>`) +
       `<div class="g">${tile('ฝุ่น PM2.5' + (pm24 != null ? ' (เฉลี่ย 24 ชม.)' : ''), pmV == null ? '–' : r1(pmV), 'มคก./ลบ.ม.', pmL)}${tile('ดัชนีความร้อนสูงสุด', Math.round(hiMax), '°C', hiL)}${tile('รังสี UV สูงสุด', r1(uv), '', uvL)}${tile('โอกาสฝนตกวันนี้', rain, '%', rnL)}</div>` +
       `<div class="fc">${days}</div>` +
       `<div class="ft">ข้อมูลพยากรณ์จาก <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (แบบจำลอง ไม่ใช่สถานีตรวจวัด) · เกณฑ์ PM2.5 กรมควบคุมมลพิษ · ดัชนีความร้อน กรมควบคุมโรค</div>`;
