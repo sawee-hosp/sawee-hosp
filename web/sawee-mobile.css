@@ -99,3 +99,8 @@ ul.sawee-stat li::after{content:" ครั้ง"}
 
 /* v7: ซ่อนหัวข้อซ้ำของหน้า Wrapper — ใส่ Page Class Suffix ของเมนูเป็น "-ms1 notitle" */
 .notitle > h2,.notitle > .componentheading{display:none !important}
+/* v7: หน้าเต็มความกว้าง ไม่มี sidebar — ใส่ Page Class Suffix ของเมนูเป็น "-ms1 wide" (ซ่อนหัวข้อซ้ำให้ด้วย) */
+.wide > h2,.wide > .componentheading{display:none !important}
+#container-wrapper:has(.wide)>#sidebar1,#container-wrapper:has(.wide)>#sidebar2{display:none !important}
+#container-wrapper:has(.wide)>#main{width:calc(100% - 20px) !important;left:0 !important;float:none !important;margin:0 10px !important}
+.wide iframe{width:100% !important}
