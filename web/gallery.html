@@ -58,7 +58,7 @@ select{font:inherit;border:1px solid #d9e2ef;border-radius:12px;padding:9px 10px
 @media(max-width:600px){h1{font-size:22px}.hero{height:220px}.hero .cap b{font-size:17px}.lb .p,.lb .n{display:none}.pg{columns:2}}
 </style><link rel="stylesheet" href="sawee-header.css?v=1">
 </head><body>
-<header class="sh"><div class="sh-in"><div class="sh-t"><h1>แกลลอรี่ภาพกิจกรรม</h1><p>โรงพยาบาลสวี · เรื่องราวและความทรงจำของเรา</p></div><div class="sh-act"><a class="sh-btn" href="gallery-admin.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>เจ้าหน้าที่</a></div></div></header>
+<header class="sh"><div class="sh-in"><div class="sh-t"><h1>แกลลอรี่ภาพกิจกรรม</h1><p>โรงพยาบาลสวี · เรื่องราวและความทรงจำของเรา</p></div><div class="sh-act"><a class="sh-btn" id="admLink" href="gallery-admin.html" hidden>จัดการแกลลอรี่</a></div></div></header>
 <main>
  <section id="list">
   <div class="hero" id="hero"><div class="cap" id="cap"></div><div class="dots" id="dots"></div></div>
@@ -145,5 +145,6 @@ let tx=0;$('lb').addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passi
 $('shCp').onclick=e=>{navigator.clipboard.writeText(e.target.dataset.u);e.target.textContent='คัดลอกแล้ว ✓';setTimeout(()=>e.target.textContent='คัดลอกลิงก์',1500)};
 load();
 </script>
-<script src="sawee-staff.js"></script>
+<script src="sawee-staff.js?v=3"></script>
+<script>window.SaweeStaff&&SaweeStaff.on(u=>{document.getElementById("admLink").hidden=!SaweeStaff.has("gallery");});</script>
 </body></html>

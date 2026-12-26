@@ -59,7 +59,7 @@
     const slot = document.querySelector('.sh-act') || document.querySelector('.sh-in');
     if (slot) slot.appendChild(btn); else { btn.classList.add('fix'); document.body.appendChild(btn); }
     document.body.appendChild(mask);
-    mask.addEventListener('mousedown', e => { if (e.target === mask) close(); });
+    mask.addEventListener('mousedown', e => { if (e.target === mask && !LOCK) close(); });
     paint();
   }
   function paint() {
@@ -85,10 +85,13 @@
   const has = p => !!USER && (USER.role === 'super' || (USER.role === 'dept' && (p === 'dept' || p === 'feedback')) || String(USER.perms || '').split(',').indexOf(p) >= 0);
   function open() { mask.classList.add('on'); }
   function close() { mask.classList.remove('on'); box().classList.remove('wide'); }
-  function view(title, html, wide) {
+  let LOCK = false;
+  function view(title, html, wide, lock) {
+    LOCK = !!lock;
     box().classList.toggle('wide', !!wide);
-    box().innerHTML = '<h3>' + title + '<button class="x" type="button" aria-label="ปิด">✕</button></h3>' + html;
-    box().querySelector('.x').onclick = close; open();
+    box().innerHTML = '<h3>' + title + (lock ? '' : '<button class="x" type="button" aria-label="ปิด">✕</button></h3>') + (lock ? '</h3>' : '') + html;
+    if (!lock) box().querySelector('.x').onclick = close;
+    open();
   }
   const $ = id => document.getElementById(id);
   const msg = (id, t, ok) => { const m = $(id); if (m) { m.textContent = t || ''; m.className = 'ss-msg ' + (ok ? 'ok' : 'err'); } };
@@ -100,16 +103,16 @@
     view('เข้าสู่ระบบ',
       '<label>อีเมล หรือชื่อผู้ใช้</label><input id="ssU" autocomplete="username">' +
       '<label>รหัสผ่าน</label><input id="ssP" type="password" autocomplete="current-password">' +
-      '<div class="ss-row"><button class="ss-b" id="ssGo">เข้าสู่ระบบ</button></div><div class="ss-msg" id="ssM"></div>' +
-      '<button class="ss-lnk" id="ssJ">ลงทะเบียนเจ้าหน้าที่ใหม่</button>');
+      '<div class="ss-row"><button class="ss-b" id="ssGo">เข้าสู่ระบบ</button></div><div class="ss-msg" id="ssM"></div>');
     $('ssU').focus();
     const go = () => busy($('ssGo'), async () => {
       msg('ssM', 'กำลังตรวจสอบ…', true);
       const r = await api({ action: 'login', username: $('ssU').value.trim(), password: $('ssP').value });
       if (!r.ok) return msg('ssM', r.err);
+      if (r.setup) return joinForm(r.ticket, r.depts || [], r.username);
       set(r); close();
     });
-    $('ssGo').onclick = go; enter(['ssU', 'ssP'], go); $('ssJ').onclick = joinCode;
+    $('ssGo').onclick = go; enter(['ssU', 'ssP'], go);
   }
 
   /* ---------------- ลงทะเบียน: 1) รหัส 2) ข้อมูล ---------------- */
@@ -125,15 +128,17 @@
     });
     $('ssGo').onclick = go; enter(['ssC'], go);
   }
-  function joinForm(ticket, depts) {
-    view('ข้อมูลผู้ใช้',
+  function joinForm(ticket, depts, uname) {
+    view('ตั้งค่าบัญชีก่อนใช้งาน',
+      '<div class="ss-msg ok" style="margin:0 0 6px">เข้าใช้ครั้งแรก กรุณากรอกข้อมูลและตั้งรหัสผ่านใหม่ของท่านเอง</div>' +
       '<label>ชื่อ-นามสกุล *</label><input id="ssN" autocomplete="name" placeholder="เช่น นางสาวสวี ใจดี">' +
       '<label>อีเมล * (ใช้เข้าสู่ระบบ)</label><input id="ssE" type="email" autocomplete="email">' +
       '<label>หน่วยงาน</label><select id="ssD"><option value="">— เลือกหน่วยงาน —</option>' + depts.map(d => '<option value="' + esc(d.id) + '">' + esc(d.name) + '</option>').join('') + '</select>' +
       '<label>ตั้งรหัสผ่าน * (อย่างน้อย 8 ตัว)</label><input id="ssP1" type="password" autocomplete="new-password">' +
       '<label>ยืนยันรหัสผ่าน *</label><input id="ssP2" type="password" autocomplete="new-password">' +
-      '<div class="ss-row"><button class="ss-b" id="ssGo">ลงทะเบียน</button></div><div class="ss-msg" id="ssM"></div>');
+      '<div class="ss-row"><button class="ss-b" id="ssGo">บันทึกและเริ่มใช้งาน</button><button class="ss-b alt" id="ssCx">ยกเลิก</button></div><div class="ss-msg" id="ssM"></div>', false, true);
     $('ssN').focus();
+    $('ssCx').onclick = () => { LOCK = false; close(); };
     $('ssGo').onclick = () => busy($('ssGo'), async () => {
       const n = $('ssN').value.trim(), e = $('ssE').value.trim(), p = $('ssP1').value;
       if (n.length < 4) return msg('ssM', 'กรุณากรอกชื่อ-นามสกุล');
@@ -141,9 +146,9 @@
       if (p.length < 8) return msg('ssM', 'รหัสผ่านอย่างน้อย 8 ตัว');
       if (p !== $('ssP2').value) return msg('ssM', 'ยืนยันรหัสผ่านไม่ตรงกัน');
       msg('ssM', 'กำลังบันทึก…', true);
-      const r = await api({ action: 'join', ticket, name: n, email: e, dept: $('ssD').value, password: p });
+      const r = await api({ action: 'join', ticket, username: uname || '', name: n, email: e, dept: $('ssD').value, password: p });
       if (!r.ok) return msg('ssM', r.err);
-      set(r); menu('ลงทะเบียนเรียบร้อย');
+      LOCK = false; set(r); menu('ตั้งค่าบัญชีเรียบร้อย ครั้งต่อไปเข้าด้วย ' + (r.user && r.user.username === (uname || '') ? 'ชื่อผู้ใช้ ' + uname + ' หรืออีเมล' : 'อีเมล') + ' และรหัสผ่านใหม่');
     });
   }
 

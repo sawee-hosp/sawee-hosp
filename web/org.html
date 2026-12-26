@@ -28,7 +28,7 @@ body{margin:0;background:var(--bg) radial-gradient(circle at 50% -10%,#dce9f8,tr
 <div class="top wrap" style="padding-top:14px;text-align:center"><p class="fw"><span>ตัวเลข</span> หลังตำแหน่ง คือ <b>กรอบอัตรากำลัง</b> ไม่ใช่จำนวนบุคลากรจริง</p></div>
 
 <style>
-.chart{position:relative;isolation:isolate;padding:20px 0 50px}
+.chart{position:relative;isolation:isolate;padding:20px 16px 50px}
 .dir{position:relative;z-index:2;width:min(100%,420px);margin:0 auto;text-align:center;background:linear-gradient(145deg,#08223f,#0f3a6b 60%,#2a73bd);color:#fff;border-radius:20px;padding:18px 20px;box-shadow:0 14px 32px rgba(15,58,107,.28);border:2px solid var(--gold)}
 .dir img{width:54px;background:#fff;border-radius:14px;padding:5px;margin-bottom:6px}
 .dir .ttl{font-weight:800;font-size:17px}
@@ -37,15 +37,13 @@ body{margin:0;background:var(--bg) radial-gradient(circle at 50% -10%,#dce9f8,tr
 .trunk{width:3px;background:var(--line);margin:0 auto;height:34px}
 
 /* แถวของกลุ่มงาน: เส้นบัสแนวนอน + สายห้อยแต่ละใบ */
-.row{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:14px;padding-top:0}
+.row{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:14px;align-items:stretch}
 .row::before{content:"";position:absolute;top:0;height:3px;background:var(--line);left:calc(100% / var(--n) / 2 - 7px);right:calc(100% / var(--n) / 2 - 7px)}
-.row+.trunk,.trunk.mid{height:40px}
+.row+.trunk,.trunk.mid{height:34px}
 .row.pass::after{content:"";position:absolute;left:calc(50% - 1.5px);top:0;bottom:0;width:3px;background:var(--line);z-index:-1}
-.hang{position:relative;display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;animation:sway var(--t,6s) ease-in-out var(--d,0s) infinite alternate}
-.hang .str{width:2px;height:26px;background:var(--line)}
-.hang .str::before{content:"";display:block;width:10px;height:10px;border-radius:50%;background:var(--c);margin:-4px 0 0 -4px;box-shadow:0 0 0 3px #fff}
-@keyframes sway{from{transform:rotate(-1.1deg)}to{transform:rotate(1.1deg)}}
-@media (prefers-reduced-motion:reduce){.hang{animation:none}}
+.hang{position:relative;display:flex;flex-direction:column;align-items:center;height:100%}
+.hang>.card{flex:1}
+.hang .str{width:2px;height:22px;background:var(--line);flex:none}
 </style>
 
 <style>
@@ -68,32 +66,29 @@ body{margin:0;background:var(--bg) radial-gradient(circle at 50% -10%,#dce9f8,tr
 </style>
 
 <style>
-/* กลุ่มงานการพยาบาล: การ์ดกว้าง มีงานย่อยห้อยอยู่ด้านล่าง */
-.nurse{grid-column:1/-1}
-.nurse>.hang>.card{max-width:520px}
-.nurse .sub-trunk{width:2px;height:24px;background:var(--line);margin:0 auto}
-.subrow{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;width:100%}
-.subrow::before{content:"";position:absolute;top:0;height:2px;background:var(--line);left:calc(100% / var(--n) / 2 - 5px);right:calc(100% / var(--n) / 2 - 5px)}
-.subrow .hang .str{height:20px}
+/* กลุ่มงานการพยาบาล: กรอบรวม การ์ดหลัก + งานย่อยเรียงเป็นตาราง */
+.nurse{grid-column:1/-1;border:1px solid #f1c6d6;background:#fff7fa;border-radius:18px;padding:0 14px 14px}
+.nurse>.hang{height:auto}
+.nurse>.hang>.card{max-width:520px;width:100%}
+.nurse .sub-trunk{width:2px;height:18px;background:var(--line);margin:0 auto}
+.nurse .sub-ttl{text-align:center;font-weight:700;color:#b02a5b;font-size:14px;margin:0 0 10px}
+.subrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:100%;align-items:stretch}
+.subrow .hang .str{display:none}
 .subrow .card .hd{padding:8px 10px}
 .subrow .card .gn{font-size:13.5px}
 .subrow .card .no{width:22px;height:22px;font-size:12px}
 
-/* จอแคบ: เรียงเป็นรายการ เส้นหลักอยู่ซ้าย */
-@media (max-width:980px){
- .row,.subrow{grid-template-columns:1fr;gap:16px;padding-left:28px}
- .row::before,.subrow::before{left:12px;right:auto;width:3px;top:-2px;bottom:28px;height:auto}
- .subrow::before{width:2px}
- .hang{flex-direction:row;align-items:flex-start;transform-origin:0 22px}
- .hang .str{width:16px;height:2px;margin-top:22px;flex:none}
- .hang .str::before{margin:-4px 0 0 -20px}
- .nurse{padding-left:0}
- .nurse>.hang>.card{max-width:none}
- .trunk{margin-left:12px}
- .dir{margin-left:0}
- .row+.trunk,.trunk.mid{height:16px}
- .row.pass::after{display:none}
+/* จอแคบ: ตัดเส้นเชื่อม เรียงการ์ดเป็นตาราง 3 / 2 / 1 คอลัมน์ */
+@media (max-width:1180px){
+ .row{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .row::before,.row.pass::after{display:none}
+ .hang .str{display:none}
+ .row+.trunk,.trunk.mid{height:18px;background:none}
+ .trunk{height:18px}
 }
+@media (max-width:900px){.subrow{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){.row,.subrow{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+@media (max-width:480px){.row,.subrow{grid-template-columns:1fr}.nurse{padding:0 10px 10px}}
 footer{text-align:center;color:var(--soft);font-size:13px;padding:0 0 30px}
 </style>
 
@@ -156,7 +151,7 @@ const NURSE_UNITS = [
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let k = 0;
-const hang = (inner, c) => { k++; return `<div class="hang" style="--c:${c};--t:${(5.5 + (k * 7 % 10) / 4).toFixed(2)}s;--d:${-(k * 1.3 % 6).toFixed(2)}s"><span class="str"></span>${inner}</div>`; };
+const hang = (inner, c) => { k++; return `<div class="hang" style="--c:${c}"><span class="str"></span>${inner}</div>`; };
 const boss = id => { const h = HEADS[id] || []; return `<div class="boss"><small>หัวหน้า</small>${h.length ? h.map(([n, p, l]) => `${l ? `<small class="lb">${esc(l)}</small>` : ''}<b>${esc(n)}</b><span>${esc(p)}</span>`).join('') : '<b>&nbsp;</b>'}</div>`; };
 const items = list => `<ul>${list.map(([p, n]) => `<li><span>${esc(p)}</span>${n ? `<em title="กรอบอัตรากำลัง">${n}</em>` : ''}</li>`).join('')}</ul>`;
 const card = g => `<article class="card" style="--c:${g.c}"><div class="hd"><span class="no">${g.no}</span><span class="gn">${esc(g.name)}</span></div>${boss(g.id)}${items(g.staff)}</article>`;
@@ -172,7 +167,7 @@ document.getElementById('chart').innerHTML = `
   <div class="row pass" style="--n:${row2.length}">${row2.map(g => hang(card(g), g.c)).join('')}</div>
   <div class="trunk mid"></div>
   <div class="row" style="--n:1"><div class="nurse">${hang(card(NURSE), NURSE.c)}
-    <div class="sub-trunk"></div>
+    <div class="sub-trunk"></div><div class="sub-ttl">งานในกลุ่มงานการพยาบาล</div>
     <div class="subrow" style="--n:${NURSE_UNITS.length}">${NURSE_UNITS.map((u, i) => hang(unitCard(u, UC[i]), UC[i])).join('')}</div>
   </div></div>`;
 }
