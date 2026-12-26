@@ -1880,9 +1880,9 @@ function renderPage1(data,workDur,totalDur,hospitals,moneyFmt,moneyTxt){
   }
   h+=flow(113.9,R,B[20],[{t:'รวมทั้งสิ้น',b:1},{f:durationText(totalDur.y),fw:100.5},{t:'ปี',b:1},{f:durationText(totalDur.m),fw:62},{t:'เดือน',b:1},{f:durationText(totalDur.d),fw:51.5},{t:'วัน',b:1}]);
   const mfw=Math.max(161,mw(moneyTxt||'',FS,true)+12);
-  h+=flow(114.1,R,B[21],[{t:'ได้รับเงินจำนวน',b:1},{f:moneyFmt,fw:95,left:6},{t:'บาท (',b:1},{f:moneyTxt,fw:mfw,left:4},{t:')',b:1}]);
+  h+=flow(114.1,R,B[21],[{t:'ได้รับเงินจำนวน',b:1},{f:moneyFmt,fw:95},{t:'บาท (',b:1},{f:moneyTxt,fw:mfw,left:4},{t:')',b:1}]);
   const cert='ข้าพเจ้าขอรับรองว่า ข้อมูลดังกล่าวเป็นความจริงทุกประการ และหากมีการเรียกเงินคืน ข้าพเจ้า ขอรับผิดชอบคืนเงินแต่เพียงผู้เดียว';
-  const cl=wrapSpaces(cert,FS,R+6-142.6,R-L);
+  const cl=wrapSpaces(cert,FS,R+20-142.6,R-L);
   h+=tx(142.6,B[22],cl[0]);
   if(cl.length>1)h+=tx(L+1.2,B[23],cl.slice(1).join(' '));
   h+=sigName(365,B[24],fullName,112,250);
