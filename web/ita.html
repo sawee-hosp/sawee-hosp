@@ -8,24 +8,18 @@
 <link rel="icon" type="image/png" href="sawee-favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Trirong:wght@600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f4f7fb;--card:#fff;--ink:#14263f;--soft:#5a6f8c;--navy:#0f3a6b;--sky:#3d8fd6;--ice:#e3eefa;--line:#d3e0ef;--gold:#d8b45a}
+:root{--bg:#f4f7fb;--card:#fff;--ink:#14263f;--soft:#5a6f8c;--navy:#0f3a6b;--sky:#3d8fd6;--ice:#e3eefa;--line:#d3e0ef;--gold:#d8b45a;--red:#c62828}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Sarabun,system-ui,sans-serif}
 a{color:var(--navy)}
+button,input,select{font:inherit;color:inherit}
 .wrap{max-width:1000px;margin:auto;padding:0 16px}
+.hidden{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <link rel="stylesheet" href="sawee-header.css?v=1">
 </head>
 <body>
-
-<style>
-header{background:linear-gradient(150deg,#0a2747,#0f3a6b 60%,#2a6fb5);color:#fff;border-bottom:4px double var(--gold)}
-header .wrap{display:flex;gap:18px;align-items:center;padding-block:26px}
-header img{width:58px;height:auto;background:#fff;border-radius:12px;padding:6px}
-header h1{font:700 clamp(24px,4vw,34px)/1.2 Trirong,serif;margin:0}
-header p{margin:2px 0 0;color:#cfe0f5;font-size:15px}
-</style>
 <header class="sh"><div class="sh-in"><div class="sh-t"><h1>ITA โรงพยาบาลสวี</h1><p>การประเมินคุณธรรมและความโปร่งใสในการดำเนินงานของหน่วยงานภาครัฐ (Integrity &amp; Transparency Assessment)</p></div><div class="sh-act"><a class="sh-btn" href="https://saweehospital.moph.go.th/s111/" target="_top">หน้าแรก รพ.</a></div></div></header>
 
 <style>
@@ -37,32 +31,45 @@ header p{margin:2px 0 0;color:#cfe0f5;font-size:15px}
 .search{flex:1 1 220px;display:flex}
 .search input{width:100%;font:16px Sarabun;padding:9px 14px;border:1px solid var(--line);border-radius:10px;min-height:40px}
 .search input:focus,.years button:focus-visible{outline:3px solid var(--sky);outline-offset:1px}
-</style>
-<div class="bar"><div class="wrap">
- <div class="years" id="years" role="tablist" aria-label="ปีงบประมาณ"></div>
- <label class="search"><input id="q" type="search" placeholder="ค้นหาชื่อเอกสารหรือหัวข้อ…" aria-label="ค้นหา"></label>
-</div></div>
-
-<style>
 main{padding:20px 0 40px}
 .sum{color:var(--soft);font-size:15px;margin:0 0 14px}
+.adminbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff8e6;border:1px solid #f0dca6;color:#7a5a00;border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14.5px}
 .topic{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
 .topic>button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px;cursor:pointer}
 .topic>button:focus-visible{outline:3px solid var(--sky);outline-offset:-3px}
 .code{font:700 14px Sarabun;background:var(--ice);color:var(--navy);border-radius:8px;padding:4px 10px;white-space:nowrap}
 .tname{font-weight:600}
-.tname small{display:block;color:var(--soft);font-weight:400;font-size:14px}
+.tname small{display:block;color:var(--soft);font-weight:400;font-size:13.5px}
+.rd{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:0 7px;margin:3px 4px 0 0;background:#eaf4ea;color:#1f6b33}
+.rd.r12{background:#fdf0dd;color:#8a5200}
+.rd.mo{background:#efe9fb;color:#5b3a9c}
 .cnt{color:var(--soft);font-size:14px;white-space:nowrap}
 .cnt::after{content:" ▾";display:inline-block;transition:transform .25s}
 .topic.open .cnt::after{transform:rotate(180deg)}
 .body{display:none;border-top:1px solid var(--line);padding:6px 16px 14px}
 .topic.open .body{display:block}
-.grp{font:700 14px Sarabun;color:var(--sky);margin:12px 0 4px}
-.file{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line);text-decoration:none;color:var(--ink)}
+.guide{background:#f6f9fd;border:1px solid var(--line);border-radius:10px;margin:10px 0 6px;font-size:14px}
+.guide summary{cursor:pointer;padding:8px 12px;font-weight:700;color:var(--navy)}
+.guide ol{margin:0;padding:0 14px 10px 34px}
+.guide li{margin:2px 0}
+.guide li b{color:#8a5200;font-weight:700}
+.guide .src{font-size:12.5px;color:var(--soft);padding:0 12px 10px}
+.grp{display:flex;align-items:center;gap:8px;font:700 14px Sarabun;color:var(--sky);margin:14px 0 4px}
+.grp .rd{margin:0}
+.file{border-bottom:1px dashed var(--line)}
 .file:last-child{border-bottom:0}
-.file:hover .ft{color:var(--sky);text-decoration:underline}
-.file svg{width:24px;height:28px}
-.fd{color:var(--soft);font-size:13px;white-space:nowrap}
+.frow{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;cursor:pointer;color:var(--ink);text-decoration:none}
+.frow:hover .ft{color:var(--sky);text-decoration:underline}
+.frow svg{width:24px;height:28px}
+.ft .arr{font-size:12px;color:var(--soft);margin-left:6px;display:inline-block;transition:transform .2s}
+.file.open .ft .arr{transform:rotate(180deg)}
+.fd{color:var(--soft);font-size:13px;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.pv{display:none;padding:0 0 12px}
+.file.open .pv{display:block}
+.pv iframe{width:100%;height:min(78vh,900px);border:1px solid var(--line);border-radius:10px;background:#f1f4f8}
+.pv .pa{display:flex;gap:10px;justify-content:flex-end;font-size:13.5px;margin-top:6px}
+.del{border:1px solid #f1c4c4;background:#fff;color:var(--red);border-radius:7px;padding:1px 8px;font-size:12.5px;cursor:pointer}
+.up{border:1px dashed var(--sky);background:#f3f8ff;color:var(--navy);border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;margin-top:10px;width:100%}
 .empty{text-align:center;color:var(--soft);padding:40px 0}
 .ind{font:700 17px Sarabun;color:var(--navy);margin:22px 0 10px;padding-left:10px;border-left:4px solid var(--gold)}
 .ind:first-child{margin-top:0}
@@ -70,30 +77,122 @@ main{padding:20px 0 40px}
 .nodoc .cnt{color:#b0742a}
 .none{color:var(--soft);font-size:14px;margin:10px 0 4px}
 .mk{font-style:normal;font-size:12px;background:#fff3d6;color:#8a5a00;border-radius:6px;padding:1px 7px;margin-left:4px;white-space:nowrap}
-.nolink{cursor:default}
 footer{color:var(--soft);font-size:13px;text-align:center;padding:20px 0 30px}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(9,28,52,.55);display:none;align-items:flex-start;justify-content:center;z-index:50;padding:24px 12px;overflow-y:auto}
+.ov.on{display:flex}
+.mb{background:#fff;border-radius:16px;width:100%;max-width:560px;padding:20px 22px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.mb h3{margin:0 0 6px;font:700 20px Trirong,serif;color:var(--navy);display:flex;justify-content:space-between;gap:10px}
+.mb .x{border:0;background:var(--ice);border-radius:8px;width:34px;height:34px;cursor:pointer}
+.mb label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+.in{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff}
+.qs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.qs label{margin:0;display:flex;flex-direction:column;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:6px 4px;cursor:pointer;font-weight:700;line-height:1.3;text-align:center}
+.qs label small{font-weight:400;font-size:11.5px;color:var(--soft)}
+.qs input{display:none}
+.qs label:has(input:checked){border-color:var(--navy);background:#eef4fb;color:var(--navy)}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--soft);cursor:pointer}
+.drop.on{border-color:var(--sky);background:#f3f8ff}
+.drop b{color:var(--navy)}
+.hint{font-size:12.5px;color:var(--soft);margin-top:4px}
+.act{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 16px;font-weight:700;cursor:pointer}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn:disabled{opacity:.55;cursor:wait}
+.msg{font-size:14px;margin-top:8px;min-height:1.2em}
+.msg.err{color:var(--red)}
+.msg.ok{color:#1b6b2a}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#132640;color:#fff;padding:10px 18px;border-radius:10px;z-index:60;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
 </style>
+
+<div class="bar"><div class="wrap">
+ <div class="years" id="years" role="tablist" aria-label="ปีงบประมาณ"></div>
+ <label class="search"><input id="q" type="search" placeholder="ค้นหาชื่อเอกสารหรือหัวข้อ…" aria-label="ค้นหา"></label>
+</div></div>
+
 <main class="wrap">
+ <div class="adminbar hidden" id="adminbar"></div>
  <p class="sum" id="sum">กำลังโหลดข้อมูล…</p>
  <div id="list"></div>
 </main>
 <footer>โรงพยาบาลสวี จังหวัดชุมพร · ข้อมูล ITA ปีงบประมาณ 2562 เป็นต้นมา</footer>
 
+<div class="ov" id="ovUp" onclick="if(event.target===this)closeUp()">
+  <div class="mb" role="dialog" aria-labelledby="upT">
+    <h3><span id="upT">อัปโหลดเอกสาร</span><button class="x" onclick="closeUp()" aria-label="ปิด">✕</button></h3>
+    <div id="upSub" style="color:var(--soft);font-size:14px"></div>
+    <label>ไตรมาส (โฟลเดอร์ที่เก็บไฟล์)</label>
+    <div class="qs" id="upQ"></div>
+    <label>ไฟล์</label>
+    <div class="drop" id="upDrop" tabindex="0" role="button"><b>เลือกไฟล์</b> หรือลากไฟล์มาวางที่นี่<div class="hint" id="upFname">PDF แนะนำ · ไม่เกิน 25 MB</div></div>
+    <input type="file" id="upFile" class="hidden" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,.ppt,.pptx">
+    <label>ชื่อเอกสาร (แสดงบนเว็บ)</label>
+    <input class="in" id="upTitle" maxlength="300" placeholder="เช่น MOIT5 ข้อ 2 แบบ สขร.1 เดือนตุลาคม 2569">
+    <div class="msg" id="upMsg"></div>
+    <div class="act"><button class="btn" onclick="closeUp()">ยกเลิก</button><button class="btn pri" id="upGo">อัปโหลด</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
 <script>
-{
 // ใส่ URL ของ Apps Script Web App หลัง Deploy (ว่างไว้ = ใช้ไฟล์ ita-data.json)
 const API = 'https://script.google.com/macros/s/AKfycbzXP5UTYUWqnl1wedFWPm4PkacngiR91-1sn4XI2W-WW17wwKLhsVjtsO5h1mToXKQF/exec';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const thDate = d => { if (!d) return ''; const m = d.match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return esc(d); const mon = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'].at(+m[2]-1); return `${+m[3]} ${mon} ${+m[1]+543}`; };
+const MON = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const thDate = d => { const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? (+m[3]) + ' ' + MON[m[2] - 1] + ' ' + (+m[1] + 543) : esc(d || ''); };
 const num = c => +(String(c).match(/\d+/) || [0])[0];
-const icon = '<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 1h12l6 6v19a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1z" fill="#fff" stroke="#c2413a" stroke-width="1.5"/><path d="M15 1v6h6" fill="none" stroke="#c2413a" stroke-width="1.5"/><rect x="4" y="15" width="16" height="7" rx="1.5" fill="#c2413a"/><text x="12" y="20.6" font-size="5.6" font-family="sans-serif" font-weight="700" fill="#fff" text-anchor="middle">PDF</text></svg>';
-let DATA = {items: [], topics: []}, year = '', open = new Set();
+const icon = '<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 1h12l6 6v19a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1z" fill="#fff" stroke="#c2413a" stroke-width="1.5"/><path d="M15 1v6h6" fill="none" stroke="#c2413a" stroke-width="1.5"/><rect x="4" y="15" width="14" height="7" rx="1.5" fill="#c2413a"/><text x="11" y="20.6" font-size="5.4" font-family="Arial" font-weight="700" fill="#fff" text-anchor="middle">PDF</text></svg>';
+const QN = {1:'ต.ค.–ธ.ค.',2:'ม.ค.–มี.ค.',3:'เม.ย.–มิ.ย.',4:'ก.ค.–ก.ย.'};
+const today = new Date(), FY = today.getFullYear() + 543 + (today.getMonth() >= 9 ? 1 : 0), CURQ = [2,2,2,3,3,3,4,4,4,1,1,1][today.getMonth()];
+const toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2800); };
+
+/* ===== เกณฑ์ MOPH ITA (คู่มือ MOPH ITA 2569 · ใช้กับปีงบ 2570 จนกว่าจะมีคู่มือใหม่) =====
+   r: รอบที่ประเมิน 6 = รอบ 6 เดือน (ไตรมาส 1–2), 12 = รอบ 12 เดือน (ไตรมาส 3–4), m = รายเดือน */
+const G = 'ตัวชี้วัดที่ ';
+const MOIT = [
+ ['MOIT1', G+'1 การเปิดเผยข้อมูล', 'มาตรการเผยแพร่ข้อมูลต่อสาธารณะผ่านเว็บไซต์ของหน่วยงาน', [6], ['บันทึกข้อความผู้บริหารลงนาม + ขออนุญาตเผยแพร่','คำสั่ง/ประกาศกรอบแนวทางการเผยแพร่ข้อมูล (ประเภทข้อมูล วิธีการ ขั้นตอน เวลา ผู้รับผิดชอบ)','แบบฟอร์มการเผยแพร่ข้อมูลต่อสาธารณะ','รายงานผลการกำกับติดตามการเผยแพร่ข้อมูลของปีที่ผ่านมา + บันทึกผู้บริหารรับทราบ + แบบฟอร์มเผยแพร่']],
+ ['MOIT2', G+'1 การเปิดเผยข้อมูล', 'การเปิดเผยข้อมูลข่าวสารที่เป็นปัจจุบัน', [6,12], ['ข้อมูลพื้นฐาน: ผู้บริหาร (รูป ชื่อ ตำแหน่ง เบอร์โทร) นโยบายผู้บริหาร โครงสร้าง หน้าที่และอำนาจ กฎหมายที่เกี่ยวข้อง ข่าวประชาสัมพันธ์ ข้อมูลติดต่อ ช่องทางรับฟังความคิดเห็น','วิสัยทัศน์ พันธกิจ ค่านิยม MOPH','พ.ร.บ.มาตรฐานทางจริยธรรม 2562 / ประมวลจริยธรรมข้าราชการพลเรือน 2564 / ข้อกำหนดจริยธรรม สป.สธ. 2564','ยุทธศาสตร์และแผนระดับชาติ 3 ระดับ / แผนปฏิบัติราชการ สธ. ด้านป้องกันการทุจริตและส่งเสริมคุณธรรม','นโยบายและยุทธศาสตร์ของหน่วยงาน · แผนปฏิบัติการประจำปี · รายงานผลตามแผน · แผนและผลการใช้จ่ายงบประมาณ','คู่มือการร้องเรียน (การให้บริการ / การทุจริต) · คู่มือการปฏิบัติงานภารกิจหลัก (ข้อคู่มือขั้นตอนการให้บริการ เฉพาะ สสจ./สสอ.)','<b>รอบ 12 เดือน</b> รายงานผลเรื่องร้องเรียน (การให้บริการ / การทุจริต) ของปีที่ผ่านมา','ข้อมูลจัดซื้อจัดจ้าง: ผลวิเคราะห์ แผน ผลตามแผน แบบแสดงความบริสุทธิ์ใจ','ทุกข้อแนบแบบฟอร์มการเผยแพร่ข้อมูล (ยกเว้น infographic)']],
+ ['MOIT3', G+'2 การจัดซื้อจัดจ้างหรือการจัดหาพัสดุ', 'รายงานการวิเคราะห์ผลการจัดซื้อจัดจ้างของปีงบประมาณที่ผ่านมา', [6], ['บันทึกผู้บริหารลงนามรับทราบ + ขออนุญาตเผยแพร่','รายงานรูปเล่ม: ความเสี่ยง ปัญหาอุปสรรค ความสามารถประหยัดงบ แนวทางปรับปรุง','แบบฟอร์มการเผยแพร่ข้อมูล']],
+ ['MOIT4', G+'2 การจัดซื้อจัดจ้างหรือการจัดหาพัสดุ', 'การวางระบบการจัดซื้อจัดจ้างประจำปีงบประมาณ', [6,12], ['บันทึกผู้บริหารรับทราบแผนจัดซื้อจัดจ้าง + ขออนุญาตเผยแพร่','หนังสือจัดสรรงบประมาณ','แผนการจัดซื้อจัดจ้าง (งบดำเนินงาน/งบลงทุน) เผยแพร่ภายใน 30 วันทำการหลังได้รับจัดสรร','คำสั่งมอบหมายผู้ปิด–ปลดประกาศ','เอกสารป้องกันผลประโยชน์ทับซ้อน + แบบแสดงความบริสุทธิ์ใจ','<b>รอบ 12 เดือน</b> รายงานผลการจัดซื้อจัดจ้างตามแผน + แบบฟอร์มเผยแพร่']],
+ ['MOIT5', G+'2 การจัดซื้อจัดจ้างหรือการจัดหาพัสดุ', 'สรุปผลการจัดซื้อจัดจ้างรายเดือน (แบบ สขร.1)', ['m'], ['บันทึกผู้บริหารรับทราบ สขร.1 แต่ละรอบ + ขออนุญาตเผยแพร่','<b>รอบ 6 เดือน</b> สขร.1 เดือน ต.ค.–มี.ค. (6 ลิงก์)','<b>รอบ 12 เดือน</b> สขร.1 เดือน เม.ย.–ส.ค. (5 ลิงก์)','แบบฟอร์มการเผยแพร่ข้อมูล']],
+ ['MOIT6', G+'3 การบริหารและพัฒนาทรัพยากรบุคคล', 'นโยบายการบริหารและพัฒนาทรัพยากรบุคคล + แผน HR', [6], ['บันทึกผู้บริหารลงนามนโยบาย HR + ขออนุญาตเผยแพร่','นโยบาย HR (หลัก 5 ด้าน + พันธะสัญญาจริยธรรม MOPH)','บันทึก + แผนบริหารและพัฒนาทรัพยากรบุคคลประจำปี','แบบฟอร์มการเผยแพร่ข้อมูล']],
+ ['MOIT7', G+'3 การบริหารและพัฒนาทรัพยากรบุคคล', 'ประกาศผลการประเมินผลการปฏิบัติราชการ ระดับดีเด่นและดีมาก', [6,12], ['บันทึกผู้บริหาร + ขออนุญาตเผยแพร่','<b>รอบ 6 เดือน</b> ประกาศผลรอบที่ 2 ของปีที่แล้ว (เม.ย.–ก.ย.)','<b>รอบ 12 เดือน</b> ประกาศผลรอบที่ 1 ของปีนี้ (ต.ค.–มี.ค.)','แบบฟอร์มการเผยแพร่ข้อมูล']],
+ ['MOIT8', G+'3 การบริหารและพัฒนาทรัพยากรบุคคล', 'อบรมเสริมสร้างจริยธรรม การรักษาวินัย และป้องกันการกระทำผิดวินัย', [6], ['บันทึกขออนุมัติ + โครงการ','บันทึกรายงานผลการอบรมที่ผู้บริหารรับทราบ','รายงานผลการอบรม','ภาพกิจกรรม (วัน เวลา สถานที่)','แบบฟอร์มการเผยแพร่ข้อมูล']],
+ ['MOIT9', G+'4 การส่งเสริมความโปร่งใส', 'แนวปฏิบัติการจัดการเรื่องร้องเรียน และช่องทางการร้องเรียน', [6], ['คู่มือเรื่องร้องเรียนการปฏิบัติงาน/การให้บริการ','คู่มือเรื่องร้องเรียนการทุจริตและประพฤติมิชอบ','หลักฐานช่องทางการร้องเรียน (โทรศัพท์ เว็บ ไปรษณีย์ แอป ฯลฯ)','แบบฟอร์มการเผยแพร่ข้อมูล']],
+ ['MOIT10', G+'4 การส่งเสริมความโปร่งใส', 'สรุปผลการดำเนินงานเรื่องร้องเรียน (การให้บริการ / การทุจริต)', [6,12], ['บันทึกผู้บริหารรับทราบ + ขออนุญาตเผยแพร่','<b>รอบ 6 เดือน</b> สรุปผล 1 ต.ค.–31 มี.ค. พร้อมวิเคราะห์และแนวทางแก้ไข','<b>รอบ 12 เดือน</b> สรุปผล 1 ต.ค.–31 ส.ค.','ถ้าไม่มีเรื่องร้องเรียน ให้รายงานว่าไม่มี','แบบฟอร์มการเผยแพร่ข้อมูล']],
+ ['MOIT11', G+'4 การส่งเสริมความโปร่งใส', 'เปิดโอกาสให้ผู้มีส่วนได้ส่วนเสียมีส่วนร่วม', [6], ['บันทึกอนุมัติโครงการ + ขออนุญาตเผยแพร่ + โครงการ','รายงานการประชุมวางแผน (รายชื่อผู้เข้าร่วม)','รายงานการประชุมดำเนินการ (รายชื่อผู้เข้าร่วม)','รายงานสรุปผลโครงการ','ภาพกิจกรรม (วัน เวลา สถานที่)','บันทึกผู้บริหารรับทราบรายงาน + แบบฟอร์มเผยแพร่']],
+ ['MOIT12', G+'5 การป้องกันการรับสินบน', 'มาตรการ "การป้องกันการรับสินบน" ที่เป็นระบบ', [6,12], ['Infographic No Gift Policy บนหน้าเว็บหลัก','บันทึกผู้บริหาร + คำสั่ง/ประกาศมาตรการ 5 ด้าน และกลไกกำกับติดตาม','หนังสือแจ้งเวียน + แบบฟอร์มเผยแพร่','<b>รอบ 12 เดือน</b> รายงานสรุปผลการกำกับติดตาม + บันทึกผู้บริหารรับทราบ']],
+ ['MOIT13', G+'5 การป้องกันการรับสินบน', 'แนวทางปฏิบัติตามเกณฑ์จริยธรรมการจัดซื้อจัดหาและการส่งเสริมการขายยาและเวชภัณฑ์', [6], ['ประกาศ สธ. เรื่องเกณฑ์จริยธรรมฯ (9 เม.ย. 2564) บนเว็บไซต์','แนวทางปฏิบัติของหน่วยงานประจำปี ลงนามโดยผู้บริหาร (เปลี่ยนผู้บริหารต้องลงนามใหม่)','แบบฟอร์มการเผยแพร่ข้อมูล']],
+ ['MOIT14', G+'6 การป้องกันการใช้ทรัพย์สินของราชการ', 'แนวทางการใช้ทรัพย์สินของราชการ และขั้นตอนการขออนุญาตยืม', [6], ['บันทึกผู้บริหารสั่งการ + ขออนุญาตเผยแพร่','แนวทางยืมทรัพย์สิน (ระหว่างหน่วยงาน/ในและนอกสถานที่) + ผังขั้นตอน + แบบฟอร์ม + กลไกติดตาม','แนวทางยืมวัสดุสิ้นเปลืองระหว่างหน่วยงาน + ผังขั้นตอน + แบบฟอร์ม','หนังสือแจ้งเวียน + แบบฟอร์มเผยแพร่']],
+ ['MOIT15', G+'7 การดำเนินการเพื่อป้องกันการทุจริต', 'แผนปฏิบัติการป้องกันการทุจริต + แผนส่งเสริมคุณธรรมของชมรมจริยธรรม', [6], ['แผนปฏิบัติการป้องกันการทุจริต (อนุมัติภายใน พ.ย.) + บันทึก + ขออนุญาตเผยแพร่','แผนชมรมจริยธรรม (อนุมัติภายใน 25 ธ.ค.) + คำสั่งแต่งตั้งคณะทำงาน + บันทึก','แบบฟอร์มการเผยแพร่ข้อมูล']],
+ ['MOIT16', G+'7 การดำเนินการเพื่อป้องกันการทุจริต', 'รายงานผลตามแผนป้องกันการทุจริต และแผนชมรมจริยธรรม', [6,12], ['บันทึกผู้บริหารรับทราบแต่ละรอบ + ขออนุญาตเผยแพร่','<b>รอบ 6 เดือน</b> ผล 1 ต.ค.–31 มี.ค.','<b>รอบ 12 เดือน</b> ผล 1 เม.ย.–30 ก.ย.','รายงานรูปเล่มแผนป้องกันการทุจริต + รายงานชมรมจริยธรรม (แบบฟอร์ม สธ.)','แบบฟอร์มการเผยแพร่ข้อมูล']],
+ ['MOIT17', G+'7 การดำเนินการเพื่อป้องกันการทุจริต', 'การประเมินความเสี่ยงการทุจริตอย่างเป็นระบบ', [6,12], ['<b>รอบ 6 เดือน</b> บันทึกขออนุมัติประชุม + รายงานการประชุม + แผนบริหารความเสี่ยงรูปเล่ม + บันทึกผู้บริหาร + แบบฟอร์มเผยแพร่','<b>รอบ 12 เดือน</b> รายงานความก้าวหน้าตามแผน (ตารางแบบ สธ.) + บันทึกผู้บริหาร + แบบฟอร์มเผยแพร่']],
+ ['MOIT18', G+'7 การดำเนินการเพื่อป้องกันการทุจริต', 'มาตรการป้องกันการทุจริต (การควบคุมความเสี่ยง)', [6], ['บันทึกผู้บริหาร + คำสั่ง/ประกาศ + ขออนุญาตเผยแพร่','มาตรการควบคุมความเสี่ยงที่สอดคล้องกับแผน MOIT17','หนังสือแจ้งเวียน','แบบฟอร์มการเผยแพร่ข้อมูล']],
+ ['MOIT19', G+'7 การดำเนินการเพื่อป้องกันการทุจริต', 'รายงานผลการเรี่ยไร และการให้/รับของขวัญหรือประโยชน์อื่นใด (ระบบ MSRS)', [6,12], ['บันทึกผู้บริหารรับทราบรายงาน + ขออนุญาตเผยแพร่ (ทุกรอบ)','PDF รายงานจากระบบ MSRS','แบบฟอร์มการเผยแพร่ข้อมูล']],
+ ['MOIT20', G+'8 การป้องกันผลประโยชน์ทับซ้อน', 'ร่วมกิจกรรมวันต่อต้านคอร์รัปชันสากล (9 ธันวาคม)', [6], ['ภาพการเข้าร่วม หรือภาพหมู่ร่วมออนไลน์ (ห้ามภาพหน้าจอ)','Infographic ระบุวัน เวลา สถานที่','เผยแพร่ infographic บนเว็บไซต์']],
+ ['MOIT21', G+'9 การเสริมสร้างวัฒนธรรมองค์กร', 'เผยแพร่เจตจำนงสุจริต และนโยบายเคารพสิทธิมนุษยชน', [6], ['บันทึกผู้บริหารลงนาม 3 เจตจำนง + ขออนุญาตเผยแพร่','เจตจำนง "ร่วมต้านทุจริต" · No Gift Policy · ป้องกันการล่วงละเมิด/คุกคามทางเพศ','กิจกรรมประกาศเจตจำนงวันเดียวกัน + ภาพ (วัน เวลา สถานที่)','แบบฟอร์มการเผยแพร่ข้อมูล']],
+ ['MOIT22', G+'9 การเสริมสร้างวัฒนธรรมองค์กร', 'แนวปฏิบัติเคารพสิทธิมนุษยชน และรายงานป้องกันการคุกคามทางเพศ', [6,12], ['<b>รอบ 6 เดือน</b> บันทึก + แนวปฏิบัติ + หนังสือแจ้งเวียน + แบบฟอร์มเผยแพร่','<b>รอบ 12 เดือน</b> PDF แบบรายงาน Google Forms (อีเมลยืนยัน) + บันทึกผู้บริหาร + แบบฟอร์มเผยแพร่']]
+];
+const GUIDE = Object.fromEntries(MOIT.map(m => [m[0], {group: m[1], name: m[2], r: m[3], docs: m[4]}]));
+const rdTag = r => r.map(x => x === 'm' ? '<span class="rd mo">รายเดือน</span>' : `<span class="rd${x === 12 ? ' r12' : ''}">รอบ ${x} เดือน</span>`).join('');
+
+let DATA = {items: [], topics: []}, year = '', open = new Set(), openF = new Set();
 const params = new URLSearchParams(location.search);
+const canEdit = () => !!(window.SaweeStaff && SaweeStaff.user && SaweeStaff.has && SaweeStaff.has('ita'));
+const driveId = u => (String(u).match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{20,})/) || [])[1];
+const previewUrl = u => { const id = driveId(u); if (id) return 'https://drive.google.com/file/d/' + id + '/preview'; if (/\.pdf(\?|#|$)/i.test(u)) return u; return ''; };
+
+function topicsFor(y) {
+  const tps = DATA.topics.filter(t => t.year === y);
+  if (!tps.length && +y >= 2569) return MOIT.map(m => ({year: y, code: m[0], name: m[2], group: m[1]}));
+  return tps;
+}
 
 function render() {
-  const q = $('q').value.trim().toLowerCase();
-  const tps = DATA.topics.filter(t => t.year === year);
+  const q = $('q').value.trim().toLowerCase(), edit = canEdit();
+  const tps = topicsFor(year);
   const names = Object.fromEntries(tps.map(t => [t.code, t]));
   const items = DATA.items.filter(i => i.year === year);
   const by = {};
@@ -103,46 +202,122 @@ function render() {
   const shown = codes.filter(hit);
   const nDocs = shown.reduce((s, c) => s + (by[c] || []).length, 0), nEmpty = shown.filter(c => !by[c]).length;
   $('sum').textContent = codes.length ? `ปีงบประมาณ ${year} · ${shown.length} หัวข้อ · ${nDocs} เอกสาร` + (nEmpty ? ` · ยังไม่มีเอกสาร ${nEmpty} หัวข้อ` : '') : '';
+  const useGuide = +year >= 2569;
   let grp = null, html = '';
   shown.forEach(c => {
-    const t = names[c] || {}, list = by[c] || [];
-    if ((t.group || '') !== grp) { grp = t.group || ''; if (grp) html += `<h2 class="ind">${esc(grp)}</h2>`; }
-    let g = '', rows = '';
+    const t = names[c] || {}, g = useGuide ? GUIDE[c] : null;
+    const list = (by[c] || []).slice().sort((a, b) => (qn(a.period) - qn(b.period)) || String(a.date).localeCompare(String(b.date)));
+    const group = t.group || g?.group || '';
+    if (group !== grp) { grp = group; if (grp) html += `<h2 class="ind">${esc(grp)}</h2>`; }
+    let pg = null, rows = '';
     list.forEach(i => {
       const k = [i.period, i.group].filter(Boolean).join(' · ');
-      if (k !== g) { g = k; if (k) rows += `<div class="grp">${esc(k)}</div>`; }
+      if (k !== pg) { pg = k; if (k) { const n = qn(i.period); rows += `<div class="grp">${esc(k)}${n < 9 ? ` <small style="color:var(--soft);font-weight:400">(${QN[n]})</small> <span class="rd${n > 2 ? ' r12' : ''}">รอบ ${n > 2 ? 12 : 6} เดือน</span>` : ''}</div>`; } }
       const mock = /^\[ตัวอย่าง\]/.test(i.title), title = esc(i.title.replace(/^\[ตัวอย่าง\]\s*/, ''));
-      rows += i.url ? `<a class="file" href="${esc(i.url)}" target="_blank" rel="noopener">${icon}<span class="ft">${title}${mock ? ' <em class="mk">ตัวอย่าง</em>' : ''}</span><span class="fd">${thDate(i.date)}</span></a>`
-                    : `<div class="file nolink">${icon}<span class="ft">${title} <em class="mk">${mock ? 'ตัวอย่าง' : 'รอไฟล์'}</em></span><span class="fd">${thDate(i.date)}</span></div>`;
+      const pv = i.url ? previewUrl(i.url) : '', fo = openF.has(i.id);
+      const del = edit && !mock ? `<button class="del" data-del="${esc(i.id)}" title="ลบ">ลบ</button>` : '';
+      if (!i.url) rows += `<div class="file"><div class="frow" style="cursor:default">${icon}<span class="ft">${title} <em class="mk">${mock ? 'ตัวอย่าง' : 'รอไฟล์'}</em></span><span class="fd">${thDate(i.date)}${del}</span></div></div>`;
+      else if (pv) rows += `<div class="file${fo ? ' open' : ''}" data-f="${esc(i.id)}"><div class="frow" role="button" tabindex="0" aria-expanded="${fo}">${icon}<span class="ft">${title}${mock ? ' <em class="mk">ตัวอย่าง</em>' : ''}<span class="arr">▾</span></span><span class="fd">${thDate(i.date)}${del}</span></div>` +
+        `<div class="pv">${fo ? `<iframe src="${esc(pv)}" loading="lazy" title="${title}" allow="autoplay"></iframe>` : ''}<div class="pa"><a href="${esc(i.url)}" target="_blank" rel="noopener">เปิดในแท็บใหม่ ↗</a></div></div></div>`;
+      else rows += `<div class="file"><a class="frow" href="${esc(i.url)}" target="_blank" rel="noopener">${icon}<span class="ft">${title} ↗</span><span class="fd">${thDate(i.date)}${del}</span></a></div>`;
     });
     if (!list.length) rows = '<p class="none">ยังไม่มีเอกสารเผยแพร่ในหัวข้อนี้</p>';
+    const guide = g ? `<details class="guide"${edit ? ' open' : ''}><summary>เอกสารที่ต้องเผยแพร่ ${rdTag(g.r)}</summary><ol>${g.docs.map(d => `<li>${d}</li>`).join('')}</ol><div class="src">สรุปจากคู่มือการประเมิน MOPH ITA 2569 · รอบ 6 เดือน = ไตรมาส 1–2 · รอบ 12 เดือน = ไตรมาส 3–4</div></details>` : '';
     const isOpen = q || open.has(c);
-    html += `<section class="topic${isOpen ? ' open' : ''}${list.length ? '' : ' nodoc'}" data-c="${esc(c)}"><button aria-expanded="${!!isOpen}"><span class="code">${esc(c)}</span><span class="tname">${esc(t.name || 'ตัวชี้วัด ' + c)}</span><span class="cnt">${list.length ? list.length + ' ไฟล์' : 'ยังไม่มี'}</span></button><div class="body">${rows}</div></section>`;
+    html += `<section class="topic${isOpen ? ' open' : ''}${list.length ? '' : ' nodoc'}" data-c="${esc(c)}"><button aria-expanded="${!!isOpen}"><span class="code">${esc(c)}</span><span class="tname">${esc(t.name || g?.name || 'ตัวชี้วัด ' + c)}${g ? `<small>${rdTag(g.r)}</small>` : ''}</span><span class="cnt">${list.length ? list.length + ' ไฟล์' : 'ยังไม่มี'}</span></button>` +
+      `<div class="body">${guide}${rows}${edit ? `<button class="up" data-up="${esc(c)}">＋ อัปโหลดไฟล์ ${esc(c)}</button>` : ''}</div></section>`;
   });
   $('list').innerHTML = html || `<p class="empty">${q ? 'ไม่พบเอกสารที่ค้นหา' : 'ยังไม่มีข้อมูลในปีนี้'}</p>`;
 }
+function qn(p) { const m = String(p || '').match(/ไตรมาส\s*(\d)/); return m ? +m[1] : 9; }
 
 function years() {
-  const ys = [...new Set([...DATA.items.map(i => i.year), ...DATA.topics.map(t => t.year)])].sort().reverse();
-  if (!ys.includes(year)) year = ys.includes(params.get('y')) ? params.get('y') : ys[0] || '';
+  const ys = [...new Set([...DATA.items.map(i => i.year), ...DATA.topics.map(t => t.year), String(FY)])].filter(Boolean).sort().reverse();
+  if (!ys.includes(year)) year = ys.includes(params.get('y')) ? params.get('y') : (ys.includes(String(FY)) && (DATA.items.some(i => i.year === String(FY)) || canEdit()) ? String(FY) : ys.find(y => DATA.items.some(i => i.year === y)) || ys[0] || '');
   $('years').innerHTML = ys.map(y => `<button role="tab" aria-selected="${y === year}" class="${y === year ? 'on' : ''}" data-y="${y}">ปี ${y}</button>`).join('');
 }
+function adminBar() {
+  const e = canEdit(), b = $('adminbar');
+  b.classList.toggle('hidden', !e);
+  if (e) b.innerHTML = `✎ โหมดแก้ไข ITA (${esc(SaweeStaff.user.name || SaweeStaff.user.username)}) · เปิดหัวข้อแล้วกด <b>อัปโหลดไฟล์</b> · ไฟล์เก็บใน Google Drive แยก ปีงบประมาณ / MOIT / ไตรมาส`;
+}
 
-$('years').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; year = b.dataset.y; open.clear(); years(); render(); });
-$('list').addEventListener('click', e => { const b = e.target.closest('.topic>button'); if (!b) return; const c = b.parentNode.dataset.c; open.has(c) ? open.delete(c) : open.add(c); render(); });
+$('years').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; year = b.dataset.y; open.clear(); openF.clear(); years(); render(); });
+$('list').addEventListener('click', e => {
+  const d = e.target.closest('[data-del]'); if (d) { e.preventDefault(); e.stopPropagation(); return delItem(d.dataset.del); }
+  const u = e.target.closest('[data-up]'); if (u) return openUp(u.dataset.up);
+  const fr = e.target.closest('.file[data-f] .frow'); if (fr) { const id = fr.parentNode.dataset.f; openF.has(id) ? openF.delete(id) : openF.add(id); return render(); }
+  const b = e.target.closest('.topic>button'); if (!b) return; const c = b.parentNode.dataset.c; open.has(c) ? open.delete(c) : open.add(c); render();
+});
+$('list').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.frow[role=button]')) e.target.click(); });
 $('q').addEventListener('input', render);
 
-(async () => {
-  try {
-    const r = await fetch(API || 'ita-data.json', {cache: 'no-store'});
-    DATA = await r.json();
-  } catch (e) {
-    try { DATA = await (await fetch('ita-data.json')).json(); } catch (e2) { $('sum').textContent = 'โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่'; return; }
-  }
+async function load() {
+  try { const r = await fetch(API || 'ita-data.json', {cache: 'no-store'}); DATA = await r.json(); }
+  catch (e) { try { DATA = await (await fetch('ita-data.json')).json(); } catch (e2) { $('sum').textContent = 'โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่'; return; } }
+  DATA.items ||= []; DATA.topics ||= [];
   years(); render();
-})();
 }
+async function post(o) {
+  const r = await fetch(API, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({token: SaweeStaff.token}, o))});
+  return r.json();
+}
+async function delItem(id) {
+  const it = DATA.items.find(i => String(i.id) === String(id)); if (!it) return;
+  if (!confirm('ลบเอกสาร "' + it.title + '" ?\n(ไฟล์ที่อัปโหลดผ่านหน้านี้จะถูกย้ายไปถังขยะของ Drive กู้คืนได้ภายใน 30 วัน)')) return;
+  try { const j = await post({action: 'delete', id}); if (!j.ok) return toast(j.error || 'ลบไม่สำเร็จ'); toast('ลบแล้ว'); await load(); } catch (e) { toast('เชื่อมต่อไม่สำเร็จ'); }
+}
+
+/* ---------- upload ---------- */
+let UP = {code: '', file: null};
+function openUp(code) {
+  UP = {code, file: null};
+  const g = GUIDE[code];
+  $('upT').textContent = 'อัปโหลดเอกสาร ' + code;
+  $('upSub').textContent = 'ปีงบประมาณ ' + year + ' · ' + (topicsFor(year).find(t => t.code === code)?.name || g?.name || '');
+  const dq = String(year) === String(FY) ? CURQ : 1;
+  $('upQ').innerHTML = [1,2,3,4].map(n => `<label><input type="radio" name="upq" value="${n}"${n === dq ? ' checked' : ''}>ไตรมาส ${n}<small>${QN[n]} · รอบ ${n > 2 ? 12 : 6} ด.</small></label>`).join('');
+  $('upFile').value = ''; $('upTitle').value = ''; $('upFname').textContent = 'PDF แนะนำ · ไม่เกิน 25 MB';
+  $('upMsg').textContent = ''; $('upMsg').className = 'msg'; $('upGo').disabled = false; $('upGo').textContent = 'อัปโหลด';
+  $('ovUp').classList.add('on');
+}
+function closeUp() { if (!$('upGo').disabled) $('ovUp').classList.remove('on'); }
+function pick(f) {
+  if (!f) return;
+  if (f.size > 25 * 1024 * 1024) { $('upMsg').textContent = 'ไฟล์ใหญ่เกิน 25 MB'; $('upMsg').className = 'msg err'; return; }
+  UP.file = f; $('upFname').textContent = f.name + ' · ' + (f.size / 1048576).toFixed(1) + ' MB';
+  if (!$('upTitle').value) $('upTitle').value = f.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ');
+  $('upMsg').textContent = '';
+}
+$('upDrop').onclick = () => $('upFile').click();
+$('upDrop').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('upFile').click(); } };
+$('upFile').onchange = e => pick(e.target.files[0]);
+['dragover','dragenter'].forEach(t => $('upDrop').addEventListener(t, e => { e.preventDefault(); $('upDrop').classList.add('on'); }));
+['dragleave','drop'].forEach(t => $('upDrop').addEventListener(t, e => { e.preventDefault(); $('upDrop').classList.remove('on'); }));
+$('upDrop').addEventListener('drop', e => pick(e.dataTransfer.files[0]));
+const b64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(f); });
+$('upGo').onclick = async () => {
+  const m = $('upMsg'), btn = $('upGo');
+  const q = document.querySelector('input[name=upq]:checked')?.value, title = $('upTitle').value.trim();
+  if (!UP.file) { m.textContent = 'กรุณาเลือกไฟล์'; m.className = 'msg err'; return; }
+  if (!title) { m.textContent = 'กรุณาใส่ชื่อเอกสาร'; m.className = 'msg err'; return; }
+  btn.disabled = true; btn.textContent = 'กำลังอัปโหลด…'; m.textContent = 'กำลังส่งไฟล์ขึ้น Google Drive อาจใช้เวลาสักครู่'; m.className = 'msg';
+  try {
+    const data = await b64(UP.file);
+    const j = await post({action: 'upload', year, code: UP.code, quarter: +q, title, name: UP.file.name, mime: UP.file.type || 'application/octet-stream', data});
+    if (!j.ok) { m.textContent = j.error || 'อัปโหลดไม่สำเร็จ'; m.className = 'msg err'; btn.disabled = false; btn.textContent = 'อัปโหลด'; return; }
+    btn.textContent = 'อัปโหลด'; btn.disabled = false; $('ovUp').classList.remove('on');
+    open.add(UP.code); toast('อัปโหลดแล้ว · เก็บใน ' + year + ' / ' + UP.code + ' / ไตรมาส ' + q);
+    await load();
+  } catch (e) { m.textContent = 'เชื่อมต่อไม่สำเร็จ กรุณาลองใหม่'; m.className = 'msg err'; btn.disabled = false; btn.textContent = 'อัปโหลด'; }
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeUp(); });
+
+document.addEventListener('DOMContentLoaded', () => {
+  load();
+  if (window.SaweeStaff) SaweeStaff.on(() => { adminBar(); if (DATA.items.length || DATA.topics.length) { years(); render(); } });
+});
 </script>
-<script src="sawee-staff.js"></script>
+<script src="sawee-staff.js?v=3"></script>
 </body>
 </html>
