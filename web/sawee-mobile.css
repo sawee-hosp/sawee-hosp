@@ -89,3 +89,10 @@ iframe { max-width: 100%; }
 h1, h2, h3, .contentheading, .componentheading, .moduletable h3, .moduletable_menu h3, aside h3, #main h2 {
   font-family: 'Trirong', Georgia, serif !important; font-weight: 700 !important; letter-spacing: 0 !important;
 }
+
+/* v6: กล่องสถิติผู้เข้าชม (Module Class Suffix: -ms1 sawee-stat) → "ผู้เข้าชม xxxxx ครั้ง" บรรทัดเดียว */
+div.sawee-stat ul,ul.sawee-stat{list-style:none !important;margin:0 !important;padding:8px 10px !important;text-align:center}
+ul.sawee-stat li{list-style:none !important;background:none !important;padding:0 !important;margin:0 !important;font-size:15px;color:#0b2a5b}
+ul.sawee-stat li strong{display:none !important}
+ul.sawee-stat li::before{content:"ผู้เข้าชม "}
+ul.sawee-stat li::after{content:" ครั้ง"}
