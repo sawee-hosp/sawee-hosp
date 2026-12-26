@@ -3,14 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>ระบบเอกสาร Sawee Docs</title>
-<meta name="theme-color" content="#4f46e5">
+<title>พิมพ์ใบลา และ พตส. · โรงพยาบาลสวี</title>
+<meta name="theme-color" content="#0b2a5b">
 <meta name="application-name" content="Sawee Docs">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sawee Docs">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Ctext x='32' y='43' font-family='Arial' font-weight='bold' font-size='30' text-anchor='middle' fill='white'%3ESD%3C/text%3E%3C/svg%3E">
 <link rel="icon" href="favicon.ico" sizes="any">
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&family=Sarabun:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&family=Sarabun:wght@300;400;500;700&family=Trirong:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../web/sawee-header.css?v=1">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
 <style>
@@ -29,10 +30,10 @@
   font-display:block
 }
 :root{
-  --primary:#4f46e5;--primary-light:#818cf8;--primary-dark:#3730a3;
+  --primary:#1565c0;--primary-light:#64b5f6;--primary-dark:#0b2a5b;
   --success:#059669;--success-light:#34d399;
   --warning:#d97706;--warning-light:#fbbf24;
-  --danger:#dc2626;--bg:#f1f5f9;--card:#fff;
+  --danger:#dc2626;--bg:#f5f8fc;--card:#fff;
   --text:#1e293b;--text-light:#64748b;--text-muted:#94a3b8;
   --border:#e2e8f0;
   --shadow:0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06);
@@ -261,6 +262,44 @@ button:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
   .landing-header h1{font-size:24px}
   .submenu-card{width:100%;padding:24px}
 }
+.landing-page{background:var(--bg);padding:22px 16px 30px;min-height:0}
+#page-landing{min-height:100vh;background:var(--bg)}
+.menu-title{font-family:Trirong,serif;color:var(--primary-dark);font-size:19px;align-self:flex-start;max-width:600px;width:100%;margin:18px auto 10px}
+.card-text h3{font-family:Trirong,serif;color:var(--primary-dark);font-size:18px}
+.app-header{background:linear-gradient(140deg,#071c38,#0d3566 55%,#1857a3);border-bottom:3px solid #e6b54a;color:#fff}
+.app-header h1{color:#fff;font-family:Trirong,serif;font-size:19px}
+.app-header .btn-outline{border:1px solid rgba(255,255,255,.5);color:#fff;background:rgba(255,255,255,.08)}
+.app-header .btn-outline:hover{background:rgba(255,255,255,.22);color:#fff;transform:none}
+/* account */
+.acct{max-width:600px;width:100%;background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow)}
+.acct h2{font:700 18px Trirong,serif;color:var(--primary-dark);margin-bottom:4px}
+.acct p{color:var(--text-light);font-size:13.5px;line-height:1.6}
+.acct .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.acct .alt{margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);font-size:13px;color:var(--text-light)}
+.acct .alt a{color:var(--primary);font-weight:600;text-decoration:none;margin:0 4px}
+.acct.on{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.acct .av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:21px;flex:none}
+.acct .who{flex:1;min-width:0}.acct .who b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis}
+.acct .who small{color:var(--text-light)}
+.mpill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:4px 6px 4px 12px;font-size:12.5px;max-width:100%}
+.mpill b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
+.mpill button{background:#fff;color:var(--primary-dark);padding:3px 10px;font-size:12px;border-radius:999px;font-weight:600}
+/* auth modal */
+.auth-tabs{display:flex;gap:4px;background:#eef3fa;border-radius:12px;padding:4px;margin:4px 0 14px}
+.auth-tabs button{flex:1;background:none;color:var(--text-light);padding:9px 6px;font-size:13.5px;font-weight:600;border-radius:9px;flex-direction:column;gap:0;line-height:1.25}
+.auth-tabs button small{font-size:11px;font-weight:400;opacity:.85}
+.auth-tabs button.on{background:#fff;color:var(--primary-dark);box-shadow:0 1px 4px rgba(11,42,91,.15)}
+.auth-note{background:#eef5ff;border:1px solid #cfe0f7;color:#0b2a5b;border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:12px}
+.pwbox{position:relative}.pwbox input{padding-right:58px}
+.pwbox .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;color:var(--primary);padding:4px 8px;font-size:12px}
+.remember{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--text-light);margin:4px 0 10px;cursor:pointer}
+.remember input{width:auto;accent-color:var(--primary)}
+.auth-links{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:12px}
+.auth-links a{color:var(--primary);text-decoration:none;font-weight:600}
+details.pd{font-size:12.5px;color:var(--text-light);margin-top:10px}details.pd summary{cursor:pointer;color:var(--primary)}
+.big{width:100%;padding:12px;font-size:15px;font-weight:600}
+#lbl-user-info,#lv-user-info{display:none}
+.ghost-box{background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:14px;font-size:13.5px;line-height:1.7}
 </style>
 </head>
 
@@ -284,112 +323,125 @@ button:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
 </div>
 
 <div id="modal-auth" class="modal-overlay">
-  <div class="modal-box" style="max-width:560px;text-align:left;max-height:90vh;overflow-y:auto">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <b style="font-family:'Prompt',sans-serif" id="auth-title">เลือกโหมดบันทึก</b>
-      <button style="background:#e2e8f0;color:#334155;padding:2px 10px" onclick="closeAuth()">✕</button>
+  <div class="modal-box" style="max-width:480px;text-align:left;max-height:92vh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <b style="font:700 19px Trirong,serif;color:var(--primary-dark)" id="auth-title">เข้าใช้งาน</b>
+      <button style="background:#eef3fa;color:#334155;padding:4px 11px" onclick="closeAuth()" aria-label="ปิด">✕</button>
+    </div>
+    <div class="auth-tabs" role="tablist">
+      <button data-at="cloud" onclick="authTab('cloud')">เข้าสู่ระบบ<small>บันทึกออนไลน์</small></button>
+      <button data-at="local" onclick="authTab('local')">ในเครื่องนี้<small>ไม่ต้องสมัคร</small></button>
+      <button data-at="ghost" onclick="authTab('ghost')">ไม่บันทึก<small>พิมพ์ครั้งเดียว</small></button>
     </div>
 
-    <div id="panel-local">
-      <p class="mode-desc"><b>โหมด บันทึกในเครื่อง</b> บันทึกประวัติไว้ในเครื่องส่วนตัว เมื่อย้ายเครื่องจะไม่มีข้อมูล ถ้าล้างเครื่องข้อมูลจะหาย</p>
-      <div class="warn-box">⚠ ข้อมูลของทุกชื่ออยู่ <b>เฉพาะในเครื่องนี้เท่านั้น</b> ไม่ขึ้นเซิร์ฟเวอร์ เปลี่ยนเครื่อง ใช้เบราว์เซอร์อื่น หรือล้างข้อมูลเบราว์เซอร์ ข้อมูลจะหาย และหากลืมรหัสผ่านจะกู้คืนไม่ได้</div>
-      <label class="consent-row">
-        <input type="checkbox" id="chk-cookie" style="width:auto;accent-color:var(--warning)">
-        อนุญาตให้เว็บนี้เก็บข้อมูลในเบราว์เซอร์ของเครื่องนี้ (localStorage / cookie) เพื่อจดจำประวัติของฉัน
-      </label>
-      <div id="local-users-list" style="margin:10px 0"></div>
-      <div class="form-row">
+    <div id="panel-cloud">
+      <div id="cloud-login-box">
+        <p class="hint" style="margin:0 0 10px">ข้อมูลของท่านจะถูกเก็บไว้ ใช้ต่อได้ทุกเครื่องเมื่อเข้าสู่ระบบ</p>
         <div class="form-group">
-          <label>ชื่อ (1 เครื่องมีได้หลายชื่อ)</label>
-          <input type="text" id="local-username" placeholder="พิมพ์ชื่อ เช่น สมชาย" autocomplete="off">
+          <label>Email</label>
+          <input type="email" id="login-email" placeholder="name@example.com" autocomplete="username" inputmode="email">
         </div>
         <div class="form-group">
           <label>รหัสผ่าน</label>
-          <input type="password" id="local-password" placeholder="รหัสผ่านของชื่อนี้" autocomplete="off" onkeydown="if(event.key==='Enter')enterLocalMode()">
+          <div class="pwbox"><input type="password" id="login-password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doCloudLogin()"><button type="button" class="eye" onclick="togglePw('login-password',this)">แสดง</button></div>
         </div>
-      </div>
-      <p class="hint" id="local-hint">ชื่อใหม่: รหัสผ่านที่พิมพ์จะถูกตั้งเป็นรหัสผ่านของชื่อนั้น ชื่อเดิม: ใส่รหัสผ่านที่เคยตั้ง</p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px">
-        <button class="btn-primary" style="background:var(--warning)" onclick="enterLocalMode()">เข้าใช้งาน</button>
-        <button class="btn-outline" style="border-color:var(--danger);color:var(--danger)" onclick="deleteLocalUser()">ลืมรหัสผ่าน / ลบชื่อนี้</button>
-        <button class="btn-outline" style="border-color:var(--danger);color:var(--danger)" onclick="clearLocalData()">🗑 ล้างข้อมูลทั้งเครื่อง</button>
-      </div>
-    </div>
-
-    <div id="panel-cloud" class="hidden">
-      <p class="mode-desc"><b>โหมด login</b> เก็บในคลาวด์ ดึงข้อมูลออนไลน์ได้จากทุกที่ ใช้ Email + รหัสผ่านเข้าสู่ระบบ และต้องอนุญาต PDPA</p>
-      <div class="pdpa-box">
-        <h3>นโยบายความเป็นส่วนตัว (PDPA)</h3>
-        <p>ระบบนี้จัดทำขึ้นเพื่ออำนวยความสะดวกในการพิมพ์เอกสารสำหรับเจ้าหน้าที่ รพ.สวี (ใบขอรับเงินค่าตอบแทนเบี้ยเลี้ยงเหมาจ่าย และใบลา)</p>
-        <p><b>ข้อมูลที่เก็บรวบรวม:</b> Email, ชื่อ-นามสกุล, ตำแหน่ง, ประวัติการปฏิบัติงาน, ข้อมูลวันลาและใบลา, จำนวนเงินค่าตอบแทน (รหัสผ่านเก็บเป็นค่าแฮช ไม่เก็บข้อความจริง)</p>
-        <p><b>วัตถุประสงค์:</b> เพื่อจัดทำเอกสารดังกล่าวเท่านั้น</p>
-        <p><b>การจัดเก็บ:</b> ข้อมูลจัดเก็บใน Google Sheets ที่มีการจำกัดสิทธิ์การเข้าถึง ผู้ใช้สามารถขอลบข้อมูลได้ตลอดเวลา</p>
-        <p><b>ระบบไม่บันทึกเอกสาร PDF ของท่านเลย</b> — เอกสารถูกสร้างในเบราว์เซอร์ของท่านเท่านั้น</p>
-        <p><b>ความปลอดภัย:</b> กรุณาเก็บรักษา Email และรหัสผ่านไว้เป็นความลับ</p>
-      </div>
-      <label class="consent-row">
-        <input type="checkbox" id="chk-pdpa" style="width:auto;accent-color:var(--primary)">
-        ข้าพเจ้ายอมรับนโยบายความเป็นส่วนตัว (PDPA)
-      </label>
-
-      <div id="cloud-login-box">
-        <div class="form-row">
-          <div class="form-group">
-            <label>Email <span class="required-mark">*</span></label>
-            <input type="email" id="login-email" placeholder="*******@********.**.**" autocomplete="username">
-          </div>
-          <div class="form-group">
-            <label>รหัสผ่าน <span class="required-mark">*</span></label>
-            <input type="password" id="login-password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doCloudLogin()">
-          </div>
-        </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-          <button class="btn-primary" id="btn-login" disabled onclick="doCloudLogin()" style="background:#0ea5e9">เข้าสู่ระบบ</button>
-          <a href="#" onclick="cloudView('reset');return false" style="color:#0ea5e9;font-size:13px">ลืมรหัสผ่าน?</a>
-          <a href="#" onclick="cloudView('register');return false" style="color:var(--success);font-size:13px">ลงทะเบียนใหม่</a>
+        <label class="remember"><input type="checkbox" id="chk-remember" checked> จำการเข้าสู่ระบบในเครื่องนี้</label>
+        <button class="btn-primary big" id="btn-login" onclick="doCloudLogin()">เข้าสู่ระบบ</button>
+        <div class="auth-links">
+          <a href="#" onclick="cloudView('register');return false">ยังไม่มีบัญชี? สมัครใช้งาน</a>
+          <a href="#" onclick="cloudView('reset');return false">ลืมรหัสผ่าน</a>
         </div>
       </div>
 
       <div id="cloud-register-box" class="hidden">
+        <p class="hint" style="margin:0 0 10px">สมัครด้วย Email ของท่าน (1 Email ต่อ 1 บัญชี)</p>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="reg-email" placeholder="name@example.com" autocomplete="username" inputmode="email">
+        </div>
         <div class="form-row">
           <div class="form-group">
-            <label>Email <span class="required-mark">*</span></label>
-            <input type="email" id="reg-email" placeholder="1 Email ต่อ 1 บัญชี" autocomplete="username">
+            <label>ตั้งรหัสผ่าน</label>
+            <div class="pwbox"><input type="password" id="reg-password" autocomplete="new-password" placeholder="อย่างน้อย 6 ตัว"><button type="button" class="eye" onclick="togglePw('reg-password',this)">แสดง</button></div>
           </div>
           <div class="form-group">
-            <label>ตั้งรหัสผ่าน <span class="required-mark">*</span></label>
-            <input type="password" id="reg-password" autocomplete="new-password">
+            <label>ยืนยันรหัสผ่าน</label>
+            <input type="password" id="reg-password2" autocomplete="new-password" onkeydown="if(event.key==='Enter')doCloudRegister()">
           </div>
         </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-          <button class="btn-success" id="btn-reg" disabled onclick="doCloudRegister()">ลงทะเบียน</button>
-          <a href="#" onclick="cloudView('login');return false" style="font-size:13px">← กลับไปเข้าสู่ระบบ</a>
-        </div>
+        <label class="consent-row">
+          <input type="checkbox" id="chk-pdpa" style="width:auto;accent-color:var(--primary)">
+          <span>ยอมรับ<a href="#" onclick="$('pdpa-detail').open=true;return false" style="color:var(--primary)">นโยบายความเป็นส่วนตัว (PDPA)</a></span>
+        </label>
+        <details class="pd" id="pdpa-detail"><summary>อ่านนโยบายความเป็นส่วนตัว</summary>
+          <div class="pdpa-box" style="margin:8px 0 0">
+            <p>ระบบนี้จัดทำขึ้นเพื่ออำนวยความสะดวกในการพิมพ์เอกสารสำหรับเจ้าหน้าที่ รพ.สวี (ใบขอรับเงินค่าตอบแทนเบี้ยเลี้ยงเหมาจ่าย และใบลา)</p>
+            <p><b>ข้อมูลที่เก็บรวบรวม:</b> Email, ชื่อ-นามสกุล, ตำแหน่ง, ประวัติการปฏิบัติงาน, ข้อมูลวันลาและใบลา, จำนวนเงินค่าตอบแทน (รหัสผ่านเก็บเป็นค่าแฮช ไม่เก็บข้อความจริง)</p>
+            <p><b>วัตถุประสงค์:</b> เพื่อจัดทำเอกสารดังกล่าวเท่านั้น</p>
+            <p><b>การจัดเก็บ:</b> ข้อมูลจัดเก็บใน Google Sheets ที่มีการจำกัดสิทธิ์การเข้าถึง ผู้ใช้สามารถขอลบข้อมูลได้ตลอดเวลา</p>
+            <p><b>ระบบไม่บันทึกเอกสาร PDF ของท่านเลย</b> — เอกสารถูกสร้างในเบราว์เซอร์ของท่านเท่านั้น</p>
+            <p><b>ความปลอดภัย:</b> กรุณาเก็บรักษา Email และรหัสผ่านไว้เป็นความลับ</p>
+          </div>
+        </details>
+        <button class="btn-success big" id="btn-reg" style="margin-top:12px" onclick="doCloudRegister()">สมัครและเข้าสู่ระบบ</button>
+        <div class="auth-links"><a href="#" onclick="cloudView('login');return false">← มีบัญชีแล้ว เข้าสู่ระบบ</a></div>
       </div>
 
       <div id="cloud-reset-box" class="hidden">
+        <p class="hint" style="margin:0 0 10px">ระบบจะส่งรหัสยืนยัน 6 หลักไปที่ Email ที่สมัครไว้</p>
         <div class="form-group">
-          <label>Email ที่ลงทะเบียนไว้</label>
-          <input type="email" id="rst-email" placeholder="*******@********.**.**">
+          <label>Email ที่สมัครไว้</label>
+          <input type="email" id="rst-email" placeholder="name@example.com" inputmode="email">
         </div>
-        <button class="btn-primary" id="btn-rst-send" disabled onclick="doResetRequest()" style="background:#8b5cf6">ส่งรหัสยืนยันไปที่ Email</button>
+        <button class="btn-primary big" id="btn-rst-send" onclick="doResetRequest()">ส่งรหัสยืนยันไปที่ Email</button>
         <div id="rst-step2" class="hidden" style="margin-top:12px">
           <div class="form-row">
             <div class="form-group">
-              <label>รหัสยืนยัน 6 หลัก (จาก Email)</label>
-              <input type="text" id="rst-code" inputmode="numeric" autocomplete="one-time-code">
+              <label>รหัสยืนยัน 6 หลัก</label>
+              <input type="text" id="rst-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
             </div>
             <div class="form-group">
               <label>รหัสผ่านใหม่</label>
-              <input type="password" id="rst-password" autocomplete="new-password">
+              <input type="password" id="rst-password" autocomplete="new-password" placeholder="อย่างน้อย 6 ตัว">
             </div>
           </div>
-          <button class="btn-success" onclick="doResetConfirm()">ตั้งรหัสผ่านใหม่</button>
+          <button class="btn-success big" onclick="doResetConfirm()">ตั้งรหัสผ่านใหม่</button>
         </div>
-        <div style="margin-top:10px">
-          <a href="#" onclick="cloudView('login');return false" style="font-size:13px">← กลับไปเข้าสู่ระบบ</a>
+        <div class="auth-links"><a href="#" onclick="cloudView('login');return false">← กลับไปเข้าสู่ระบบ</a></div>
+      </div>
+    </div>
+
+    <div id="panel-local" class="hidden">
+      <div class="warn-box">ข้อมูลเก็บไว้ <b>เฉพาะในเบราว์เซอร์ของเครื่องนี้</b> — เปลี่ยนเครื่อง เปลี่ยนเบราว์เซอร์ หรือล้างประวัติ ข้อมูลจะหาย และถ้าลืมรหัสผ่านจะกู้คืนไม่ได้ เหมาะกับเครื่องส่วนตัวเท่านั้น</div>
+      <div id="local-users-list" style="margin:10px 0"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>ชื่อผู้ใช้ในเครื่องนี้</label>
+          <input type="text" id="local-username" placeholder="เช่น สมชาย" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label>รหัสผ่าน</label>
+          <input type="password" id="local-password" placeholder="รหัสของชื่อนี้" autocomplete="off" onkeydown="if(event.key==='Enter')enterLocalMode()">
         </div>
       </div>
+      <p class="hint" id="local-hint" style="margin-top:0">ชื่อใหม่ = ตั้งรหัสผ่านใหม่ได้เลย · ชื่อเดิม = ใส่รหัสที่เคยตั้ง</p>
+      <label class="consent-row">
+        <input type="checkbox" id="chk-cookie" style="width:auto;accent-color:var(--warning)">
+        อนุญาตให้เก็บข้อมูลในเบราว์เซอร์ของเครื่องนี้
+      </label>
+      <button class="btn-primary big" style="background:var(--warning)" onclick="enterLocalMode()">เข้าใช้งานในเครื่องนี้</button>
+      <details class="pd"><summary>จัดการข้อมูลในเครื่อง</summary>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <button class="btn-outline btn-sm" style="border-color:var(--danger);color:var(--danger)" onclick="deleteLocalUser()">ลืมรหัส / ลบชื่อนี้</button>
+          <button class="btn-outline btn-sm" style="border-color:var(--danger);color:var(--danger)" onclick="clearLocalData()">ล้างข้อมูลทั้งเครื่อง</button>
+        </div>
+      </details>
+    </div>
+
+    <div id="panel-ghost" class="hidden">
+      <div class="ghost-box">กรอกข้อมูลแล้วพิมพ์ได้ทันที <b>ไม่ต้องสมัคร และไม่มีการบันทึกใด ๆ</b><br>ปิดหน้านี้แล้วข้อมูลจะหายไป ครั้งหน้าต้องกรอกใหม่ทั้งหมด</div>
+      <button class="big" style="background:#334155;margin-top:12px" onclick="chooseGhost()">เริ่มพิมพ์โดยไม่บันทึก</button>
+      <p class="hint">ภายหลังถ้าต้องการเก็บข้อมูล กด “เข้าสู่ระบบ” ที่หัวหน้าได้ ข้อมูลที่กรอกค้างไว้จะถูกย้ายเข้าบัญชีให้</p>
     </div>
   </div>
 </div>
@@ -397,14 +449,13 @@ button:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
 <div id="save-indicator" class="save-indicator hidden"></div>
 
 <!-- LANDING -->
-<div id="page-landing" class="landing-page">
-  <div class="landing-header">
-    <h1>ระบบเอกสาร Sawee Docs</h1>
-    <p>โรงพยาบาลสวี จังหวัดชุมพร</p>
-  </div>
+<div id="page-landing">
+<header class="sh"><div class="sh-in"><div class="sh-t"><h1>พิมพ์ใบลา และ พตส.</h1><p>ระบบเอกสารสำหรับเจ้าหน้าที่ โรงพยาบาลสวี</p></div></div></header>
+<div class="landing-page">
+  <div class="acct" id="acct"></div>
   <div class="menu-title">เลือกเอกสารที่ต้องการพิมพ์</div>
   <div class="submenu-cards" id="menu-cards">
-    <div class="submenu-card" onclick="openPts()">
+    <div class="submenu-card" onclick="go(openPts)">
       <div class="icon-circle" style="background:linear-gradient(135deg,#4f46e5,#7c3aed)">
         <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
@@ -434,13 +485,13 @@ button:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
         <span class="card-stat" data-stat="leave_sick,leave_personal,leave_vacation"></span>
       </div>
       <div class="leave-kinds hidden" id="leave-kinds">
-        <button onclick="openLeavePage('leave','ลาป่วย')">ลาป่วย <small class="card-stat" data-stat="leave_sick"></small></button>
-        <button onclick="openLeavePage('leave','ลากิจ')">ลากิจ <small class="card-stat" data-stat="leave_personal"></small></button>
-        <button onclick="openLeavePage('leave','ลาพักผ่อน')">ลาพักผ่อน <small class="card-stat" data-stat="leave_vacation"></small></button>
+        <button onclick="go(()=>openLeavePage('leave','ลาป่วย'))">ลาป่วย <small class="card-stat" data-stat="leave_sick"></small></button>
+        <button onclick="go(()=>openLeavePage('leave','ลากิจ'))">ลากิจ <small class="card-stat" data-stat="leave_personal"></small></button>
+        <button onclick="go(()=>openLeavePage('leave','ลาพักผ่อน'))">ลาพักผ่อน <small class="card-stat" data-stat="leave_vacation"></small></button>
       </div>
     </div>
 
-    <div class="submenu-card" onclick="openLeavePage('cancel')">
+    <div class="submenu-card" onclick="go(()=>openLeavePage('cancel'))">
       <div class="icon-circle" style="background:linear-gradient(135deg,#dc2626,#f97316)">
         <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2">
           <circle cx="12" cy="12" r="10"/>
@@ -453,6 +504,7 @@ button:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
     </div>
   </div>
   <button class="btn-install" id="btn-install" onclick="installApp()">ติดตั้งไว้ในเครื่อง</button>
+</div>
 </div>
 
 <!-- LEAVE PAGE -->
@@ -817,6 +869,8 @@ let _saveTimer=null;
 let _flashTimer=null;
 let _dashInit=false;
 let _snap=null;
+let _after=null;
+const SESS_KEY='ptsd_session';
 
 const $=id=>document.getElementById(id);
 const gv=id=>($(id)?.value||'').trim();
@@ -836,7 +890,7 @@ function showConfirm(msg,cb){
   $('confirm-yes').onclick=()=>{closeConfirm();cb();};
 }
 function closeConfirm(){$('modal-confirm').classList.remove('active');}
-function closeAuth(){$('modal-auth').classList.remove('active');}
+function closeAuth(){$('modal-auth').classList.remove('active');_after=null;}
 
 // NAVIGATION
 const PAGES=['page-landing','page-dashboard','page-leave'];
@@ -846,6 +900,11 @@ function showPage(id){
   if(id==='page-dashboard'||id==='page-leave')window.scrollTo(0,0);
 }
 function openPts(){setupDashboard();}
+// ต้องเลือกวิธีใช้งานก่อน (ค่าเริ่มต้น = เข้าสู่ระบบ)
+function go(fn){
+  if(S.mode)return fn();
+  openAuth('cloud');_after=fn;
+}
 function toggleLeaveMenu(){$('leave-kinds').classList.toggle('hidden');}
 function backToPts(){
   if(_dashInit){
@@ -1038,7 +1097,6 @@ function pdpaAllowed(){
   return true;
 }
 async function doCloudLogin(){
-  if(!pdpaAllowed())return;
   const email=gv('login-email'),password=$('login-password').value;
   if(!email||!password)return showAlert('กรุณากรอก Email และรหัสผ่าน');
   const btn=$('btn-login');
@@ -1054,25 +1112,28 @@ async function doCloudLogin(){
     S.email=email.toLowerCase();S.token=res.token||'';
     setStorageData(res.data);
     S.activeProfileId=S.profiles[0]?.id||null;
-    $('login-password').value='';finishEnter();
-  }catch(e){showAlert('เชื่อมต่อล้มเหลว: '+e.message);}
-  finally{btn.disabled=!$('chk-pdpa').checked;btn.textContent='เข้าสู่ระบบ';}
+    $('login-password').value='';saveSession($('chk-remember').checked);finishEnter();
+  }catch(e){showAlert('เชื่อมต่อล้มเหลว กรุณาลองใหม่อีกครั้ง');}
+  finally{btn.disabled=false;btn.textContent='เข้าสู่ระบบ';}
 }
 async function doCloudRegister(){
   if(!pdpaAllowed())return;
   const email=gv('reg-email'),password=$('reg-password').value;
   if(!email||!password)return showAlert('กรุณากรอก Email และตั้งรหัสผ่าน');
-  const btn=$('btn-reg');btn.disabled=true;
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return showAlert('รูปแบบ Email ไม่ถูกต้อง');
+  if(password.length<6)return showAlert('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร');
+  if(password!==$('reg-password2').value)return showAlert('ยืนยันรหัสผ่านไม่ตรงกัน');
+  const btn=$('btn-reg');btn.disabled=true;btn.innerHTML='<span class="spinner"></span> กำลังสมัคร...';
   try{
     const res=await gasCall('register',{email,password});
-    if(!res.ok)return showAlert(res.error||'ลงทะเบียนล้มเหลว');
-    sv('login-email',email);sv('login-password','');sv('reg-password','');
-    cloudView('login');showAlert('ลงทะเบียนสำเร็จ! กรุณาเข้าสู่ระบบ');
-  }catch(e){showAlert('ลงทะเบียนล้มเหลว: '+e.message);}
-  finally{btn.disabled=!$('chk-pdpa').checked;}
+    if(!res.ok)return showAlert(res.error||'สมัครไม่สำเร็จ');
+    sv('reg-password','');sv('reg-password2','');
+    sv('login-email',email);sv('login-password',password);
+    cloudView('login');await doCloudLogin();
+  }catch(e){showAlert('สมัครไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');}
+  finally{btn.disabled=false;btn.textContent='สมัครและเข้าสู่ระบบ';}
 }
 async function doResetRequest(){
-  if(!pdpaAllowed())return;
   const email=gv('rst-email');
   if(!email)return showAlert('กรุณากรอก Email');
   try{
@@ -1083,9 +1144,9 @@ async function doResetRequest(){
   }catch(e){showAlert('เกิดข้อผิดพลาด: '+e.message);}
 }
 async function doResetConfirm(){
-  if(!pdpaAllowed())return;
   const email=gv('rst-email'),code=gv('rst-code'),password=$('rst-password').value;
   if(!email||!code||!password)return showAlert('กรุณากรอกรหัสยืนยันและรหัสผ่านใหม่');
+  if(password.length<6)return showAlert('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร');
   try{
     const res=await gasCall('resetConfirm',{email,code,password});
     if(!res.ok)return showAlert(res.error||'ตั้งรหัสผ่านไม่สำเร็จ');
@@ -1093,33 +1154,78 @@ async function doResetConfirm(){
     cloudView('login');showAlert('ตั้งรหัสผ่านใหม่เรียบร้อย กรุณาเข้าสู่ระบบ');
   }catch(e){showAlert('เกิดข้อผิดพลาด: '+e.message);}
 }
-function modeLabel(){
-  return {ghost:['ล่องหน'],local:['โหมด บันทึกในเครื่อง'],cloud:['โหมด login']}[S.mode]||[''];
-}
+const MODE_NAME={cloud:'เข้าสู่ระบบ',local:'บันทึกในเครื่องนี้',ghost:'ไม่บันทึก'};
+function modeLabel(){return [MODE_NAME[S.mode]||''];}
 function userText(){return S.mode==='cloud'?S.email:S.mode==='local'?S.username:'';}
+function saveSession(remember){
+  try{
+    sessionStorage.removeItem(SESS_KEY);localStorage.removeItem(SESS_KEY);
+    const v=JSON.stringify({e:S.email,t:S.token,u:S.username});
+    (remember?localStorage:sessionStorage).setItem(SESS_KEY,v);
+  }catch(e){}
+}
+function clearSession(){try{sessionStorage.removeItem(SESS_KEY);localStorage.removeItem(SESS_KEY);}catch(e){}}
+async function restoreSession(){
+  let ss=null;
+  try{ss=JSON.parse(sessionStorage.getItem(SESS_KEY)||localStorage.getItem(SESS_KEY)||'null');}catch(e){}
+  if(!ss||!ss.e||!ss.t)return false;
+  renderAcct('loading');
+  try{
+    const res=await gasCall('load',{email:ss.e,token:ss.t});
+    if(!res.ok){clearSession();return false;}
+    S=initialState();S.mode='cloud';S.email=ss.e;S.token=ss.t;S.username=ss.u||ss.e;
+    setStorageData(res.data);S.activeProfileId=S.profiles[0]?.id||null;
+    if(!S.profiles.length)ensureProfile();
+    applyModeUI();return true;
+  }catch(e){return false;}
+}
 function doLogout(){
-  clearTimeout(_saveTimer);_saveTimer=null;
+  clearTimeout(_saveTimer);_saveTimer=null;clearSession();
   S=initialState();clearForm();_dashInit=false;showPage('page-landing');
+}
+function logoutNow(){
+  const m=S.mode;
+  if(m==='cloud'&&_saveTimer){clearTimeout(_saveTimer);_saveTimer=null;saveAllData();}
+  doLogout();renderModeTabs();
+  flashSave(m==='ghost'?'ออกจากโหมดไม่บันทึกแล้ว':'ออกจากระบบแล้ว','#334155');
 }
 function toGhost(){
   const onLeave=!$('page-leave').classList.contains('hidden'),tab=LV.tab;
   doLogout();enterGhostMode();
   if(onLeave)openLeavePage(tab);else setupDashboard();
 }
-const MODE_TABS=[
-  ['ghost','ล่องหน','พิมพ์โดยไม่บันทึกประวัติใดๆ ต้องพิมพ์ข้อมูลใหม่ทุกครั้ง'],
-  ['local','โหมด บันทึกในเครื่อง','บันทึกประวัติไว้ในเครื่องส่วนตัว'],
-  ['cloud','โหมด login','ดึงข้อมูลออนไลน์ได้จากทุกที่ ต้องสมัคร email และอนุญาต PDPA']
-];
+const MODE_ICON={cloud:'☁',local:'💻',ghost:'🖨'};
+function pillHTML(){
+  if(!S.mode)return '<button class="btn-outline" style="padding:5px 12px;font-size:12px" onclick="openAuth(\'cloud\')">เข้าสู่ระบบ</button>';
+  const who=S.mode==='ghost'?'ไม่บันทึกข้อมูล':esc(userText());
+  const act=S.mode==='ghost'
+    ?'<button onclick="openAuth(\'cloud\')" title="เข้าสู่ระบบเพื่อเก็บข้อมูลที่กรอกไว้">เข้าสู่ระบบ</button>'
+    :'<button onclick="logoutNow()">ออกจากระบบ</button>';
+  return '<span class="mpill" title="'+esc(MODE_NAME[S.mode])+'">'+MODE_ICON[S.mode]+' <b>'+who+'</b>'+act+'</span>';
+}
 function renderModeTabs(){
-  document.querySelectorAll('.mode-tabs-hdr').forEach(el=>{
-    el.innerHTML='';
-    MODE_TABS.forEach(t=>{
-      const b=document.createElement('button');
-      b.textContent=t[1];b.title=t[2];b.className=(t[0]===S.mode?'active ':'')+t[0];
-      b.onclick=()=>clickModeTab(t[0]);el.appendChild(b);
-    });
-  });
+  document.querySelectorAll('.mode-tabs-hdr').forEach(el=>{el.innerHTML=pillHTML();});
+  renderAcct();
+}
+function renderAcct(state){
+  const el=$('acct');if(!el)return;
+  if(state==='loading'){el.className='acct';el.innerHTML='<p><span class="spinner" style="border-color:#cbd5e1;border-top-color:#1565c0"></span> กำลังเข้าสู่ระบบ...</p>';return;}
+  if(!S.mode){
+    el.className='acct';
+    el.innerHTML='<h2>เข้าสู่ระบบก่อนใช้งาน</h2>'+
+      '<p>ระบบจะจำข้อมูลส่วนตัว วันปฏิบัติงาน และใบลาไว้ให้ ครั้งต่อไปไม่ต้องกรอกใหม่ ใช้ได้ทุกเครื่อง</p>'+
+      '<div class="row"><button class="btn-primary" onclick="openAuth(\'cloud\')">เข้าสู่ระบบ</button>'+
+      '<button class="btn-outline" onclick="openAuth(\'cloud\');cloudView(\'register\')">สมัครใช้งาน</button></div>'+
+      '<div class="alt">ไม่อยากสมัคร? <a href="#" onclick="openAuth(\'local\');return false">บันทึกในเครื่องนี้</a>·<a href="#" onclick="openAuth(\'ghost\');return false">พิมพ์ครั้งเดียว ไม่บันทึก</a></div>';
+    return;
+  }
+  const c={cloud:['#e3f0ff','บันทึกออนไลน์ ใช้ได้ทุกเครื่อง'],local:['#fff4dc','บันทึกเฉพาะในเครื่องนี้'],ghost:['#eef1f5','ไม่บันทึกข้อมูล — ปิดหน้าแล้วข้อมูลหาย']}[S.mode];
+  el.className='acct on';
+  el.innerHTML='<div class="av" style="background:'+c[0]+'">'+MODE_ICON[S.mode]+'</div>'+
+    '<div class="who"><b>'+(S.mode==='ghost'?'ใช้งานแบบไม่บันทึก':esc(userText()))+'</b><small>'+c[1]+'</small></div>'+
+    (S.mode==='ghost'
+      ?'<button class="btn-primary" onclick="openAuth(\'cloud\')">เข้าสู่ระบบ</button>'
+      :'<button class="btn-outline" onclick="logoutNow()">ออกจากระบบ</button>');
 }
 function takeSnapshot(){
   if(S.mode!=='ghost')return null;
@@ -1128,17 +1234,34 @@ function takeSnapshot(){
     cancels:S.leaveCancels.slice(),hist:S.printHistory.slice()
   };
 }
-function clickModeTab(m){
-  if(m===S.mode)return;
-  if(m==='ghost')return toGhost();
+function openAuth(tab){
+  _after=null;
   _snap=takeSnapshot();
-  $('panel-local').classList.toggle('hidden',m!=='local');
-  $('panel-cloud').classList.toggle('hidden',m!=='cloud');
-  $('auth-title').textContent=m==='local'?'ใช้โหมด บันทึกในเครื่อง':'ใช้โหมด login';
-  if(m==='local'){
-    renderLocalUsers();$('chk-cookie').checked=lsGet('sd_consent')==='1';
-  }
+  authTab(tab||'cloud');
+  if(tab==='cloud'||!tab)cloudView('login');
   $('modal-auth').classList.add('active');
+  setTimeout(()=>{const f=tab==='local'?$('local-username'):tab==='ghost'?null:$('login-email');if(f&&!f.value)f.focus();},50);
+}
+function clickModeTab(m){openAuth(m);}
+function authTab(t){
+  document.querySelectorAll('.auth-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.at===t));
+  ['cloud','local','ghost'].forEach(k=>$('panel-'+k).classList.toggle('hidden',k!==t));
+  $('auth-title').textContent=t==='cloud'?'เข้าใช้งาน':t==='local'?'บันทึกในเครื่องนี้':'พิมพ์ครั้งเดียว';
+  if(t==='local'){renderLocalUsers();$('chk-cookie').checked=lsGet('sd_consent')==='1';}
+}
+function chooseGhost(){
+  const f=_after;_after=null;
+  $('modal-auth').classList.remove('active');
+  const onLanding=!$('page-landing').classList.contains('hidden');
+  if(f||onLanding){
+    if(S.mode!=='ghost'){if(S.mode)doLogout();enterGhostMode();}
+    applyModeUI();if(f)f();
+    flashSave('ใช้งานแบบไม่บันทึก','#334155');return;
+  }
+  if(S.mode!=='ghost')toGhost();
+}
+function togglePw(id,btn){
+  const i=$(id);const show=i.type==='password';i.type=show?'text':'password';btn.textContent=show?'ซ่อน':'แสดง';
 }
 function finishEnter(){
   const sn=_snap;_snap=null;
@@ -1155,8 +1278,10 @@ function finishEnter(){
   }
   if(!S.activeProfileId&&S.profiles.length)S.activeProfileId=S.profiles[0].id;
   if(!S.profiles.length)ensureProfile();
-  closeAuth();_dashInit=false;applyModeUI();
-  flashSave('เข้าสู่ '+modeLabel()[0]+' แล้ว','#059669');
+  const after=_after;_after=null;
+  $('modal-auth').classList.remove('active');_dashInit=false;applyModeUI();
+  flashSave(S.mode==='cloud'?'เข้าสู่ระบบแล้ว':'เข้าใช้งานในเครื่องนี้แล้ว','#059669');
+  if(after)after();
 }
 function applyModeUI(){
   renderModeTabs();
@@ -1984,10 +2109,10 @@ async function doSendEmail(){
 })();
 
 // STATS / INSTALL
-const STAT_MODES=[['ghost','ล่องหน'],['local','บันทึกในเครื่อง'],['cloud','login']];
+const STAT_MODES=[['ghost','ไม่บันทึก'],['local','ในเครื่อง'],['cloud','เข้าสู่ระบบ']];
 let _statSrv=null,_dip=null;
 function localStats(){try{return JSON.parse(lsGet('sd_stats')||'{}');}catch(e){return {};}}
-function refreshLanding(){updateCardStats();}
+function refreshLanding(){updateCardStats();renderAcct();}
 function updateCardStats(){
   const st=_statSrv||localStats();
   document.querySelectorAll('[data-stat]').forEach(el=>{
@@ -2645,9 +2770,6 @@ async function doPrintLeave(){
 }
 
 // INIT
-$('chk-pdpa').addEventListener('change',function(){
-  ['btn-login','btn-reg','btn-rst-send'].forEach(id=>$(id).disabled=!this.checked);
-});
 $('chk-cookie').addEventListener('change',function(){
   try{
     if(this.checked)localStorage.setItem('sd_consent','1');
@@ -2656,6 +2778,7 @@ $('chk-cookie').addEventListener('change',function(){
 });
 window.addEventListener('DOMContentLoaded',()=>{
   preloadTHFont();loadStat();refreshLanding();renderModeTabs();
+  restoreSession().then(ok=>{if(!ok)renderAcct();});
   if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone){
     $('btn-install').classList.add('hidden');
   }
