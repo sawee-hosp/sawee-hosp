@@ -96,3 +96,6 @@ ul.sawee-stat li{list-style:none !important;background:none !important;padding:0
 ul.sawee-stat li strong{display:none !important}
 ul.sawee-stat li::before{content:"ผู้เข้าชม "}
 ul.sawee-stat li::after{content:" ครั้ง"}
+
+/* v7: ซ่อนหัวข้อซ้ำของหน้า Wrapper — ใส่ Page Class Suffix ของเมนูเป็น "-ms1 notitle" */
+.notitle > h2,.notitle > .componentheading{display:none !important}
