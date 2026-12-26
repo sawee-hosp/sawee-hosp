@@ -146,7 +146,7 @@ input:focus,select:focus{border-color:var(--blue)}
   <div class="bld">
    <div class="box">
     <h2>เทมเพลตสไลด์ 16:9</h2><p class="hint">ได้ 6 แบบ: ปก · หัวข้อ · เนื้อหา · 2 คอลัมน์ · รูปภาพ · ขอบคุณ — ข้อความแก้ไขได้ใน PowerPoint / Google Slides</p>
-    <label>ธีม</label><div class="seg" id="slTheme"><button data-v="geo" class="on">เรขาคณิต</button><button data-v="navy">น้ำเงิน</button><button data-v="sky">ฟ้าขาว</button><button data-v="gold">น้ำเงิน-ทอง</button></div>
+    <label>ธีม</label><div class="seg" id="slTheme"><button data-v="photo" class="on">ภาพโรงพยาบาล</button><button data-v="geo">เรขาคณิต</button><button data-v="navy">น้ำเงิน</button><button data-v="sky">ฟ้าขาว</button><button data-v="gold">น้ำเงิน-ทอง</button></div>
     <label>ฟอนต์หัวเรื่อง</label><div class="seg" id="slFontH"><button data-v="Prompt" class="on">Prompt</button><button data-v="Kanit">Kanit</button><button data-v="Trirong">Trirong</button></div>
     <label>โลโก้</label><div class="seg" id="slLogo"><button data-v="sawee-logo.png" class="on">โรงพยาบาล</button><button data-v="sawee-logo50.png">50 ปี</button><button data-v="both">ทั้งสอง</button></div>
     <label>ชื่อเรื่อง</label><input id="slT" value="หัวข้อการนำเสนอ">
@@ -219,17 +219,18 @@ async function renderLH(cv){await fontsReady;HEAD=lhFont();const W=cv.width,H=cv
  x.clearRect(0,0,W,H);x.fillStyle='#fff';x.fillRect(0,0,W,H);
  const t1=$('lh1').value,t2=$('lh2').value,t3=$('lh3').value,ft=$('lhF').value;
  let head=0,foot=110*k,dark=false,lx=70*k,ly=0,lh=0;
- if(st==='geo'){head=210*k;geo(x,W-170*k,40*k,330*k,k,{seed:11,clip:[0,0,W,head+40*k]});x.fillStyle=grad(x,0,0,W*.6,0,[[0,C.navy],[1,'rgba(21,101,192,0)']]);x.fillRect(0,head,W*.6,4*k);ly=45*k;lh=120*k}
+ if(st==='geo'){head=210*k;geo(x,W-170*k,40*k,330*k,k,{seed:11,clip:[0,0,W,head+40*k]});x.fillStyle=grad(x,0,0,W*.6,0,[[0,C.navy],[1,'rgba(21,101,192,0)']]);x.fillRect(0,head,W*.6,4*k);ly=30*k;lh=152*k}
  else if(st==='wave'){head=230*k;x.fillStyle=grad(x,0,0,W,head,[[0,C.navy],[.65,C.blue],[1,'#5aa0e8']]);x.beginPath();x.moveTo(0,0);x.lineTo(W,0);x.lineTo(W,head*.72);x.bezierCurveTo(W*.7,head*1.05,W*.35,head*.55,0,head*.95);x.closePath();x.fill();
   geo(x,W-180*k,30*k,260*k,k,{seed:5,alpha:.35,cols:['#ffffff','#90caf9','#bbdefb'],clip:[0,0,W,head]});
   x.strokeStyle=C.gold;x.lineWidth=5*k;x.beginPath();x.moveTo(0,head*.95+12*k);x.bezierCurveTo(W*.35,head*.55+12*k,W*.7,head*1.05+12*k,W,head*.72+12*k);x.stroke();dark=true;ly=30*k;lh=125*k}
  else if(st==='band'){head=190*k;x.fillStyle=grad(x,0,0,W,0,[[0,C.navy],[1,C.blue]]);x.fillRect(0,0,W,22*k);x.fillStyle=C.gold;x.fillRect(0,22*k,W,5*k);ly=48*k;lh=110*k;x.strokeStyle='#d6e0ee';x.lineWidth=2*k;x.beginPath();x.moveTo(lx,head);x.lineTo(W-lx,head);x.stroke()}
  else if(st==='line'){head=200*k;ly=40*k;lh=120*k;x.fillStyle=C.navy;x.fillRect(lx,head-8*k,W-2*lx,5*k);x.fillStyle=C.gold;x.fillRect(lx,head+2*k,W-2*lx,2*k)}
  else if(st==='side'){head=180*k;x.fillStyle=grad(x,0,0,0,H,[[0,C.navy],[.6,C.blue],[1,'#5aa0e8']]);x.fillRect(0,0,34*k,H);x.fillStyle=C.gold;x.fillRect(34*k,0,6*k,H);lx=90*k;ly=45*k;lh=105*k}
- const L=await logoSet(lhLogo(),dark);const tx=drawLogos(x,L,lx,ly,lh,18*k)+30*k;
+ const L=await logoSet(lhLogo(),dark);const tx=drawLogos(x,L,lx,ly,lh,22*k)+34*k;
  const col=dark?'#fff':C.navy,col2=dark?'#d6e4f7':C.mute,maxW=W-tx-(st==='geo'?360:60)*k;
- const lines=[t1,t2,t3].filter(Boolean);const sizes=[50,26,22].map(v=>v*k);let y=ly+lh/2-(lines.length===1?-16*k:lines.length===2?0:18*k);
- lines.forEach((t,i)=>{const sz=fitText(x,t,maxW,(i?'400 {s}px Sarabun':'600 {s}px {f}'),sizes[i]);x.fillStyle=i?col2:col;x.textBaseline='alphabetic';x.fillText(t,tx,y);y+=sz*1.2+(i===0?6*k:0)});
+ const lines=[t1,t2,t3].filter(Boolean),cy=ly+lh/2,sz1=fitText(x,t1||' ',maxW,'600 {s}px {f}',52*k);
+ const bases=lines.length===1?[cy+sz1*.35]:lines.length===2?[cy-2*k,cy+36*k]:[cy-16*k,cy+20*k,cy+50*k];
+ lines.forEach((t,i)=>{if(i===0)fitText(x,t,maxW,'600 {s}px {f}',52*k);else fitText(x,t,maxW,'400 {s}px Sarabun',(i===1?26:22)*k);x.fillStyle=i?col2:col;x.textBaseline='alphabetic';x.fillText(t,tx,bases[i])});
  const fy=H-foot;
  if(st==='geo'){geo(x,80*k,H-10*k,240*k,k,{seed:3,alpha:.5,clip:[0,fy-60*k,W,foot+60*k]});x.fillStyle=grad(x,W*.35,0,W,0,[[0,'rgba(21,101,192,0)'],[1,C.blue]]);x.fillRect(W*.35,fy+18*k,W*.65-70*k,3*k);x.fillStyle=C.mute}
  else if(st==='wave'){x.fillStyle=grad(x,0,0,W,0,[[0,C.navy],[1,C.blue]]);x.beginPath();x.moveTo(0,H);x.lineTo(0,fy+50*k);x.bezierCurveTo(W*.3,fy+10*k,W*.65,fy+70*k,W,fy+30*k);x.lineTo(W,H);x.fill();x.fillStyle='#fff'}
@@ -259,52 +260,66 @@ $('lhDocx').onclick=async()=>{const m=$('lhMsg');m.textContent='กำลัง�
 const slTheme=seg('slTheme',drawSlides),slLogo=seg('slLogo',drawSlides),slFontH=seg('slFontH',v=>{const o=[...$('slF').options].find(o=>o.text===v);if(o)$('slF').value=v;drawSlides()});['slT','slS','slP'].forEach(i=>$(i).oninput=()=>{clearTimeout(drawSlides.t);drawSlides.t=setTimeout(drawSlides,300)});
 const KINDS=[['title','ปก'],['section','หัวข้อ'],['content','เนื้อหา'],['two','2 คอลัมน์'],['image','รูปภาพ'],['end','ขอบคุณ']];
 let CUR=0;
-function themeC(){const t=slTheme();return t==='sky'?{a:'#1565c0',b:'#5aa0e8',acc:'#0b2a5b',soft:'#e8f1fc'}:t==='gold'?{a:'#0b2a5b',b:'#163d7a',acc:'#c9a227',soft:'#fbf3df'}:{a:'#0b2a5b',b:'#1565c0',acc:'#c9a227',soft:'#e8f1fc',geo:t==='geo'}}
-async function renderSlide(cv,kind,text){await fontsReady;HEAD=slFontH();const W=cv.width,H=cv.height,x=cv.getContext('2d'),k=W/1600,T=themeC();
- x.clearRect(0,0,W,H);x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textBaseline='alphabetic';x.textAlign='left';
- const t=$('slT').value,s=$('slS').value,p=$('slP').value,LD=await logoSet(slLogo(),true),LL=await logoSet(slLogo(),false);
- const full=()=>{x.fillStyle=grad(x,0,0,W,H,[[0,T.a],[.7,T.b],[1,T.b]]);x.fillRect(0,0,W,H);
-  if(T.geo){geo(x,W*.86,H*.2,700*k,k*1.6,{seed:9,alpha:.55,cols:['#ffffff','#90caf9','#42a5f5','#bbdefb','#1e88e5']});geo(x,W*.05,H*.95,380*k,k*1.2,{seed:4,alpha:.35,cols:['#ffffff','#90caf9','#42a5f5']})}
-  else{x.globalAlpha=.07;x.fillStyle='#fff';x.beginPath();x.arc(W*.88,H*.1,380*k,0,7);x.fill();x.beginPath();x.arc(W*.05,H*1.05,300*k,0,7);x.fill();x.globalAlpha=1}};
- const topbar=()=>{if(T.geo){geo(x,W-160*k,20*k,320*k,k,{seed:13,clip:[0,0,W,150*k]});x.fillStyle=grad(x,0,0,W*.5,0,[[0,T.a],[1,'rgba(21,101,192,0)']]);x.fillRect(0,128*k,W*.5,5*k);drawLogos(x,LL,60*k,28*k,82*k,12*k)}
-  else{x.fillStyle=grad(x,0,0,W,0,[[0,T.a],[1,T.b]]);x.fillRect(0,0,W,120*k);x.fillStyle=T.acc;x.fillRect(0,120*k,W,6*k);drawLogos(x,LD,W-60*k-logoW(LD,80*k,14*k),20*k,80*k,14*k)}
-  x.fillStyle=T.soft;x.fillRect(0,H-46*k,W,46*k);x.fillStyle='#64748b';x.font=`400 ${20*k}px Sarabun`;x.fillText('โรงพยาบาลสวี · Sawee Hospital',60*k,H-16*k)};
- const titleX=T.geo?60*k+logoW(LL,82*k,12*k)+28*k:60*k,titleCol=T.geo?T.a:'#fff',titleY=T.geo?92*k:80*k;
- if(kind==='title'||kind==='end'){full();const LH=150*k,lw=logoW(LD,LH,26*k);
-  if(T.geo){/* จัดชิดซ้ายแบบ editorial */ drawLogos(x,LD,110*k,140*k,LH,26*k);x.fillStyle='#fff';x.font=`600 ${30*k}px ${HEAD}`;x.fillText('โรงพยาบาลสวี',110*k+lw+26*k,140*k+LH/2-4*k);x.fillStyle='#bcd3f2';x.font=`400 ${22*k}px Sarabun`;x.fillText('Sawee Hospital',110*k+lw+26*k,140*k+LH/2+30*k);
-   x.fillStyle=T.acc;x.fillRect(110*k,kind==='end'?560*k:470*k,110*k,6*k);
-   if(kind==='title'&&text){x.fillStyle='#fff';fitText(x,t,W*.62,'700 {s}px {f}',82*k);x.fillText(t,110*k,590*k);x.fillStyle='#d6e4f7';fitText(x,s,W*.62,'400 {s}px Sarabun',36*k);x.fillText(s,110*k,655*k);if(p){x.font=`400 ${28*k}px Sarabun`;x.fillText(p,110*k,720*k)}}
-   if(kind==='end'&&text){x.fillStyle='#fff';x.font=`700 ${100*k}px ${HEAD}`;x.fillText('ขอบคุณ',110*k,700*k);x.fillStyle='#d6e4f7';x.font=`400 ${32*k}px Sarabun`;x.fillText('Thank you',110*k,760*k)}}
-  else{drawLogos(x,LD,(W-lw)/2,kind==='end'?190*k:140*k,LH,26*k);x.fillStyle=T.acc;x.fillRect(W/2-60*k,kind==='end'?520*k:470*k,120*k,6*k);x.textAlign='center';
-   if(kind==='title'&&text){x.fillStyle='#fff';fitText(x,t,W-240*k,'700 {s}px {f}',82*k);x.fillText(t,W/2,600*k);x.fillStyle='#d6e4f7';fitText(x,s,W-240*k,'400 {s}px Sarabun',36*k);x.fillText(s,W/2,665*k);if(p){x.font=`400 ${28*k}px Sarabun`;x.fillText(p,W/2,730*k)}}
-   if(kind==='end'&&text){x.fillStyle='#fff';x.font=`700 ${96*k}px ${HEAD}`;x.fillText('ขอบคุณ',W/2,660*k);x.fillStyle='#d6e4f7';x.font=`400 ${32*k}px Sarabun`;x.fillText('Thank you',W/2,725*k)}x.textAlign='left'}}
- else if(kind==='section'){x.fillStyle=grad(x,0,0,W*.42,H,[[0,T.a],[1,T.b]]);x.fillRect(0,0,W*.42,H);
-  if(T.geo)geo(x,W*.3,H*.25,420*k,k*1.2,{seed:21,alpha:.45,cols:['#ffffff','#90caf9','#42a5f5'],clip:[0,0,W*.42,H]});else{x.fillStyle=T.acc;x.fillRect(W*.42,0,8*k,H)}
-  drawLogos(x,LD,60*k,60*k,100*k,14*k);if(text){x.fillStyle='#fff';x.font=`700 ${200*k}px ${HEAD}`;x.fillText('01',90*k,H*.72);x.fillStyle=T.a;fitText(x,'ชื่อหัวข้อ',W*.5,'700 {s}px {f}',76*k);x.fillText('ชื่อหัวข้อ',W*.48,H*.48);x.fillStyle='#64748b';x.font=`400 ${32*k}px Sarabun`;x.fillText('คำอธิบายสั้น ๆ ของหัวข้อนี้',W*.48,H*.48+70*k)}}
- else{topbar();
-  if(kind==='two')[60,830].forEach(cx=>{x.fillStyle=T.soft;x.beginPath();x.roundRect(cx*k,180*k,710*k,600*k,24*k);x.fill()});
-  if(kind==='image'){x.fillStyle=T.soft;x.beginPath();x.roundRect(60*k,170*k,980*k,620*k,24*k);x.fill()}
-  if(text){x.fillStyle=titleCol;fitText(x,'หัวข้อสไลด์',W*.6,'700 {s}px {f}',50*k);x.fillText('หัวข้อสไลด์',titleX,titleY);x.fillStyle='#1d2b3a';x.font=`400 ${32*k}px Sarabun`;
-   if(kind==='content')['ประเด็นที่ 1','ประเด็นที่ 2','ประเด็นที่ 3'].forEach((b,i)=>{x.fillStyle=T.geo?T.b:T.acc;x.beginPath();x.arc(84*k,232*k+i*80*k,9*k,0,7);x.fill();x.fillStyle='#1d2b3a';x.fillText(b,110*k,244*k+i*80*k)});
-   if(kind==='two')[60,830].forEach((cx,i)=>{x.fillStyle=T.a;x.font=`600 ${38*k}px ${HEAD}`;x.fillText(i?'หัวข้อขวา':'หัวข้อซ้าย',(cx+36)*k,250*k);x.fillStyle='#1d2b3a';x.font=`400 ${30*k}px Sarabun`;x.fillText('รายละเอียด',(cx+36)*k,310*k)});
-   if(kind==='image'){x.fillStyle='#94a3b8';x.font=`500 ${34*k}px Sarabun`;x.textAlign='center';x.fillText('วางรูปภาพที่นี่',550*k,490*k);x.textAlign='left';x.fillStyle='#1d2b3a';x.font=`400 ${30*k}px Sarabun`;x.fillText('คำอธิบายรูป',1080*k,230*k)}}}}
+function themeC(){const t=slTheme();return t==='sky'?{t,a:'#1565c0',b:'#5aa0e8',acc:'#0b2a5b',soft:'#e8f1fc'}:t==='gold'?{t,a:'#0b2a5b',b:'#163d7a',acc:'#c9a227',soft:'#fbf3df'}:{t,a:'#0b2a5b',b:'#1565c0',acc:t==='photo'?'#ffd34d':'#c9a227',soft:'#e8f1fc'}}
+/* วาดรูปแบบ cover ลงพื้นที่ (fx,fy = จุดโฟกัส 0..1) */
+function cover(x,im,X,Y,W,H,fx=.5,fy=.5){const s=Math.max(W/im.width,H/im.height),sw=W/s,sh=H/s;x.drawImage(im,(im.width-sw)*fx,(im.height-sh)*fy,sw,sh,X,Y,W,H)}
+/* กล่องข้อความใช้ร่วมกันทั้งพรีวิวและ PowerPoint (หน่วย px บนสไลด์กว้าง 1600) */
+function drawBoxes(x,B,k){B.forEach(b=>{x.textAlign=b.align||'left';x.textBaseline='alphabetic';const ax=b.align==='center'?b.x+b.w/2:b.align==='right'?b.x+b.w:b.x;
+ if(b.shadow){x.shadowColor='rgba(0,40,90,.35)';x.shadowBlur=14*k}
+ if(b.bul){x.font=`400 ${b.size*k}px Sarabun`;b.bul.forEach((t,i)=>{const y=(b.base+i*b.size*2)*k;x.fillStyle=b.dot||'#1565c0';x.beginPath();x.arc((b.x+10)*k,y-b.size*.33*k,b.size*.2*k,0,7);x.fill();x.fillStyle=b.color;x.fillText(t,(b.x+34)*k,y)})}
+ else{const f=(b.head?`${b.bold?700:600} {s}px {f}`:`${b.bold?600:400} {s}px Sarabun`);fitText(x,b.t,b.w*k,f,b.size*k);x.fillStyle=b.color;x.fillText(b.t,ax*k,b.base*k)}
+ x.shadowColor='transparent';x.shadowBlur=0});x.textAlign='left'}
+async function renderSlide(cv,kind,withText){await fontsReady;HEAD=slFontH();const W=cv.width,H=cv.height,x=cv.getContext('2d'),k=W/1600,T=themeC(),th=T.t;
+ x.clearRect(0,0,W,H);x.fillStyle='#fff';x.fillRect(0,0,W,H);
+ const t=$('slT').value||' ',s=$('slS').value||' ',p=$('slP').value||'ผู้นำเสนอ · วันที่',LD=await logoSet(slLogo(),true),LL=await logoSet(slLogo(),false);const B=[];
+ const N=(o)=>B.push(o);
+ const footer=()=>{x.fillStyle=T.soft;x.fillRect(0,H-46*k,W,46*k);x.fillStyle='#64748b';x.font=`400 ${19*k}px Sarabun`;x.fillText('โรงพยาบาลสวี · Sawee Hospital',60*k,H-16*k)};
+ const brandBlock=(L,X,Y,LH,dark)=>{const lw=drawLogos(x,L,X*k,Y*k,LH*k,26*k)/k-X;const tx=X+lw+30,cy=Y+LH/2;
+   x.fillStyle=dark?'#fff':T.a;x.font=`600 ${Math.round(LH*.27)*k}px ${HEAD}`;x.fillText('โรงพยาบาลสวี',tx*k,(cy-4)*k);x.fillStyle=dark?'#cfe0f7':'#64748b';x.font=`400 ${Math.round(LH*.15)*k}px Sarabun`;x.fillText('Sawee Hospital · จังหวัดชุมพร',tx*k,(cy+LH*.2)*k)};
+ let BG=null;if(th==='photo')BG=await img('ci-bg.jpg');
+ if(kind==='title'||kind==='end'){
+  if(th==='photo'){cover(x,BG,0,0,W,H,.2,.85);const g=grad(x,W*.45,0,W,0,[[0,'rgba(11,42,91,0)'],[1,'rgba(11,42,91,.35)']]);x.fillStyle=g;x.fillRect(0,0,W,H);
+   brandBlock(LD,880,70,120,true);x.fillStyle=T.acc;x.fillRect(880*k,(kind==='end'?400:300)*k,100*k,6*k);
+   if(kind==='title'){N({t,x:860,base:400,w:700,size:72,head:1,bold:1,color:'#ffffff',shadow:1});N({t:s,x:860,base:460,w:700,size:32,color:'#eaf3ff',shadow:1});N({t:p,x:860,base:515,w:700,size:24,color:'#eaf3ff',shadow:1})}
+   else{N({t:'ขอบคุณ',x:880,base:530,w:660,size:96,head:1,bold:1,color:'#ffffff',shadow:1});N({t:'Thank you',x:880,base:590,w:660,size:30,color:'#eaf3ff',shadow:1})}}
+  else{x.fillStyle=grad(x,0,0,W,H,[[0,T.a],[.7,T.b],[1,T.b]]);x.fillRect(0,0,W,H);
+   if(th==='geo'){geo(x,W*.86,H*.2,700*k,k*1.6,{seed:9,alpha:.55,cols:['#ffffff','#90caf9','#42a5f5','#bbdefb','#1e88e5']});geo(x,W*.05,H*.95,380*k,k*1.2,{seed:4,alpha:.35,cols:['#ffffff','#90caf9','#42a5f5']});
+    brandBlock(LD,110,120,190,true);x.fillStyle=T.acc;x.fillRect(110*k,(kind==='end'?520:440)*k,110*k,6*k);
+    if(kind==='title'){N({t,x:110,base:560,w:980,size:80,head:1,bold:1,color:'#ffffff'});N({t:s,x:110,base:625,w:980,size:34,color:'#d6e4f7'});N({t:p,x:110,base:685,w:980,size:26,color:'#d6e4f7'})}
+    else{N({t:'ขอบคุณ',x:110,base:660,w:900,size:100,head:1,bold:1,color:'#ffffff'});N({t:'Thank you',x:110,base:725,w:900,size:32,color:'#d6e4f7'})}}
+   else{x.globalAlpha=.07;x.fillStyle='#fff';x.beginPath();x.arc(W*.88,H*.1,380*k,0,7);x.fill();x.beginPath();x.arc(W*.05,H*1.05,300*k,0,7);x.fill();x.globalAlpha=1;
+    const LH=170,lw=logoW(LD,LH,26);drawLogos(x,LD,(1600-lw)/2*k,(kind==='end'?170:130)*k,LH*k,26*k);x.fillStyle=T.acc;x.fillRect((800-60)*k,(kind==='end'?500:450)*k,120*k,6*k);
+    if(kind==='title'){N({t,x:120,base:580,w:1360,size:80,head:1,bold:1,color:'#ffffff',align:'center'});N({t:s,x:120,base:645,w:1360,size:34,color:'#d6e4f7',align:'center'});N({t:p,x:120,base:705,w:1360,size:26,color:'#d6e4f7',align:'center'})}
+    else{N({t:'ขอบคุณ',x:120,base:640,w:1360,size:96,head:1,bold:1,color:'#ffffff',align:'center'});N({t:'Thank you',x:120,base:705,w:1360,size:32,color:'#d6e4f7',align:'center'})}}}}
+ else if(kind==='section'){const PW=W*.42;
+  if(th==='photo'){x.save();x.beginPath();x.rect(0,0,PW,H);x.clip();cover(x,BG,0,0,PW,H,.15,.75);x.restore();x.fillStyle=grad(x,0,0,0,H,[[0,'rgba(11,42,91,.15)'],[1,'rgba(11,42,91,.75)']]);x.fillRect(0,0,PW,H)}
+  else{x.fillStyle=grad(x,0,0,PW,H,[[0,T.a],[1,T.b]]);x.fillRect(0,0,PW,H);if(th==='geo')geo(x,W*.3,H*.25,420*k,k*1.2,{seed:21,alpha:.45,cols:['#ffffff','#90caf9','#42a5f5'],clip:[0,0,PW,H]})}
+  x.fillStyle=T.acc;x.fillRect(PW,0,7*k,H);drawLogos(x,LD,60*k,60*k,110*k,16*k);
+  N({t:'01',x:80,base:680,w:540,size:200,head:1,bold:1,color:'#ffffff',shadow:th==='photo'});N({t:'ชื่อหัวข้อ',x:770,base:420,w:760,size:76,head:1,bold:1,color:T.a});N({t:'คำอธิบายสั้น ๆ ของหัวข้อนี้',x:770,base:490,w:760,size:32,color:'#64748b'})}
+ else{ /* content / two / image */
+  let tX=60,tCol='#ffffff',LHh=90;
+  if(th==='photo'){x.save();x.beginPath();x.rect(0,0,W,150*k);x.clip();cover(x,BG,0,0,W,600*k,.6,.05);x.restore();x.fillStyle=grad(x,0,0,W,0,[[0,'rgba(11,42,91,.72)'],[.6,'rgba(21,101,192,.25)'],[1,'rgba(21,101,192,0)']]);x.fillRect(0,0,W,150*k);x.fillStyle=T.acc;x.fillRect(0,150*k,W,5*k);
+   const lw=drawLogos(x,LD,60*k,30*k,LHh*k,14*k)/k;tX=lw+32}
+  else if(th==='geo'){geo(x,W-160*k,20*k,320*k,k,{seed:13,clip:[0,0,W,150*k]});x.fillStyle=grad(x,0,0,W*.5,0,[[0,T.a],[1,'rgba(21,101,192,0)']]);x.fillRect(0,150*k,W*.5,5*k);const lw=drawLogos(x,LL,60*k,30*k,LHh*k,14*k)/k;tX=lw+32;tCol=T.a}
+  else{x.fillStyle=grad(x,0,0,W,0,[[0,T.a],[1,T.b]]);x.fillRect(0,0,W,150*k);x.fillStyle=T.acc;x.fillRect(0,150*k,W,6*k);const lw=logoW(LD,LHh,14);drawLogos(x,LD,(1540-lw)*k,30*k,LHh*k,14*k)}
+  footer();N({t:'หัวข้อสไลด์',x:tX,base:75+48*.36,w:1500-tX-(th==='geo'?320:th==='photo'?0:220),size:48,head:1,bold:1,color:tCol,shadow:th==='photo'});
+  if(kind==='content')N({bul:['ประเด็นที่ 1','ประเด็นที่ 2','ประเด็นที่ 3'],x:70,base:270,w:1400,size:32,color:'#1d2b3a',dot:th==='geo'||th==='photo'?T.b:T.acc});
+  if(kind==='two')[60,830].forEach((cx,i)=>{x.fillStyle=T.soft;x.beginPath();x.roundRect(cx*k,200*k,710*k,600*k,24*k);x.fill();N({t:i?'หัวข้อขวา':'หัวข้อซ้าย',x:cx+36,base:270,w:640,size:36,head:1,color:T.a});N({t:'รายละเอียด',x:cx+36,base:330,w:640,size:28,color:'#1d2b3a'})});
+  if(kind==='image'){x.fillStyle=T.soft;x.beginPath();x.roundRect(60*k,195*k,980*k,610*k,24*k);x.fill();N({t:'วางรูปภาพที่นี่',x:60,base:510,w:980,size:30,color:'#94a3b8',align:'center'});N({t:'คำอธิบายรูป',x:1080,base:250,w:460,size:28,color:'#1d2b3a'})}}
+ if(withText)drawBoxes(x,B,k);return B}
 async function drawSlides(){const th=$('slThumbs');if(!th.children.length)th.innerHTML=KINDS.map((k,i)=>'<canvas width="480" height="270" data-i="'+i+'" title="'+k[1]+'"></canvas>').join('');
  for(const c of th.children)await renderSlide(c,KINDS[+c.dataset.i][0],true);[...th.children].forEach((c,i)=>c.classList.toggle('on',i===CUR));await renderSlide($('slCv'),KINDS[CUR][0],true)}
 $('slThumbs').onclick=e=>{if(e.target.dataset.i){CUR=+e.target.dataset.i;drawSlides()}};
 $('slPng').onclick=async()=>dl(URL.createObjectURL(await canvasBlob($('slCv'))),'สไลด์-'+KINDS[CUR][1]+'.png');
 $('slPdf').onclick=async()=>{const m=$('slMsg');m.textContent='กำลังสร้าง PDF…';try{const J=(await lib('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js','jspdf')).jsPDF;const pdf=new J({orientation:'landscape',unit:'px',format:[1600,900]});const c=document.createElement('canvas');c.width=1600;c.height=900;
- for(let i=0;i<KINDS.length;i++){await renderSlide(c,KINDS[i][0],true);if(i)pdf.addPage([1600,900],'landscape');pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,1600,900)}pdf.save('เทมเพลตสไลด์-รพสวี.pdf');m.textContent='ดาวน์โหลดแล้ว'}catch(e){m.textContent=e.message}};
+ for(let i=0;i<KINDS.length;i++){await renderSlide(c,KINDS[i][0],true);if(i)pdf.addPage([1600,900],'landscape');pdf.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,1600,900)}pdf.save('เทมเพลตสไลด์-รพสวี.pdf');m.textContent='ดาวน์โหลดแล้ว'}catch(e){m.textContent=e.message}};
 $('slPptx').onclick=async()=>{const m=$('slMsg');m.textContent='กำลังสร้าง PowerPoint…';$('slPptx').disabled=true;
  try{const P=await lib('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js','PptxGenJS');const pp=new P();pp.layout='LAYOUT_WIDE';pp.title=$('slT').value;pp.company='โรงพยาบาลสวี';
-  const F=$('slF').value,T=themeC(),c=document.createElement('canvas');c.width=1920;c.height=1080;const bg=async k=>{await renderSlide(c,k,false);return c.toDataURL('image/png').replace(/^data:/,'')};
-  const bgSlide=async k=>{const sl=pp.addSlide();sl.addImage({data:await bg(k),x:0,y:0,w:13.333,h:7.5});return sl};const W=13.333,Hh=7.5,hex=v=>v.replace('#','');const tx=(sl,t,o)=>sl.addText(t,Object.assign({fontFace:F,margin:0},o));
-  let s=await bgSlide('title');const al=T.geo?'left':'center',X0=T.geo?.92:.8,WW=T.geo?8.6:W-1.6;tx(s,$('slT').value,{x:X0,y:4.45,w:WW,h:.9,fontSize:44,bold:true,color:'FFFFFF',align:al});tx(s,$('slS').value,{x:X0,y:5.35,w:WW,h:.5,fontSize:24,color:'D6E4F7',align:al});tx(s,$('slP').value||'ผู้นำเสนอ · วันที่',{x:X0,y:5.9,w:WW,h:.45,fontSize:18,color:'D6E4F7',align:al});
-  s=await bgSlide('section');tx(s,'01',{x:.6,y:3.9,w:4.5,h:1.6,fontSize:110,bold:true,color:'FFFFFF'});tx(s,'ชื่อหัวข้อ',{x:6.4,y:2.9,w:6.4,h:1,fontSize:44,bold:true,color:hex(T.a)});tx(s,'คำอธิบายสั้น ๆ ของหัวข้อนี้',{x:6.4,y:3.95,w:6.4,h:.6,fontSize:22,color:'64748B'});
-  const G=T.geo,hx=G?(60+logoW(await logoSet(slLogo(),false),82,12)+28)/1600*13.333:.5;const head=sl=>tx(sl,'หัวข้อสไลด์',{x:hx,y:G?.3:.15,w:8.5,h:.75,fontSize:30,bold:true,color:G?hex(T.a):'FFFFFF',valign:'middle',fontFace:$('slF').value});
-  s=await bgSlide('content');head(s);tx(s,[{text:'ประเด็นที่ 1',options:{bullet:true}},{text:'ประเด็นที่ 2',options:{bullet:true}},{text:'ประเด็นที่ 3',options:{bullet:true}}],{x:.6,y:1.4,w:12,h:5,fontSize:24,color:'1D2B3A',valign:'top',paraSpaceAfter:12});
-  s=await bgSlide('two');head(s);[[.75,'หัวข้อซ้าย'],[7.15,'หัวข้อขวา']].forEach(([x0,h])=>{tx(s,h,{x:x0,y:1.75,w:5.4,h:.6,fontSize:26,bold:true,color:hex(T.a)});tx(s,'รายละเอียด',{x:x0,y:2.45,w:5.4,h:3.8,fontSize:20,color:'1D2B3A',valign:'top'})});
-  s=await bgSlide('image');head(s);tx(s,'วางรูปภาพที่นี่ (Insert › Picture)',{x:.5,y:3.6,w:8.2,h:.5,fontSize:18,color:'94A3B8',align:'center'});tx(s,'คำอธิบายรูป',{x:9,y:1.6,w:3.9,h:4.5,fontSize:20,color:'1D2B3A',valign:'top'});
-  s=await bgSlide('end');tx(s,'ขอบคุณ',{x:T.geo?.92:.8,y:T.geo?5.05:4.65,w:T.geo?8:W-1.6,h:1,fontSize:54,bold:true,color:'FFFFFF',align:T.geo?'left':'center'});tx(s,'Thank you',{x:T.geo?.92:.8,y:T.geo?6.0:5.65,w:T.geo?8:W-1.6,h:.5,fontSize:22,color:'D6E4F7',align:T.geo?'left':'center'});
+  const F=$('slF').value,c=document.createElement('canvas');c.width=1920;c.height=1080;const hex=v=>String(v).replace('#','').toUpperCase(),IN=v=>v/120;
+  for(const [kind] of KINDS){const B=await renderSlide(c,kind,false);const sl=pp.addSlide();sl.addImage({data:c.toDataURL('image/jpeg',.9).replace(/^data:/,''),x:0,y:0,w:13.333,h:7.5});
+   B.forEach(b=>{const base={fontFace:F,margin:0,valign:'top',color:hex(b.color),fontSize:Math.round(b.size*.6),bold:!!b.bold||!!b.head&&b.size>40};
+    if(b.bul){sl.addText(b.bul.map(t=>({text:t,options:{bullet:true}})),Object.assign(base,{x:IN(b.x),y:IN(b.base-b.size*1.05),w:IN(b.w),h:IN(b.size*2*b.bul.length+20),paraSpaceAfter:Math.round(b.size*.6*.9)}))}
+    else sl.addText(b.t,Object.assign(base,{x:IN(b.x),y:IN(b.base-b.size*1.05),w:IN(b.w),h:IN(b.size*1.45),align:b.align||'left',fit:'shrink',wrap:false,shadow:b.shadow?{type:'outer',color:'00285A',opacity:.35,blur:6,offset:1,angle:90}:undefined}))})}
   await pp.writeFile({fileName:'เทมเพลตสไลด์-รพสวี.pptx'});m.textContent='ดาวน์โหลดแล้ว · คัดลอกสไลด์ที่ต้องการแล้วแก้ข้อความได้เลย'}
  catch(e){console.error(e);m.textContent='สร้างไม่สำเร็จ: '+e.message}$('slPptx').disabled=false};
 </script>
