@@ -288,13 +288,13 @@ function logout(){TOK='';USER=null;EDIT=false;sessionStorage.removeItem('dept_to
 $('bAdm').onclick=()=>{
   if(EDIT){EDIT=false;return render()}
   if(canEdit()){EDIT=true;return render()}
-  $('mbox').innerHTML='<h2>เข้าสู่ระบบเจ้าหน้าที่</h2><div class="hint">ใช้บัญชีเดียวกับระบบรับเรื่องร้องเรียน · แก้ไขได้เฉพาะหน่วยงานที่ได้รับสิทธิ์</div>'+
+  $('mbox').innerHTML='<h2>เข้าสู่ระบบเจ้าหน้าที่</h2>'+
    '<label>ชื่อผู้ใช้</label><input id="lU" autocomplete="username"><label>รหัสผ่าน</label><input id="lP" type="password" autocomplete="current-password">'+
    '<div class="row"><button class="btn" id="lGo">เข้าสู่ระบบ</button><button class="btn alt" id="lCx">ยกเลิก</button></div><div class="msg" id="lMsg"></div>';
   openM();$('lU').focus();$('lCx').onclick=closeM;
   const go=async()=>{$('lGo').disabled=true;const r=await post({action:'login',username:$('lU').value.trim(),password:$('lP').value});$('lGo').disabled=false;
     if(!r.ok)return msg('lMsg',r);TOK=r.token;USER=r.user;sessionStorage.setItem('dept_tok',TOK);sessionStorage.setItem('dept_user',JSON.stringify(USER));
-    if(!canEdit())return msg('lMsg',{ok:false,err:'บัญชีนี้ไม่มีสิทธิ์แก้ไขหน่วยงาน "'+D.name+'"'});closeM();EDIT=true;render()};
+    if(!canEdit())return msg('lMsg',{ok:false,err:'บัญชีนี้ไม่มีสิทธิ์แก้ไขหน้านี้'});closeM();EDIT=true;render()};
   $('lGo').onclick=go;$('lP').onkeydown=e=>{if(e.key==='Enter')go()};
 };
 
