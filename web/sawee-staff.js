@@ -6,7 +6,7 @@
  */
 (function () {
   const API = 'https://script.google.com/macros/s/AKfycbxiWhyIpHCDJEpqmBheRkdirF6KvMUs72AVNfEDQ8u03Q2m-1FBoILkYF-LsQIkeMTTEA/exec';
-  const PN = { news: 'ประกาศ', ita: 'ITA', gallery: 'แกลลอรี่', dept: 'หน้าหน่วยงาน', feedback: 'เรื่องร้องเรียน' };
+  const PN = { news: 'ประกาศ', ita: 'ITA', gallery: 'แกลลอรี่', dept: 'หน้าหน่วยงาน', feedback: 'เรื่องร้องเรียน', room: 'จองห้องประชุม' };
   const RN = { super: 'ผู้ดูแลสูงสุด', exec: 'ผู้บริหาร', dept: 'หน่วยงาน', staff: 'เจ้าหน้าที่' };
   const TTL = 6 * 3600 * 1000 - 60000;
   const LS = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } };
