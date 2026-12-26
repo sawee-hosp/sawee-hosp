@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>เครือข่ายบริการสุขภาพ อำเภอสวี · โรงพยาบาลสวี</title>
-<meta name="description" content="แผนที่และข้อมูลติดต่อ รพ.สต. 16 แห่งในเครือข่ายบริการสุขภาพอำเภอสวี จังหวัดชุมพร และโซ่อุปทานสุขภาพ (Healthcare Logistics) ของโรงพยาบาลสวี">
+<title>รพ.สต. อำเภอสวี · โรงพยาบาลสวี</title>
+<meta name="description" content="แผนที่ เขตรับผิดชอบ และเบอร์ติดต่อ รพ.สต. 16 แห่งในอำเภอสวี จังหวัดชุมพร ค้นหาจากชื่อหมู่บ้าน ตำบล หรือหมู่ที่ได้">
 <link rel="icon" type="image/png" href="sawee-favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Trirong:wght@600;700&family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
@@ -23,19 +23,20 @@ h2{font:700 22px/1.3 Trirong,serif;color:var(--navy);margin:26px 0 12px}
 .st{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .st b{display:block;font:800 28px/1.1 Sarabun;color:var(--navy);font-variant-numeric:tabular-nums}
 .st span{color:var(--soft);font-size:13.5px}
-/* chain */
-.chain{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch}
-.node{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;position:relative;overflow:hidden}
-.node::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--c)}
-.node .ic{font-size:26px}
-.node h3{margin:2px 0 4px;font:700 17px Trirong,serif;color:var(--navy)}
-.node ul{margin:0;padding-left:18px;color:#33475f;font-size:14px}
-.node li{margin:2px 0}
-.arr{display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:26px;font-weight:800}
-.arr span{display:flex;flex-direction:column;align-items:center;line-height:1}
-.arr small{font-size:11px;color:var(--soft);font-weight:600;margin-top:4px;white-space:nowrap}
-.flowline{position:relative;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--navy),var(--gold),var(--navy));background-size:200% 100%;animation:fl 4s linear infinite;margin:14px 0 0}
-@keyframes fl{to{background-position:-200% 0}}
+/* village finder */
+.finder{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:14px}
+.finder label{display:block;font:700 17px Trirong,serif;color:var(--navy);margin-bottom:8px}
+.finder input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;font-size:16px}
+.finder input:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px #1f6fc422}
+.vres{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-top:10px}
+.vres:empty{display:none}
+.vr{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:8px 10px;cursor:pointer;background:#fff;text-align:left}
+.vr:hover{background:#f3f8ff}
+.vr b{display:block;font-size:15px}
+.vr small{color:var(--soft);font-size:12.5px;display:block}
+.vr .to{font-weight:800;color:var(--navy);font-size:14px}
+.vmore{grid-column:1/-1;color:var(--soft);font-size:13px}
+.vpin{width:14px;height:14px;border-radius:50%;background:#e8590c;border:3px solid #fff;box-shadow:0 0 0 2px #e8590c,0 2px 6px rgba(0,0,0,.4)}
 /* map + list */
 .main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start}
 #map{height:620px;border-radius:16px;border:1px solid var(--line);background:#e9f0f7;z-index:0}
@@ -72,30 +73,24 @@ h2{font:700 22px/1.3 Trirong,serif;color:var(--navy);margin:26px 0 12px}
 .tbl th{background:var(--ice);color:var(--navy);font-weight:700}
 .tbl td.r{text-align:right;font-variant-numeric:tabular-nums}
 details.tb summary{cursor:pointer;font-weight:700;color:var(--navy);margin:16px 0 8px}
-@media(max-width:960px){.main{grid-template-columns:1fr}#map{height:56vh;min-height:360px}.side{max-height:none}.chain{grid-template-columns:1fr}.arr{transform:rotate(90deg);padding:2px 0}.arr small{transform:rotate(-90deg)}}
+@media(max-width:960px){.main{grid-template-columns:1fr}#map{height:56vh;min-height:360px}.side{max-height:none}}
 @media(max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.st b{font-size:24px}}
-@media (prefers-reduced-motion:reduce){.flowline{animation:none}}
 </style>
 </head>
 <body>
-<header class="sh"><div class="sh-in"><div class="sh-t"><h1>เครือข่ายบริการสุขภาพ อำเภอสวี</h1><p>โรงพยาบาลสวี และ รพ.สต. 16 แห่ง · ใกล้ชิดชุมชน ด้วยโซ่อุปทานสุขภาพ</p></div><div class="sh-act"><a class="sh-btn" href="https://saweehospital.moph.go.th/s111/" target="_top">หน้าแรก รพ.</a></div></div></header>
+<header class="sh"><div class="sh-in"><div class="sh-t"><h1>รพ.สต. อำเภอสวี</h1><p>โรงพยาบาลส่งเสริมสุขภาพตำบล 16 แห่ง · เขตรับผิดชอบ เบอร์ติดต่อ และเส้นทาง</p></div><div class="sh-act"><a class="sh-btn" href="https://saweehospital.moph.go.th/s111/" target="_top">หน้าแรก รพ.</a></div></div></header>
 
 <main class="wrap">
   <div class="stats" id="stats"></div>
 
-  <h2>โซ่อุปทานสุขภาพ (Healthcare Logistics)</h2>
-  <div class="chain">
-    <div class="node" style="--c:#0f3a6b"><div class="ic">🏥</div><h3>โรงพยาบาลสวี</h3><ul><li>คลังยาและเวชภัณฑ์กลางของอำเภอ</li><li>แพทย์ ทันตกรรม ห้องปฏิบัติการ เอกซเรย์</li><li>ดูแลผู้ป่วยซับซ้อน และส่งต่อ รพ.ชุมพร</li></ul></div>
-    <div class="arr"><span>⇄<small>ยา · เวชภัณฑ์ · ส่งต่อผู้ป่วย</small></span></div>
-    <div class="node" style="--c:#1f6fc4"><div class="ic">🏠</div><h3>รพ.สต. 16 แห่ง</h3><ul><li>รับยาโรคเรื้อรังใกล้บ้าน</li><li>คัดกรอง ฉีดวัคซีน ดูแลแม่และเด็ก</li><li>เบิกยาตามการใช้จริง ไม่ขาด ไม่ค้าง</li></ul></div>
-    <div class="arr"><span>⇄<small>ติดตาม · เยี่ยมบ้าน · ข้อมูล</small></span></div>
-    <div class="node" style="--c:#d8b45a"><div class="ic">👨‍👩‍👧</div><h3>ชุมชน 116 หมู่บ้าน</h3><ul><li>อสม. และภาคีเครือข่ายในพื้นที่</li><li>เยี่ยมบ้าน ผู้สูงอายุ ผู้ป่วยติดเตียง</li><li>สร้างเสริมสุขภาพ ป้องกันโรค</li></ul></div>
+  <div class="finder">
+    <label for="vq">ค้นหาว่าหมู่บ้านของท่านอยู่ในความดูแลของ รพ.สต. ไหน</label>
+    <input id="vq" type="search" placeholder="พิมพ์ชื่อหมู่บ้าน ตำบล หรือหมู่ที่ เช่น “คลองน้อย”, “ครน ม.3”, “หมู่ 5 ทุ่งระยะ”" autocomplete="off">
+    <div id="vres" class="vres" aria-live="polite"></div>
   </div>
-  <div class="flowline" aria-hidden="true"></div>
-
   <h2>แผนที่ รพ.สต. และเขตรับผิดชอบ</h2>
   <div class="main">
-    <div id="map" role="region" aria-label="แผนที่เครือข่ายบริการสุขภาพ อำเภอสวี"></div>
+    <div id="map" role="region" aria-label="แผนที่ รพ.สต. อำเภอสวี"></div>
     <aside class="side">
       <div class="flt"><input id="q" type="search" placeholder="ค้นหา รพ.สต. หรือตำบล…" aria-label="ค้นหา"><button data-f="" class="on">ทั้งหมด</button><button data-f="สสอ.">สังกัด สสอ.</button><button data-f="อบจ.">ถ่ายโอน อบจ.</button></div>
       <div id="list"></div>
@@ -114,10 +109,10 @@ const fmt = n => Number(n || 0).toLocaleString('th-TH');
 const km = (a, b, c, d) => { const R = 6371, t = x => x * Math.PI / 180, dl = t(c - a), dg = t(d - b); const h = Math.sin(dl / 2) ** 2 + Math.cos(t(a)) * Math.cos(t(c)) * Math.sin(dg / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
 const telHref = t => 'tel:' + String(t).replace(/[^0-9+]/g, '');
 const dir = (la, ln) => 'https://www.google.com/maps/dir/?api=1&destination=' + la + ',' + ln;
-let U = [], H, map, mk = {}, lay = {}, flt = '', sel = '';
+let U = [], H, M = [], map, mk = {}, lay = {}, flt = '', sel = '', vMark = null;
 
 fetch('network-data.json').then(r => r.json()).then(d => {
-  U = d.units; H = d.hosp;
+  U = d.units; H = d.hosp; M = d.moo || [];
   U.forEach(u => u.dist = km(H.lat, H.lng, u.lat, u.lng));
   const pop = U.reduce((s, u) => s + u.pop, 0) + H.pop, moo = U.reduce((s, u) => s + u.moo, 0) + H.moo;
   $('stats').innerHTML = [['16', 'รพ.สต. ในเครือข่าย'], ['11', 'ตำบล'], [fmt(moo), 'หมู่บ้าน'], [fmt(pop), 'ประชากรในเขต (คน)']].map(x => `<div class="st"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
@@ -170,6 +165,38 @@ function renderTable() {
 $('list').addEventListener('click', e => { if (e.target.closest('.tel')) return; const r = e.target.closest('.u'); if (r) pick(r.dataset.n, true); });
 $('list').addEventListener('keydown', e => { if (e.key === 'Enter') { const r = e.target.closest('.u'); if (r) pick(r.dataset.n, true); } });
 $('q').addEventListener('input', renderList);
+/* ---------- ค้นหาหมู่บ้าน ---------- */
+const norm = s => String(s || '').replace(/\s+/g, '').replace(/^บ้าน/, '').toLowerCase();
+function findV(q) {
+  q = q.trim(); if (!q) return [];
+  let num = null;
+  const mm = q.match(/(?:หมู่ที่|หมู่|ม\.?)\s*(\d{1,2})/) || q.match(/(?:^|\s)(\d{1,2})(?:\s|$)/);
+  if (mm) { num = +mm[1]; q = q.replace(mm[0], ' '); }
+  let tb = null; const tm = q.match(/(?:ต\.|ตำบล)\s*([^\s\d]+)/);
+  if (tm) { tb = tm[1]; q = q.replace(tm[0], ' '); }
+  const words = q.replace(/ต\.|ตำบล|หมู่บ้าน|บ้าน/g, ' ').split(/\s+/).filter(Boolean).map(norm);
+  return M.filter(v => (num == null || v.m === num) && (!tb || v.t === tb) && words.every(w => norm(v.n).includes(w) || norm(v.t).includes(w)))
+    .sort((a, b) => a.t.localeCompare(b.t, 'th') || a.m - b.m);
+}
+function unitOf(v) { return v.u === 'รพ.สวี' ? null : U.find(u => 'รพ.สต.' + u.name === v.u); }
+function renderV() {
+  const q = $('vq').value, r = findV(q);
+  if (!q.trim()) { $('vres').innerHTML = ''; return; }
+  if (!r.length) { $('vres').innerHTML = '<div class="vmore">ไม่พบหมู่บ้านที่ค้นหา ลองพิมพ์ชื่อสั้นลง หรือพิมพ์เฉพาะชื่อตำบล</div>'; return; }
+  $('vres').innerHTML = r.slice(0, 24).map(v => { const u = unitOf(v), c = u ? u.color : '#0f3a6b';
+    return `<button class="vr" data-i="${M.indexOf(v)}" style="--c:${c}"><span><b>บ้าน${esc(v.n)} หมู่ ${v.m}</b><small>ต.${esc(v.t)}</small><span class="to">➜ ${u ? 'รพ.สต.' + esc(u.name) + ' · ' + esc(u.tel) : 'โรงพยาบาลสวี (ดูแลโดยตรง)'}</span></span></button>`; }).join('') +
+    (r.length > 24 ? `<div class="vmore">พบ ${r.length} หมู่บ้าน แสดง 24 รายการแรก พิมพ์เพิ่มเพื่อให้แคบลง</div>` : '');
+}
+$('vq').addEventListener('input', renderV);
+$('vres').addEventListener('click', e => {
+  const b = e.target.closest('.vr'); if (!b) return; const v = M[+b.dataset.i], u = unitOf(v);
+  if (vMark) map.removeLayer(vMark);
+  vMark = L.marker([v.y, v.x], {icon: L.divIcon({className: '', html: '<div class="vpin"></div>', iconSize: [20, 20], iconAnchor: [10, 10]}), zIndexOffset: 900})
+    .addTo(map).bindTooltip('บ้าน' + v.n + ' ม.' + v.m, {permanent: true, direction: 'top', offset: [0, -8], className: 'lbl'});
+  if (u) { pick(u.name, false); setTimeout(() => mk[u.name].openPopup(), 900); }
+  setTimeout(() => map.flyToBounds(L.latLngBounds([[v.y, v.x], u ? [u.lat, u.lng] : [H.lat, H.lng]]).pad(.6), {duration: .8, maxZoom: 14}), 50);
+  document.getElementById('map').scrollIntoView({behavior: 'smooth', block: 'center'});
+});
 document.querySelector('.flt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; flt = b.dataset.f; document.querySelectorAll('.flt button').forEach(x => x.classList.toggle('on', x === b)); renderList(); });
 }
 </script>
