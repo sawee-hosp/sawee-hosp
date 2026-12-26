@@ -225,7 +225,7 @@ function render() {
     const guide = g ? `<details class="guide"${edit ? ' open' : ''}><summary>เอกสารที่ต้องเผยแพร่ ${rdTag(g.r)}</summary><ol>${g.docs.map(d => `<li>${d}</li>`).join('')}</ol><div class="src">สรุปจากคู่มือการประเมิน MOPH ITA 2569 · รอบ 6 เดือน = ไตรมาส 1–2 · รอบ 12 เดือน = ไตรมาส 3–4</div></details>` : '';
     const isOpen = q || open.has(c);
     html += `<section class="topic${isOpen ? ' open' : ''}${list.length ? '' : ' nodoc'}" data-c="${esc(c)}"><button aria-expanded="${!!isOpen}"><span class="code">${esc(c)}</span><span class="tname">${esc(t.name || g?.name || 'ตัวชี้วัด ' + c)}${g ? `<small>${rdTag(g.r)}</small>` : ''}</span><span class="cnt">${list.length ? list.length + ' ไฟล์' : 'ยังไม่มี'}</span></button>` +
-      `<div class="body">${guide}${rows}${edit ? `<button class="up" data-up="${esc(c)}">＋ อัปโหลดไฟล์ ${esc(c)}</button>` : ''}</div></section>`;
+      `<div class="body">${guide}${rows}${edit && +year >= 2570 ? `<button class="up" data-up="${esc(c)}">＋ อัปโหลดไฟล์ ${esc(c)}</button>` : ''}</div></section>`;
   });
   $('list').innerHTML = html || `<p class="empty">${q ? 'ไม่พบเอกสารที่ค้นหา' : 'ยังไม่มีข้อมูลในปีนี้'}</p>`;
 }
