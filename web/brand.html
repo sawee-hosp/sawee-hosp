@@ -424,5 +424,6 @@ const opName=()=>'สรุปผลงาน-'+($('op1').value||'กิจก�
 $('opPng').onclick=async()=>{$('opMsg').textContent='กำลังสร้างรูป…';const c=await bigOP();dl(URL.createObjectURL(await canvasBlob(c,'image/jpeg',.92)),opName()+'.jpg');$('opMsg').textContent='ดาวน์โหลดแล้ว (JPG ความละเอียด A4 300 dpi)'};
 $('opPdf').onclick=async()=>{const m=$('opMsg');m.textContent='กำลังสร้าง PDF…';try{const J=(await lib('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js','jspdf')).jsPDF;const c=await bigOP();const pdf=new J({unit:'mm',format:'a4'});pdf.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,210,297);pdf.save(opName()+'.pdf');m.textContent='ดาวน์โหลดแล้ว'}catch(e){m.textContent=e.message}};
 </script>
+<script src="sawee-staff.js"></script>
 </body>
 </html>

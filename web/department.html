@@ -113,10 +113,11 @@ label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px;font-weig
 <body>
 <header class="sh"><div class="sh-in">
  <div class="sh-t"><h1 id="ttl">หน่วยงานภายใน</h1><p id="sub">โรงพยาบาลสวี</p></div>
- <div class="sh-act"><a class="sh-btn" id="bAll" href="department.html" hidden>หน่วยงานทั้งหมด</a><button class="sh-btn" id="bAdm" hidden>เจ้าหน้าที่</button></div>
+ <div class="sh-act"><a class="sh-btn" id="bAll" href="department.html" hidden>หน่วยงานทั้งหมด</a><button class="sh-btn" id="bAdm" hidden>แก้ไขหน้านี้</button></div>
 </div></header>
 <main class="wrap" id="app"><div class="load">กำลังโหลด…</div></main>
 <div class="mask" id="mask"><div class="modal" id="mbox"></div></div>
+<script src="sawee-staff.js"></script>
 <script>
 const API='https://script.google.com/macros/s/AKfycbxiWhyIpHCDJEpqmBheRkdirF6KvMUs72AVNfEDQ8u03Q2m-1FBoILkYF-LsQIkeMTTEA/exec';
 const KIND={service:'บริการผู้ป่วย',clinic:'คลินิกพิเศษ',support:'งานสนับสนุน'};
@@ -126,11 +127,10 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const kindOf=d=>d.kind||(d.id==='other'?'hidden':'service');
 const DID=new URLSearchParams(location.search).get('d');
 let D=null,S=[],DOCS=[],TAB='staff',EDIT=false;
-let TOK=sessionStorage.getItem('dept_tok')||'',USER=JSON.parse(sessionStorage.getItem('dept_user')||'null');
-const canEdit=()=>USER&&D&&(USER.role==='super'||(USER.role==='dept'&&USER.dept===D.id));
+let USER=null;
+const canEdit=()=>!!(USER&&D&&(USER.role==='super'||(USER.dept===D.id&&SaweeStaff.has('dept'))));
 
-async function post(o){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({token:TOK},o))}).then(r=>r.json());
-  if(r.relogin){logout();alert('หมดเวลาเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่');render()}return r}
+async function post(o){const r=await SaweeStaff.api(o);if(r.relogin){alert('หมดเวลาเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่');SaweeStaff.open()}return r}
 function msg(id,r,ok){const m=$(id);if(!m)return;m.textContent=r.ok?ok:(r.err||'เกิดข้อผิดพลาด');m.className='msg '+(r.ok?'ok':'err')}
 
 /* ================= รายชื่อหน่วยงาน ================= */
@@ -150,15 +150,15 @@ async function loadDept(){
   if(!r.ok){$('app').innerHTML='<div class="empty">ไม่พบหน่วยงานนี้ · <a href="department.html">ดูหน่วยงานทั้งหมด</a></div>';return false}
   D=r.dept;S=r.staff||[];DOCS=r.docs||[];
   $('ttl').textContent=D.name;$('sub').textContent=[KIND[kindOf(D)],D.group].filter(Boolean).join(' · ')||'โรงพยาบาลสวี';
-  document.title=D.name+' · โรงพยาบาลสวี';$('bAdm').hidden=false;$('bAll').hidden=false;return true
+  document.title=D.name+' · โรงพยาบาลสวี';$('bAll').hidden=false;return true
 }
 function render(){
-  $('bAdm').textContent=EDIT?'ออกจากโหมดแก้ไข':'เจ้าหน้าที่';
+  $('bAdm').hidden=!canEdit();$('bAdm').textContent=EDIT?'ดูแบบผู้ชม':'แก้ไขหน้านี้';
   const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))TAB=h;
-  $('app').innerHTML=(EDIT?'<div class="editbar"><b>โหมดแก้ไข</b><span>'+esc(USER.name||USER.username)+'</span><span class="sp"></span><button class="btn sm alt" id="eOff">ดูแบบผู้ชม</button><button class="btn sm red" id="eOut">ออกจากระบบ</button></div>':'')+
+  $('app').innerHTML=(EDIT?'<div class="editbar"><b>โหมดแก้ไข</b><span>'+esc(USER.name||USER.username)+'</span><span class="sp"></span><button class="btn sm alt" id="eOff">ดูแบบผู้ชม</button></div>':'')+
    '<div class="tabs" id="tabs"><span class="pill" id="pill"></span>'+TABS.map(t=>'<button class="tab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div><div id="pane"></div>';
   $('tabs').onclick=e=>{const t=e.target.dataset.t;if(t){TAB=t;history.replaceState(null,'','#'+t);tab()}};
-  if(EDIT){$('eOff').onclick=()=>{EDIT=false;render()};$('eOut').onclick=()=>{logout();render()}}
+  if(EDIT){$('eOff').onclick=()=>{EDIT=false;render()}}
   tab();
 }
 function pill(){const b=document.querySelector('.tab.on'),p=$('pill');if(b&&p){p.style.left=b.offsetLeft+'px';p.style.width=b.offsetWidth+'px'}}
@@ -284,21 +284,8 @@ function aboutForm(){
 /* ---------- เข้าสู่ระบบในหน้าเดียวกัน ---------- */
 function openM(){$('mask').classList.add('on')}function closeM(){$('mask').classList.remove('on')}
 $('mask').onclick=e=>{if(e.target===$('mask'))closeM()};
-function logout(){TOK='';USER=null;EDIT=false;sessionStorage.removeItem('dept_tok');sessionStorage.removeItem('dept_user')}
-$('bAdm').onclick=()=>{
-  if(EDIT){EDIT=false;return render()}
-  if(canEdit()){EDIT=true;return render()}
-  $('mbox').innerHTML='<h2>เข้าสู่ระบบเจ้าหน้าที่</h2>'+
-   '<label>ชื่อผู้ใช้</label><input id="lU" autocomplete="username"><label>รหัสผ่าน</label><input id="lP" type="password" autocomplete="current-password">'+
-   '<div class="row"><button class="btn" id="lGo">เข้าสู่ระบบ</button><button class="btn alt" id="lCx">ยกเลิก</button></div><div class="msg" id="lMsg"></div>';
-  openM();$('lU').focus();$('lCx').onclick=closeM;
-  const go=async()=>{$('lGo').disabled=true;const r=await post({action:'login',username:$('lU').value.trim(),password:$('lP').value});$('lGo').disabled=false;
-    if(!r.ok)return msg('lMsg',r);TOK=r.token;USER=r.user;sessionStorage.setItem('dept_tok',TOK);sessionStorage.setItem('dept_user',JSON.stringify(USER));
-    if(!canEdit())return msg('lMsg',{ok:false,err:'บัญชีนี้ไม่มีสิทธิ์แก้ไขหน้านี้'});closeM();EDIT=true;render()};
-  $('lGo').onclick=go;$('lP').onkeydown=e=>{if(e.key==='Enter')go()};
-};
-
-(async()=>{try{if(DID){if(await loadDept())render()}else await list()}catch(e){$('app').innerHTML='<div class="empty">โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>'}})();
+$('bAdm').onclick=()=>{EDIT=!EDIT&&canEdit();render()};
+(async()=>{try{if(DID){if(await loadDept()){SaweeStaff.on(u=>{const was=!!USER;USER=u;EDIT=!!u&&canEdit()&&(EDIT||!was);render()})}}else await list()}catch(e){$('app').innerHTML='<div class="empty">โหลดข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง</div>'}})();
 </script>
 </body>
 </html>
