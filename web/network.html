@@ -127,8 +127,8 @@ fetch('network-data.json').then(r => r.json()).then(d => {
 
 function initMap(areas) {
   map = L.map('map', {scrollWheelZoom: false, zoomSnap: .25}).setView([H.lat, H.lng], 11);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {maxZoom: 18, subdomains: 'abcd',
-    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · © <a href="https://carto.com/">CARTO</a>'}).addTo(map);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 18,
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
   const col = k => (U.find(u => 'รพ.สต.' + u.name === k) || H).color;
   const g = L.geoJSON(areas, {style: f => ({color: '#fff', weight: 1.5, fillColor: col(f.properties.k), fillOpacity: .32}),
     onEachFeature: (f, l) => { lay[f.properties.k] = l; l.on('click', () => { const u = U.find(x => 'รพ.สต.' + x.name === f.properties.k); if (u) pick(u.name, true); }); }}).addTo(map);
