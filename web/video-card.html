@@ -29,7 +29,9 @@ const CLIPS=[
  ['MBf9xTkn_Sw','ประเมินความเสี่ยง สวีรู้ทันสโตรก']
 ];
 const $=id=>document.getElementById(id);
-let order=CLIPS.map((_,k)=>k).sort(()=>Math.random()-.5),p=0;
+const FEATURED='APknqXFwhq0'; /* คลิปเด่น แสดงเป็นคลิปแรกเสมอ */
+const fi=CLIPS.findIndex(c=>c[0]===FEATURED);
+let order=CLIPS.map((_,k)=>k).filter(k=>k!==fi).sort(()=>Math.random()-.5),p=0;if(fi>=0)order.unshift(fi);
 function show(){const [id,title]=CLIPS[order[p%order.length]];const v=$('v');
   v.innerHTML='<img src="https://i.ytimg.com/vi/'+id+'/hqdefault.jpg" alt=""><div class="play"><i></i></div>';
   v.onclick=()=>{v.onclick=null;v.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="'+title.replace(/"/g,'')+'"></iframe>'};
