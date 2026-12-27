@@ -176,3 +176,17 @@ ul.sawee-stat li::after{content:" ครั้ง"}
     display:block!important;visibility:visible!important;opacity:1!important;position:static!important;
     width:auto!important;box-shadow:none!important;margin:0!important;padding:0!important;background:#f4f8fd!important}
 }
+
+/* v11: มือถือ — เมนูหลักกลับเป็นแถวเดียวเลื่อนข้างเหมือนเดิม, ลูกศรสีขาว, เมนูย่อยตัดบรรทัดเอง, ชั้น 2 กางแบบ accordion ใต้หัวข้อ */
+@media (max-width: 980px){
+  #mainmenu ul.menu{flex-wrap:nowrap !important;overflow-x:auto !important;white-space:nowrap !important}
+  #mainmenu,#mainmenu-inner,#menu_wrap,#menu{overflow:hidden !important}
+  #mainmenu ul.menu > li.parent > a span:after{content:" ▾"!important;color:#fff!important;font-size:1em!important;font-weight:400}
+  /* กล่องเมนูย่อย: ไม่ล้นข้าง ข้อความยาวขึ้นบรรทัดใหม่ */
+  #mainmenu ul.menu > li.parent > ul{overflow-x:hidden !important;white-space:normal !important}
+  #mainmenu ul.menu li li a,#mainmenu ul.menu li li a span{white-space:normal !important;word-break:break-word;overflow-wrap:anywhere;line-height:1.4 !important;height:auto !important}
+  /* ชั้น 2: อยู่ใต้หัวข้อของตัวเอง (ไม่ลอยทับ) เยื้องเข้า พื้นต่างสี */
+  #mainmenu ul.menu li li > ul{position:static !important;left:auto !important;top:auto !important;right:auto !important;margin:0 !important;width:auto !important;box-shadow:none !important;border:0 !important;border-left:4px solid #1565c0 !important;background:#eef4fb !important}
+  #mainmenu ul.menu li li li a{padding-left:28px !important;font-size:.95em}
+  #mainmenu ul.menu li li.parent > a{background:#dfeaf8 !important;color:#0b3d91 !important;font-weight:700}
+}
