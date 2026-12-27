@@ -7,6 +7,7 @@
 <title>เช็คคิว · โรงพยาบาลสวี</title>
 <link rel="icon" type="image/png" href="sawee-favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -170,6 +171,7 @@ details[open] summary::after{transform:rotate(90deg)}
 // ===== ตั้งค่า: ใส่ URL /exec ของ Apps Script =====
 const GAS_URL = 'ใส่ URL /exec ของ Apps Script ที่นี่';
 const POLL_MS = 10000, NEAR = 1;
+const LIFF_ID = '2011801491-jhUI2fqF';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -182,20 +184,28 @@ function save(){ try { localStorage.setItem('sawee_q2', JSON.stringify(S)); } ca
 async function sha(s){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
 
 /* ---------- add / remove ---------- */
-const qhn = new URLSearchParams(location.search).get('hn');
-if (qhn) $('hn').value = qhn.replace(/\D/g,'');
+// เปิดผ่าน LINE LIFF (QR: https://liff.line.me/<LIFF_ID>?hn=xxxx) → เพิ่ม HN ให้อัตโนมัติ ไม่ต้องกรอก
+async function boot(){
+  try { if (window.liff) { await liff.init({ liffId: LIFF_ID });
+    if (liff.isInClient() || liff.isLoggedIn()) { try { const pf = await liff.getProfile(); S.uid = pf.userId; save(); } catch(e){} } } } catch(e){}
+  const qs = new URLSearchParams(location.search);
+  let qhn = qs.get('hn');
+  if (!qhn && qs.get('liff.state')) qhn = new URLSearchParams(decodeURIComponent(qs.get('liff.state')).split('?')[1] || '').get('hn');
+  if (qhn) { $('hn').value = qhn.replace(/\D/g,''); await addHN(true); history.replaceState(null, '', location.pathname); }
+}
 $('hn').addEventListener('keydown', e => { if (e.key === 'Enter') $('add').click(); });
-$('add').onclick = async () => {
+$('add').onclick = () => addHN(false);
+async function addHN(auto){
   $('err').textContent = '';
   const hn = $('hn').value.replace(/\D/g,'');
   if (hn.length < 5) return $('err').textContent = 'กรุณากรอกเลข HN ให้ครบ';
   if (S.list.length >= 5) return $('err').textContent = 'ติดตามได้สูงสุด 5 คน';
   const k = await sha(`${hn}|${today()}`);
-  if (S.list.some(p => p.k === k)) return $('err').textContent = 'กำลังติดตาม HN นี้อยู่แล้ว';
+  if (S.list.some(p => p.k === k)) { $('hn').value = ''; return auto ? 0 : ($('err').textContent = 'กำลังติดตาม HN นี้อยู่แล้ว'); }
   S.list.push({ k, hn: hn.slice(0,2) + '•••' + hn.slice(-3), add: now() }); save();
   $('hn').value = ''; $('more').dataset.open = ''; arm(); render(); poll(true);
-  if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(()=>{});
-};
+  if (!auto && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(()=>{});
+}
 $('more').onclick = () => { $('more').dataset.open = '1'; render(); $('hn').focus(); };
 window.del = i => { if (!confirm('เลิกติดตามคิวนี้?')) return; S.list.splice(i,1); save(); render(); };
 
@@ -322,7 +332,7 @@ function setLive(meta){
   el.classList.toggle('off', !ok);
   el.querySelector('span').textContent = meta === false ? 'เชื่อมต่อไม่ได้' : ok ? `อัปเดต ${meta.time.slice(0,5)}` : (S.list.length ? 'รอข้อมูล' : 'พร้อมใช้งาน');
 }
-render(); poll(); setInterval(poll, POLL_MS);
+render(); boot().then(() => poll()); setInterval(poll, POLL_MS);
 </script>
 </body>
 </html>
