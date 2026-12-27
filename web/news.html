@@ -81,7 +81,7 @@ select{padding:10px 12px;border:1px solid var(--line);border-radius:12px;backgro
 .chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 .chip b{font-weight:600;opacity:.7;margin-left:3px}
 </style>
- <div class="sec"><h2>ประกาศทั้งหมด</h2></div>
+ <div class="sec sec2"><h2>ประกาศทั้งหมด</h2></div>
  <div class="tools">
   <div class="row1">
    <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="ค้นหาประกาศ เช่น รถพยาบาล, อาหารผู้ป่วย" aria-label="ค้นหาประกาศ"></label>
@@ -114,6 +114,13 @@ footer{color:var(--soft);font-size:13px;text-align:center;padding:10px 0 30px}
 </style>
  <div class="list" id="list"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
  <button class="more" id="more" hidden>ดูเพิ่มเติม</button>
+ <a class="more allnews" href="https://saweehospital.moph.go.th/s111/index.php/news" target="_top">ดูประกาศทั้งหมด ›</a>
+<style>
+.allnews{display:none;text-align:center;text-decoration:none;width:max-content}
+html.cmp .allnews{display:block}
+html.cmp .tools,html.cmp #list,html.cmp #more,html.cmp .sec2,html.cmp footer{display:none!important}
+</style>
+<script>if(/[?&]compact=1/.test(location.search))document.documentElement.classList.add('cmp')</script>
 </main>
 <footer>โรงพยาบาลสวี อำเภอสวี จังหวัดชุมพร</footer>
 

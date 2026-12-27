@@ -212,7 +212,7 @@ $('stage').addEventListener('pointerup', e => { if (!drag.on) return; drag.on = 
 $('stage').addEventListener('pointercancel', () => drag.on = false);
 // lightbox
 function openLb(s) {
-  if (self !== top) { window.open(img(s.file, 2400), '_blank', 'noopener'); return; } $('lbImg').src = img(s.file, 2400); $('lbImg').alt = s.title || ''; $('lb').classList.add('on'); clearTimeout(timer); }
+  if (self !== top) { window.open(img2(s.file, 2400), '_blank', 'noopener'); return; } $('lbImg').src = img(s.file, 2400); $('lbImg').alt = s.title || ''; $('lb').classList.add('on'); clearTimeout(timer); }
 $('lb').onclick = () => { $('lb').classList.remove('on'); arm(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('lb').classList.remove('on'); closeMgr(); } });
 

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ห้าทศวรรษ รพ.สวี</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{background:transparent;font-family:Sarabun,Tahoma,sans-serif}
+.v{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#0d3566;cursor:pointer}
+.v img,.v iframe{display:block;width:100%;height:100%;object-fit:cover;border:0}
+.play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.play i{width:52px;height:36px;border-radius:10px;background:#e62117;box-shadow:0 4px 12px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center}
+.play i::after{content:"";border-left:14px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:3px}
+.t{font-size:12px;font-weight:700;color:#5b6f8b;margin:5px 0 6px;line-height:1.35}
+a.l{display:flex;align-items:center;gap:8px;padding:7px 2px;border-top:1px solid #e3ebf5;color:#0f3a6b;font-weight:700;font-size:13.5px;text-decoration:none}
+a.l:hover{color:#1857a3}
+a.l span{flex:1}
+a.l i{font-style:normal;color:#9fb3cc}
+</style></head><body>
+<div class="v" id="v"><img src="https://i.ytimg.com/vi/APknqXFwhq0/hqdefault.jpg" alt="วิดีโอ ห้าทศวรรษ รพ.สวี"><div class="play"><i></i></div></div>
+<div class="t">Video Presentation · ห้าทศวรรษ รพ.สวี สุขภาพดิจิทัลก้าวไกล ใกล้ชิดชุมชน</div>
+<a class="l" href="https://saweehospital.moph.go.th/s111/index.php/about/history" target="_top">📜<span>ประวัติ รพ.สวี</span><i>›</i></a>
+<a class="l" href="https://saweehospital.moph.go.th/s111/index.php/staff/branding" target="_top">🏅<span>สัญลักษณ์ 50 ปี</span><i>›</i></a>
+<script>
+const v=document.getElementById('v');
+v.onclick=()=>{v.onclick=null;v.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/APknqXFwhq0?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="ห้าทศวรรษ รพ.สวี"></iframe>'};
+</script>
+</body></html>
