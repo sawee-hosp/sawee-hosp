@@ -148,3 +148,31 @@ ul.sawee-stat li::after{content:" ครั้ง"}
 #sidebar2 div[class^="module"] > div,#sidebar2 div[class^="module"] > div > div,
 #main div[class^="module"] > div,#main div[class^="module"] > div > div{padding:0 !important;margin:0 !important}
 #sidebar1 div[class^="module"] h3,#sidebar2 div[class^="module"] h3,#main div[class^="module"] h3{margin:-6px -6px 6px !important}
+
+/* v10: หัวการ์ดใหญ่ขึ้น */
+#sidebar1 div[class^="module"] h3,#sidebar2 div[class^="module"] h3,#main div[class^="module"] h3,
+#sidebar1 [class*="moduletable"] > h3,#sidebar2 [class*="moduletable"] > h3{font-size:17px !important;line-height:1.35 !important;padding:12px 12px !important}
+
+/* v10: เมนูหลักยาวเกิน → ขึ้นบรรทัดใหม่ (ไม่ต้องเลื่อนข้าง) */
+#mainmenu,#mainmenu-inner,#menu_wrap,#menu{height:auto !important}
+#mainmenu ul.menu{display:flex !important;flex-wrap:wrap !important;height:auto !important}
+#mainmenu ul.menu > li{float:none !important}
+@media (max-width: 980px){
+  #mainmenu ul.menu{overflow:visible !important;white-space:normal !important}
+  #mainmenu,#mainmenu-inner,#menu_wrap,#menu{overflow:visible !important}
+  #mainmenu ul.menu > li > a,#mainmenu ul.menu > li > span{padding:10px 12px !important}
+}
+
+/* v10: แตะซ้ำเพื่อยุบ (ทำงานคู่กับ sawee-menu.js) */
+@media (max-width: 980px){
+  html.jsmenu #mainmenu ul.menu > li.parent:not(.open) > ul,
+  html.jsmenu #mainmenu ul.menu > li.parent > ul li.parent:not(.open) > ul{display:none !important}
+  html.jsmenu #mainmenu ul.menu > li.parent.open > ul{
+    display:block!important;visibility:visible!important;opacity:1!important;
+    position:fixed!important;left:8px!important;right:8px!important;top:auto!important;
+    width:auto!important;max-height:60vh;overflow-y:auto;z-index:9999;
+    background:#fff!important;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:6px 0!important;margin:0!important;white-space:normal}
+  html.jsmenu #mainmenu ul.menu > li.parent > ul li.parent.open > ul{
+    display:block!important;visibility:visible!important;opacity:1!important;position:static!important;
+    width:auto!important;box-shadow:none!important;margin:0!important;padding:0!important;background:#f4f8fd!important}
+}
