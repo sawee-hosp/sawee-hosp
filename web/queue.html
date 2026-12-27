@@ -203,7 +203,7 @@ async function addHN(auto){
   const k = await sha(`${hn}|${today()}`);
   if (S.list.some(p => p.k === k)) { $('hn').value = ''; return auto ? 0 : ($('err').textContent = 'กำลังติดตาม HN นี้อยู่แล้ว'); }
   S.list.push({ k, hn: hn.slice(0,2) + '•••' + hn.slice(-3), add: now() }); save();
-  $('hn').value = ''; $('more').dataset.open = ''; arm(); render(); poll(true);
+  $('hn').value = ''; $('more').dataset.open = ''; if (!auto) arm(); else keepAwake(); render(); poll(true);
   if (!auto && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(()=>{});
 }
 $('more').onclick = () => { $('more').dataset.open = '1'; render(); $('hn').focus(); };
