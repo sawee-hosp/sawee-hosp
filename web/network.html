@@ -8,6 +8,7 @@
 <link rel="icon" type="image/png" href="sawee-favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Trirong:wght@600;700&family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css" rel="stylesheet">
 <link rel="stylesheet" href="sawee-header.css?v=1">
 <style>
 :root{--bg:#f3f7fc;--card:#fff;--ink:#132640;--soft:#5b6f8b;--navy:#0f3a6b;--blue:#1f6fc4;--ice:#e6eff9;--line:#d8e3f0;--gold:#d8b45a}
@@ -54,6 +55,26 @@ h2{font:700 22px/1.3 Trirong,serif;color:var(--navy);margin:26px 0 12px}
 .aff.s{background:#e3f1e6;color:#1c6b33}
 .aff.o{background:#fdf0dd;color:#8a5200}
 .tel{display:inline-flex;align-items:center;gap:4px;text-decoration:none;font-weight:700;color:var(--blue);white-space:nowrap;font-size:13.5px}
+/* media */
+.pp img{display:block;width:240px;height:135px;object-fit:cover;border-radius:8px;margin:-2px 0 8px;cursor:zoom-in}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;text-align:left;padding:0;font:inherit;color:inherit;display:flex;flex-direction:column}
+.card .ph{aspect-ratio:16/9;background:linear-gradient(135deg,#dfe9f5,#f3f7fc);display:grid;place-items:center;color:#8aa0bd;font-size:13px;position:relative}
+.card .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.card .bd{padding:8px 12px 10px;border-top:4px solid var(--c)}
+.card b{display:block;font-size:15px}.card small{color:var(--soft);font-size:12.5px}
+.b360{position:absolute;right:8px;top:8px;background:rgba(10,39,71,.82);color:#fff;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:800}
+.mb{position:fixed;inset:0;z-index:2000;background:rgba(6,20,40,.88);display:none;align-items:center;justify-content:center;padding:14px}
+.mb.on{display:flex}
+.mb .in{position:relative;width:min(1100px,100%);background:#0b1f3a;border-radius:14px;overflow:hidden}
+.mb .hd{display:flex;align-items:center;gap:10px;color:#fff;padding:10px 14px;font-weight:700}
+.mb .hd button{margin-left:auto;background:none;border:0;color:#fff;font-size:26px;cursor:pointer;line-height:1}
+#pano{width:100%;height:min(70vh,620px)}
+.mb img.big{display:block;max-width:100%;max-height:78vh;margin:auto}
+.mb .tabs{display:flex;gap:6px;padding:0 14px 10px;flex-wrap:wrap}
+.mb .tabs button{background:#1d3a63;color:#dbe8f8;border:0;border-radius:99px;padding:4px 12px;cursor:pointer;font:inherit;font-size:13px}
+.mb .tabs button.on{background:#d8b45a;color:#0a2747;font-weight:700}
+video.drone{width:100%;border-radius:14px;background:#000;display:block}
 /* popup */
 .leaflet-container{font:inherit}
 .pp b{font:700 16px Trirong,serif;color:var(--navy);display:block}
@@ -88,6 +109,8 @@ details.tb summary{cursor:pointer;font-weight:700;color:var(--navy);margin:16px 
     <input id="vq" type="search" placeholder="พิมพ์ชื่อหมู่บ้าน ตำบล หรือหมู่ที่ เช่น “คลองน้อย”, “ครน ม.3”, “หมู่ 5 ทุ่งระยะ”" autocomplete="off">
     <div id="vres" class="vres" aria-live="polite"></div>
   </div>
+  <h2>รพ.สต. ของเรา</h2>
+  <div class="cards" id="cards"></div>
   <h2>แผนที่ รพ.สต. และเขตรับผิดชอบ</h2>
   <div class="main">
     <div id="map" role="region" aria-label="แผนที่ รพ.สต. อำเภอสวี"></div>
@@ -97,8 +120,12 @@ details.tb summary{cursor:pointer;font-weight:700;color:var(--navy);margin:16px 
     </aside>
   </div>
   <details class="tb"><summary>ตารางข้อมูล รพ.สต. ทั้งหมด</summary><div style="overflow-x:auto"><table class="tbl" id="tbl"></table></div></details>
+  <h2>มุมมองจากโดรน</h2>
+  <video class="drone" src="rpst/rpst-drone.mp4" controls preload="metadata" playsinline poster="rpst/top/13.jpg"></video>
   <p class="note" id="note"></p>
 </main>
+<div class="mb" id="mb" role="dialog" aria-modal="true"><div class="in"><div class="hd"><span id="mbT"></span><button id="mbX" aria-label="ปิด">×</button></div><div class="tabs" id="mbTabs"></div><div id="mbB"></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -117,7 +144,7 @@ fetch('network-data.json').then(r => r.json()).then(d => {
   const pop = U.reduce((s, u) => s + u.pop, 0) + H.pop, moo = U.reduce((s, u) => s + u.moo, 0) + H.moo;
   $('stats').innerHTML = [['16', 'รพ.สต. ในเครือข่าย'], ['11', 'ตำบล'], [fmt(moo), 'หมู่บ้าน'], [fmt(pop), 'ประชากรในเขต (คน)']].map(x => `<div class="st"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
   $('note').textContent = d.src + ' · ระยะทางเป็นระยะเส้นตรงจาก รพ.สวี (ระยะเดินทางจริงอาจมากกว่า) · กดชื่อเพื่อดูบนแผนที่ หรือกด "นำทาง" เพื่อเปิด Google Maps';
-  initMap(d.areas); renderList(); renderTable();
+  initMap(d.areas); renderCards(); renderList(); renderTable();
 }).catch(() => { $('list').innerHTML = '<p class="note">โหลดข้อมูลไม่สำเร็จ</p>'; });
 
 function initMap(areas) {
@@ -138,10 +165,43 @@ function initMap(areas) {
   });
   map.on('focus', () => map.scrollWheelZoom.enable()); map.on('blur', () => map.scrollWheelZoom.disable());
 }
+// ภาพ รพ.สต. (เลขลำดับ) — top = ภาพหลัก, pano = 360°, sign = ป้าย
+const MEDIA = {top: [4, 5, 6, 7, 9, 11, 13, 15], pano: [2, 6, 7, 13], sign: ['04', '06', '07', '09', '09-2', '13', '15', '16']};
+const nn = n => String(n).padStart(2, '0');
+const topImg = u => MEDIA.top.includes(u.no) ? `rpst/top/${nn(u.no)}.jpg` : '';
+const hasPano = u => MEDIA.pano.includes(u.no);
+const signs = u => MEDIA.sign.filter(x => x.startsWith(nn(u.no))).map(x => `rpst/sign/${x}.jpg`);
+let viewer = null;
+function openMedia(no, mode) {
+  const u = U.find(x => x.no === no); if (!u) return;
+  const opts = []; if (topImg(u)) opts.push(['top', 'ภาพหลัก']); if (hasPano(u)) opts.push(['pano', 'ภาพ 360°']); signs(u).forEach((s, i) => opts.push(['s' + i, 'ป้าย' + (signs(u).length > 1 ? ' ' + (i + 1) : '')]));
+  if (!opts.length) return;
+  mode = mode && opts.some(o => o[0] === mode) ? mode : opts[0][0];
+  $('mbT').textContent = 'รพ.สต.' + u.name;
+  $('mbTabs').innerHTML = opts.length > 1 ? opts.map(o => `<button data-m="${o[0]}" class="${o[0] === mode ? 'on' : ''}">${o[1]}</button>`).join('') : '';
+  $('mbTabs').onclick = e => { const b = e.target.closest('button'); if (b) openMedia(no, b.dataset.m); };
+  if (viewer) { viewer.destroy(); viewer = null; }
+  if (mode === 'pano') {
+    $('mbB').innerHTML = '<div id="pano"></div>';
+    viewer = pannellum.viewer('pano', {type: 'equirectangular', panorama: `rpst/pano/${nn(no)}.jpg`, autoLoad: true, autoRotate: -3, hfov: 100, compass: false, showFullscreenCtrl: true});
+  } else {
+    const src = mode === 'top' ? topImg(u) : signs(u)[+mode.slice(1)];
+    $('mbB').innerHTML = `<img class="big" src="${src}" alt="รพ.สต.${esc(u.name)}">`;
+  }
+  $('mb').classList.add('on');
+}
+const closeMb = () => { $('mb').classList.remove('on'); if (viewer) { viewer.destroy(); viewer = null; } };
+$('mbX').onclick = closeMb; $('mb').addEventListener('click', e => { if (e.target.id === 'mb') closeMb(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeMb(); });
+document.addEventListener('click', e => { const t = e.target.closest('[data-media]'); if (t) { e.preventDefault(); openMedia(+t.dataset.media, t.dataset.mode); } });
+function renderCards() {
+  $('cards').innerHTML = U.map(u => `<button class="card" style="--c:${u.color}" data-pick="${esc(u.name)}"><div class="ph">${topImg(u) ? `<img src="${topImg(u)}" alt="รพ.สต.${esc(u.name)}" loading="lazy">` : 'ยังไม่มีภาพ'}${hasPano(u) ? '<span class="b360">360°</span>' : ''}</div><div class="bd"><b>${u.no}. รพ.สต.${esc(u.name)}</b><small>ต.${esc(u.tambon)} · ${esc(u.tel)}</small></div></button>`).join('');
+}
+$('cards').addEventListener('click', e => { const c = e.target.closest('.card'); if (!c) return; const u = U.find(x => x.name === c.dataset.pick); if (topImg(u) || hasPano(u)) openMedia(u.no, hasPano(u) ? 'pano' : 'top'); else { pick(u.name, true); document.getElementById('map').scrollIntoView({behavior: 'smooth', block: 'center'}); } });
 function pop(u) {
-  return `<div class="pp"><b>รพ.สต.${esc(u.name)}</b><div>ต.${esc(u.tambon)} · <span class="aff ${u.aff === 'สสอ.' ? 's' : 'o'}">${u.aff === 'สสอ.' ? 'สังกัด สสอ.สวี' : 'ถ่ายโอน อบจ.ชุมพร'}</span></div>` +
+  return `<div class="pp">${topImg(u) ? `<img src="${topImg(u)}" alt="" data-media="${u.no}" data-mode="top">` : ''}<b>รพ.สต.${esc(u.name)}</b><div>ต.${esc(u.tambon)} · <span class="aff ${u.aff === 'สสอ.' ? 's' : 'o'}">${u.aff === 'สสอ.' ? 'สังกัด สสอ.สวี' : 'ถ่ายโอน อบจ.ชุมพร'}</span></div>` +
     `<div>รับผิดชอบ ${u.moo} หมู่บ้าน · ประชากร ${fmt(u.pop)} คน</div><div>ห่าง รพ.สวี ประมาณ ${u.dist.toFixed(1)} กม.</div>` +
-    `<div class="acts"><a href="${telHref(u.tel)}">📞 ${esc(u.tel)}</a><a href="${dir(u.lat, u.lng)}" target="_blank" rel="noopener">นำทาง ↗</a></div></div>`;
+    `<div class="acts"><a href="${telHref(u.tel)}">📞 ${esc(u.tel)}</a><a href="${dir(u.lat, u.lng)}" target="_blank" rel="noopener">นำทาง ↗</a>${hasPano(u) ? `<a href="#" data-media="${u.no}" data-mode="pano">360° ↻</a>` : ''}</div></div>`;
 }
 function pick(name, open) {
   sel = name; const u = U.find(x => x.name === name);
