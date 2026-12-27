@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เบอร์โทรภายใน โรงพยาบาลสวี</title>
+<meta name="description" content="หมายเลขโทรศัพท์อัตโนมัติโรงพยาบาลสวี 077-531206 และเบอร์ภายในของทุกกลุ่มงาน ค้นหาได้">
+<link rel="icon" type="image/png" href="sawee-favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Trirong:wght@600;700&family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f7fc;--ink:#132640;--soft:#5b6f8b;--navy:#0f3a6b;--blue:#2f7fd1;--line:#d8e3f0;--gold:#d8b45a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,system-ui,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:0 16px}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.main-no{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:18px 0 12px}
+.main-no .ic{width:52px;height:52px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:24px;flex:none}
+.main-no small{display:block;color:var(--soft)}
+.main-no a.big{font:800 clamp(26px,5vw,34px)/1.1 Sarabun;color:var(--navy);text-decoration:none;letter-spacing:.5px}
+.main-no p{margin:0;flex:1 1 280px;color:var(--soft);font-size:14.5px}
+.search{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px}
+.search input{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:13px 16px 13px 46px;font-size:17px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' fill='none' stroke='%235b6f8b' stroke-width='2.2'%3E%3Ccircle cx='9.5' cy='9.5' r='6.5'/%3E%3Cpath d='m14.5 14.5 5 5'/%3E%3C/svg%3E") 15px 50%/20px no-repeat}
+.search input:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px #2f7fd122}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 12px;font-size:14px;color:var(--soft);cursor:pointer}
+.chips button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+h2{font:700 19px Trirong,serif;color:var(--navy);margin:18px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.it{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.it .e{font:800 20px/1 Sarabun;color:var(--navy);min-width:64px;text-align:center;background:#eef4fb;border-radius:10px;padding:9px 6px;white-space:nowrap}
+.it .e.multi{font-size:16px}
+.it b{display:block;font-weight:700}
+.it small{color:var(--soft);font-size:13px}
+mark{background:#fff1b8;color:inherit;border-radius:3px}
+.empty{text-align:center;color:var(--soft);padding:30px;background:#fff;border:1px dashed var(--line);border-radius:16px}
+.how{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin:18px 0;font-size:14.5px;color:var(--soft)}
+.how b{color:var(--ink)}
+footer{text-align:center;color:var(--soft);font-size:13px;padding:10px 16px 30px}
+</style>
+<link rel="stylesheet" href="sawee-header.css?v=1">
+</head>
+<body>
+<header class="sh"><div class="sh-in"><div class="sh-t"><h1>เบอร์โทรภายใน</h1><p>โรงพยาบาลสวี · ค้นหาหน่วยงานหรือเบอร์ภายในได้</p></div><div class="sh-act"><a class="sh-btn" href="https://saweehospital.moph.go.th/s111/" target="_top">หน้าแรก รพ.</a></div></div></header>
+<main class="wrap">
+  <div class="main-no">
+    <div class="ic" aria-hidden="true">☎</div>
+    <div><small>หมายเลขโทรศัพท์อัตโนมัติ</small><a class="big" href="tel:077531206">077-531206</a></div>
+    <p>โทรเข้าเบอร์หลัก เมื่อระบบตอบรับแล้วกดเบอร์ภายใน 3 หลักของหน่วยงานที่ต้องการได้ทันที</p>
+  </div>
+  <div class="search">
+    <input id="q" type="search" placeholder="พิมพ์ชื่อหน่วยงาน หรือเบอร์ภายใน เช่น “ER”, “ห้องยา”, “ฟัน”, “112”" autocomplete="off" aria-label="ค้นหาเบอร์ภายใน">
+    <div class="chips" id="chips"></div>
+  </div>
+  <div id="out"></div>
+  <div class="how"><b>สำหรับเจ้าหน้าที่:</b> กด <b>*40</b> เพื่อรับสายแทนเครื่องที่ดังอยู่ใกล้ ๆ · กด <b>*440#</b> เพื่อประกาศเสียงตามสาย</div>
+</main>
+<footer>ข้อมูลจากป้ายหมายเลขโทรศัพท์อัตโนมัติ โรงพยาบาลสวี · หากเบอร์ไม่ถูกต้อง แจ้งศูนย์คอมพิวเตอร์ ต่อ 231</footer>
+<script>
+{
+// [เบอร์, ชื่อ, หมวด, คำค้นเพิ่ม]
+const G = {svc:'บริการผู้ป่วย', clinic:'คลินิก', ward:'ผู้ป่วยใน / ห้องคลอด', adm:'บริหาร / สำนักงาน', sup:'สนับสนุน'};
+const D = [
+  ['107','ห้องอุบัติเหตุ-ฉุกเฉิน (ER)','svc','ฉุกเฉิน er emergency อุบัติเหตุ'],
+  ['108','ห้องบัตร','svc','เวชระเบียน ทำบัตร'],
+  ['403','โต๊ะแจกบัตรคิว','svc','คิว'],
+  ['109','หน้าห้องตรวจ','svc','opd ผู้ป่วยนอก ซักประวัติ'],
+  ['110','โต๊ะ ข. ออกใบนัด','svc','นัด ใบนัด'],
+  ['111','ห้องชันสูตร (Lab)','svc','แล็บ lab เจาะเลือด'],
+  ['112','ห้องเอ็กซเรย์ (X-Ray)','svc','xray เอกซเรย์ x-ray'],
+  ['206','ห้อง CT','svc','ct scan'],
+  ['113, 137','กลุ่มงานเภสัชกรรม','svc','ห้องยา จ่ายยา เภสัช ยา pharmacy'],
+  ['119','ห้องเก็บเงิน','svc','การเงิน ชำระเงิน จ่ายเงิน'],
+  ['114','กลุ่มงานประกันสุขภาพ','svc','สิทธิ บัตรทอง ประกัน'],
+  ['120','แพทย์แผนไทย','svc','นวด แผนไทย สมุนไพร'],
+  ['601','กลุ่มงานเวชศาสตร์ฟื้นฟู (กายภาพ)','svc','กายภาพบำบัด'],
+  ['603','กลุ่มงานทันตกรรม (ห้องฟัน)','svc','ฟัน ทำฟัน dental'],
+  ['701','กลุ่มงานบริการด้านปฐมภูมิฯ','svc','ปฐมภูมิ เยี่ยมบ้าน รพ.สต.'],
+  ['704','ห้องตรวจเรื้อรัง','clinic','เบาหวาน ความดัน ncd'],
+  ['405','คลินิก ARI','clinic','ไข้ หวัด ทางเดินหายใจ'],
+  ['400, 703','คลินิกจิตเวช & ยาเสพติด','clinic','จิตเวช ยาเสพติด สุขภาพจิต'],
+  ['123','คลินิกผู้สูงอายุ','clinic','ผู้สูงอายุ'],
+  ['702, 232','คลินิก ANC','clinic','ฝากครรภ์ anc ตั้งครรภ์'],
+  ['117','ฝากครรภ์','clinic','anc ตั้งครรภ์'],
+  ['201','ผู้ป่วยใน (Ward หญิง)','ward','ward ตึกหญิง ipd นอนโรงพยาบาล'],
+  ['203','ผู้ป่วยใน (Ward ชาย)','ward','ward ตึกชาย ipd นอนโรงพยาบาล'],
+  ['115','ห้องคลอด (LR)','ward','คลอด lr'],
+  ['116','แผนกหลังคลอด','ward','หลังคลอด'],
+  ['106','หัวหน้ากลุ่มการพยาบาล','ward','พยาบาล'],
+  ['104','ผู้อำนวยการ รพ.สวี','adm','ผอ.'],
+  ['199','หัวหน้าบริหาร','adm','บริหารทั่วไป'],
+  ['100','FAX','adm','แฟกซ์ โทรสาร'],
+  ['102','งานพัสดุ, งานธุรการ','adm','พัสดุ ธุรการ หนังสือ'],
+  ['103','งานการเจ้าหน้าที่','adm','บุคลากร hr'],
+  ['101','งานการเงินและบัญชี (สิริวรรณ)','adm','การเงิน บัญชี'],
+  ['500','งานการเงินและบัญชี (วาสนา)','adm','การเงิน บัญชี'],
+  ['502','งานการเงินและบัญชี (สุจิตรา)','adm','การเงิน บัญชี'],
+  ['503','งานการเงินและบัญชี (ลาลินี)','adm','การเงิน บัญชี'],
+  ['605','กลุ่มงานสุขภาพดิจิทัล','adm','ดิจิทัล it'],
+  ['231','ศูนย์คอมพิวเตอร์','sup','คอม it ไอที คอมพิวเตอร์'],
+  ['208','โรงครัว','sup','อาหาร โภชนาการ'],
+  ['209','ซักฟอก','sup','ผ้า'],
+  ['210','จ่ายกลาง','sup','supply'],
+  ['207','คลังเวชภัณฑ์','sup','คลังยา'],
+  ['204','งานยานพาหนะ','sup','รถ คนขับ ยานพาหนะ'],
+  ['191','ป้อมยาม','sup','รปภ. ยาม'],
+];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm = s => String(s).toLowerCase().replace(/[\s.]/g, '');
+let cat = '';
+$('chips').innerHTML = '<button class="on" data-c="">ทั้งหมด</button>' + Object.entries(G).map(([k, v]) => `<button data-c="${k}">${v}</button>`).join('');
+$('chips').onclick = e => { const b = e.target.closest('button'); if (!b) return; cat = b.dataset.c; [...$('chips').children].forEach(x => x.classList.toggle('on', x === b)); render(); };
+function hl(t, q) { if (!q) return esc(t); const i = t.toLowerCase().indexOf(q.toLowerCase()); return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); }
+function render() {
+  const raw = $('q').value.trim(), qs = raw.split(/\s+/).filter(Boolean).map(norm);
+  const r = D.filter(d => (!cat || d[2] === cat) && qs.every(w => norm(d[0] + d[1] + d[3]).includes(w)));
+  if (!r.length) { $('out').innerHTML = '<div class="empty">ไม่พบหน่วยงานที่ค้นหา ลองพิมพ์คำสั้นลง หรือโทร 077-531206 แล้วสอบถามเจ้าหน้าที่</div>'; return; }
+  const card = d => `<div class="it"><span class="e${d[0].includes(',') ? ' multi' : ''}">${hl(d[0], raw)}</span><span><b>${hl(d[1], raw)}</b><small>ต่อ ${esc(d[0])}</small></span></div>`;
+  $('out').innerHTML = raw ? `<div class="grid" style="margin-top:6px">${r.map(card).join('')}</div>`
+    : Object.keys(G).filter(k => r.some(d => d[2] === k)).map(k => `<h2>${G[k]}</h2><div class="grid">${r.filter(d => d[2] === k).map(card).join('')}</div>`).join('');
+}
+$('q').addEventListener('input', render);
+render();
+}
+</script>
+</body>
+</html>
