@@ -142,3 +142,10 @@ ul.sawee-stat li::after{content:" ครั้ง"}
   [class*="moduletable"],.above-content .moduletable{margin:0 0 8px !important}
   .above-content{padding-top:8px !important}
 }
+/* v9b: template ใช้กรอบแบบ rounded (div.module-ms1 > div > div > div) */
+#sidebar1 div[class^="module"],#sidebar2 div[class^="module"],#main div[class^="module"]{margin:0 0 8px !important}
+#sidebar1 div[class^="module"] > div > div > div,#sidebar2 div[class^="module"] > div > div > div,#main div[class^="module"] > div > div > div{padding:6px !important}
+#sidebar1 div[class^="module"] > div,#sidebar1 div[class^="module"] > div > div,
+#sidebar2 div[class^="module"] > div,#sidebar2 div[class^="module"] > div > div,
+#main div[class^="module"] > div,#main div[class^="module"] > div > div{padding:0 !important;margin:0 !important}
+#sidebar1 div[class^="module"] h3,#sidebar2 div[class^="module"] h3,#main div[class^="module"] h3{margin:-6px -6px 6px !important}
