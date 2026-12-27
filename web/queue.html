@@ -3,83 +3,167 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f3a6b">
+<meta name="theme-color" content="#0b3b75">
 <title>เช็คคิว · โรงพยาบาลสวี</title>
 <link rel="icon" type="image/png" href="sawee-favicon.png">
-<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f3f7fc;--ink:#132640;--soft:#5b6f8b;--navy:#0f3a6b;--blue:#1f6fc4;--line:#d8e3f0;--gold:#f5b800;--green:#15803d;--red:#c62828}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Sarabun,system-ui,sans-serif;padding-bottom:40px}
-header{background:linear-gradient(135deg,#0f3a6b,#1f6fc4);color:#fff;padding:18px 16px 22px;text-align:center}
-header img{width:54px;height:54px;border-radius:50%;background:#fff;padding:3px}
-header h1{margin:6px 0 0;font-size:24px;font-weight:800}
-header p{margin:2px 0 0;opacity:.85;font-size:15px}
-.wrap{max-width:520px;margin:-12px auto 0;padding:0 14px}
-.box{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(15,58,107,.08)}
-label{display:block;font-weight:600;margin:8px 0 4px}
-input{width:100%;font:inherit;font-size:22px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;letter-spacing:1px}
-input:focus{outline:none;border-color:var(--blue)}
-.row{display:flex;gap:8px}.row input{text-align:center}
-.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-size:19px;font-weight:700;cursor:pointer;margin-top:12px}
-.pri{background:var(--blue);color:#fff}.gold{background:var(--gold);color:#3a2a00}
-.hint{color:var(--soft);font-size:14px;margin-top:6px}
-.err{color:var(--red);font-weight:600;margin-top:8px}
-.pt{position:relative;border-left:8px solid var(--blue)}
-.pt .x{position:absolute;right:10px;top:8px;border:0;background:none;color:var(--soft);font-size:22px;cursor:pointer}
-.pt .who{font-size:15px;color:var(--soft)}
-.pt .st{font-size:21px;font-weight:700;margin-top:4px}
-.pt .q{font-size:58px;font-weight:800;line-height:1.05;color:var(--navy)}
-.pt .ahead{font-size:22px;font-weight:700;color:var(--blue)}
-.pt.called,.pt.near{border-left-color:var(--gold);animation:fl .7s infinite alternate}
-@keyframes fl{from{background:#fff}to{background:#fff3c4}}
-.pt.done{opacity:.6;border-left-color:var(--green)}
-.status{text-align:center;color:var(--soft);font-size:14px;margin:4px 0 12px}
-.status b{color:var(--ink)}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);margin-right:5px}
-.dot.off{background:var(--red)}
-.tips{font-size:15px;color:var(--soft)}.tips li{margin:4px 0}
+:root{
+  --bg:#eef3f9;--card:#fff;--ink:#0f2138;--soft:#64748b;--line:#e2e8f0;
+  --brand:#0b3b75;--blue:#2563eb;--sky:#e0ecff;--gold:#f59e0b;--goldbg:#fff7e0;--green:#16a34a;--greenbg:#e8f8ee;--red:#dc2626;
+  --r:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Anuphan,system-ui,sans-serif;min-height:100vh;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit}
 .hidden{display:none!important}
+
+/* ---------- header ---------- */
+.top{background:var(--brand);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 46px;border-radius:0 0 28px 28px}
+.top .bar{display:flex;align-items:center;gap:10px;max-width:520px;margin:auto}
+.top img{width:38px;height:38px;border-radius:50%;background:#fff;padding:2px}
+.top .t1{font-weight:700;font-size:18px;line-height:1.2}
+.top .t2{font-size:13px;opacity:.8}
+.live{margin-left:auto;font-size:12px;background:rgba(255,255,255,.14);padding:5px 10px;border-radius:99px;white-space:nowrap}
+.live i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;margin-right:6px;box-shadow:0 0 0 0 #4ade80;animation:pulse 2s infinite}
+.live.off i{background:#f87171;animation:none}
+@keyframes pulse{70%{box-shadow:0 0 0 7px transparent}}
+
+.wrap{max-width:520px;margin:-32px auto 0;padding:0 14px}
+.card{background:var(--card);border-radius:var(--r);padding:18px;margin-bottom:14px;box-shadow:0 6px 24px rgba(15,33,56,.07)}
+
+/* ---------- add form ---------- */
+.add h2{margin:0 0 2px;font-size:20px}
+.add p{margin:0 0 14px;color:var(--soft);font-size:14px}
+.hn{width:100%;font-size:30px;font-weight:600;letter-spacing:4px;text-align:center;padding:14px;border:2px solid var(--line);border-radius:16px;background:#f8fafc}
+.hn:focus{outline:none;border-color:var(--blue);background:#fff}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:16px;padding:15px;font-size:18px;font-weight:600;cursor:pointer;margin-top:12px}
+.btn.pri{background:var(--blue);color:#fff}
+.btn.pri:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:var(--blue);border:2px dashed #bcd0f5;margin:0 0 14px}
+.btn.gold{background:var(--gold);color:#3b2600;margin:0 0 14px}
+.err{color:var(--red);font-size:14px;font-weight:600;margin-top:8px;min-height:1px}
+.where{display:flex;gap:10px;align-items:center;margin-top:14px;padding:12px;border-radius:14px;background:var(--sky);font-size:14px;color:#1e3a8a}
+.where b{font-size:22px}
+
+/* ---------- patient card ---------- */
+.pt{position:relative;overflow:hidden}
+.pt .hd{display:flex;align-items:center;gap:10px}
+.av{width:42px;height:42px;border-radius:14px;background:var(--sky);color:var(--blue);display:grid;place-items:center;font-weight:700;font-size:17px;flex:none}
+.pt .nm{font-weight:600;font-size:17px;line-height:1.2}
+.pt .hnl{color:var(--soft);font-size:13px}
+.pt .x{margin-left:auto;border:0;background:#f1f5f9;width:34px;height:34px;border-radius:50%;color:var(--soft);font-size:16px;cursor:pointer;flex:none}
+
+.big{margin:16px 0 4px;padding:16px;border-radius:18px;background:#f8fafc;text-align:center}
+.big .lbl{font-size:15px;color:var(--soft)}
+.big .room{font-size:22px;font-weight:700;margin-top:2px}
+.big .q{font-size:64px;font-weight:700;line-height:1;letter-spacing:1px;color:var(--brand);margin:8px 0 2px}
+.big .ahead{display:inline-block;margin-top:8px;padding:6px 14px;border-radius:99px;background:var(--sky);color:var(--blue);font-weight:600;font-size:17px}
+.pt.near .big{background:var(--goldbg)} .pt.near .big .ahead{background:var(--gold);color:#3b2600}
+.pt.called .big{background:var(--gold);animation:fl .8s infinite alternate}
+.pt.called .big .lbl,.pt.called .big .room,.pt.called .big .q{color:#2b1b00}
+@keyframes fl{to{background:#fcd34d}}
+.pt.done .big{background:var(--greenbg)} .pt.done .big .room{color:var(--green)}
+
+/* steps */
+.steps{display:flex;margin:14px 2px 4px;position:relative}
+.steps::before{content:"";position:absolute;left:10%;right:10%;top:13px;height:3px;background:var(--line)}
+.steps .s{flex:1;text-align:center;font-size:11.5px;color:#94a3b8;position:relative}
+.steps .s i{display:grid;place-items:center;width:28px;height:28px;margin:0 auto 4px;border-radius:50%;background:#fff;border:3px solid var(--line);font-style:normal;font-size:12px;font-weight:700;color:#94a3b8}
+.steps .s.ok i{background:var(--blue);border-color:var(--blue);color:#fff}
+.steps .s.ok{color:var(--ink)}
+.steps .s.now i{background:#fff;border-color:var(--blue);color:var(--blue);box-shadow:0 0 0 4px var(--sky)}
+.steps .s.now{color:var(--blue);font-weight:600}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat{background:#f8fafc;border-radius:14px;padding:10px 6px;text-align:center}
+.stat .v{font-size:19px;font-weight:700;line-height:1.2}
+.stat .k{font-size:12px;color:var(--soft)}
+.note{font-size:13.5px;color:var(--soft);margin-top:10px;text-align:center}
+
+/* info */
+details{background:var(--card);border-radius:var(--r);margin-bottom:12px;box-shadow:0 6px 24px rgba(15,33,56,.05)}
+summary{list-style:none;padding:16px 18px;font-weight:600;font-size:16px;cursor:pointer;display:flex;align-items:center;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"›";margin-left:auto;font-size:22px;color:var(--soft);transition:.2s}
+details[open] summary::after{transform:rotate(90deg)}
+.dl{padding:0 18px 16px;font-size:14.5px;color:#334155}
+.dl li{margin:6px 0}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 18px 16px}
+.feat div{background:#f8fafc;border-radius:14px;padding:10px;font-size:13.5px}
+.feat b{display:block;font-size:20px}
+
+/* call overlay */
+.ov{position:fixed;inset:0;background:rgba(11,59,117,.96);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:9}
+.ov .e{font-size:64px;animation:ring .5s infinite alternate}
+@keyframes ring{to{transform:rotate(-12deg) scale(1.1)}}
+.ov h2{font-size:30px;margin:8px 0 0}
+.ov .q{font-size:90px;font-weight:700;line-height:1.1;color:#fcd34d}
+.ov .r{font-size:22px;margin-bottom:28px}
+.ov .btn{max-width:320px;background:#fff;color:var(--brand)}
+.foot{text-align:center;color:#94a3b8;font-size:12px;margin-top:6px}
 </style>
 </head>
 <body>
-<header>
-  <img src="sawee-favicon.png" alt="" onerror="this.style.display='none'">
-  <h1>เช็คคิวและแจ้งเตือน</h1>
-  <p>โรงพยาบาลสวี · ผู้ป่วยนอก</p>
-</header>
+
+<div class="top">
+  <div class="bar">
+    <img src="sawee-favicon.png" alt="" onerror="this.style.display='none'">
+    <div><div class="t1">เช็คคิวออนไลน์</div><div class="t2">โรงพยาบาลสวี · ผู้ป่วยนอก</div></div>
+    <div class="live off" id="live"><i></i><span>กำลังเชื่อมต่อ</span></div>
+  </div>
+</div>
 
 <div class="wrap">
-  <div class="status" id="status">กำลังเชื่อมต่อ…</div>
-
+  <button class="btn gold hidden" id="arm">🔔 แตะเพื่อเปิดเสียงและการสั่นเตือน</button>
   <div id="list"></div>
 
-  <button class="btn gold hidden" id="arm">🔔 แตะเพื่อเปิดเสียงและการสั่นเตือน</button>
+  <button class="btn ghost hidden" id="more">＋ ติดตามคิวคนอื่นเพิ่ม</button>
 
-  <div class="box" id="form">
-    <div style="font-weight:800;font-size:19px">➕ เพิ่มผู้ป่วยที่ต้องการติดตาม</div>
-    <label for="hn">เลข HN (ดูได้ที่บัตรคิว / บัตรโรงพยาบาล)</label>
-    <input id="hn" inputmode="numeric" maxlength="9" placeholder="เช่น 550000234" autocomplete="off">
-    <label>วันเกิด (วัน / เดือน / ปี พ.ศ.)</label>
-    <div class="row">
-      <input id="dd" inputmode="numeric" maxlength="2" placeholder="วว">
-      <input id="mm" inputmode="numeric" maxlength="2" placeholder="ดด">
-      <input id="yy" inputmode="numeric" maxlength="4" placeholder="พ.ศ." style="flex:1.6">
-    </div>
-    <div class="hint">ใช้วันเกิดเพื่อยืนยันตัวตน ระบบไม่เก็บและไม่แสดงชื่อผู้ป่วย</div>
+  <div class="card add" id="form">
+    <h2>ติดตามคิวของคุณ</h2>
+    <p>กรอกเลข HN ระบบจะแจ้งเตือนเมื่อใกล้ถึงคิวรับยา และเมื่อถึงคิว</p>
+    <input class="hn" id="hn" inputmode="numeric" pattern="[0-9]*" maxlength="9" placeholder="เลข HN" autocomplete="off">
     <div class="err" id="err"></div>
-    <button class="btn pri" id="add">ติดตามคิว</button>
+    <button class="btn pri" id="add">เริ่มติดตามคิว</button>
+    <div class="where"><b>🪪</b><div>เลข HN อยู่บน<b style="font-size:inherit">บัตรคิว</b> หรือบัตรโรงพยาบาล<br>ถ้าไม่ทราบ สอบถามเจ้าหน้าที่จุดยื่นบัตรได้</div></div>
   </div>
 
-  <div class="box tips">
-    <b style="color:var(--ink)">วิธีใช้</b>
-    <ul style="padding-left:20px;margin:6px 0 0">
-      <li>เปิดหน้านี้ค้างไว้ หน้าจอจะไม่ดับเองขณะติดตามคิว</li>
-      <li>เมื่อ<b>เหลืออีก 1 คิว</b>ที่ห้องยา หรือ<b>ถึงคิว</b>ห้องใดก็ตาม มือถือจะสั่นและมีเสียงเตือน</li>
-      <li>iPhone ไม่รองรับการสั่นจากหน้าเว็บ จะมีเสียงและหน้าจอกระพริบแทน</li>
-      <li>ติดตามได้หลายคน เช่น ญาติที่มาด้วยกัน (สูงสุด 5 คน)</li>
+  <details>
+    <summary>✨ หน้านี้ทำอะไรได้บ้าง</summary>
+    <div class="feat">
+      <div><b>📍</b>บอกว่าตอนนี้อยู่ขั้นตอนไหน</div>
+      <div><b>🔢</b>เลขคิวและจำนวนคิวก่อนหน้า</div>
+      <div><b>⏱️</b>นับเวลารอ และประมาณเวลาถึงคิวรับยา</div>
+      <div><b>📳</b>สั่นและมีเสียงเตือนเมื่อเหลือ 1 คิว และเมื่อถึงคิว</div>
+      <div><b>👨‍👩‍👧</b>ติดตามได้หลายคนพร้อมกัน (สูงสุด 5 คน)</div>
+      <div><b>🔒</b>ไม่แสดงชื่อเต็ม แสดงแค่อักษรแรก</div>
+    </div>
+  </details>
+
+  <details>
+    <summary>💡 สิ่งที่ควรรู้</summary>
+    <ul class="dl">
+      <li><b>เปิดหน้านี้ค้างไว้</b> ระบบจะพยายามไม่ให้หน้าจอดับ ถ้าปิดหน้าเว็บหรือล็อกจอ จะไม่มีการเตือน</li>
+      <li>แตะปุ่ม <b>"เปิดเสียงและการสั่นเตือน"</b> หนึ่งครั้ง โทรศัพท์จึงจะส่งเสียงได้ และอย่าเปิดโหมดเงียบ</li>
+      <li>iPhone ไม่รองรับการสั่นจากหน้าเว็บ จะมีเสียงและหน้าจอเปลี่ยนสีแทน</li>
+      <li><b>ห้องยาเรียกตามลำดับที่ยาจัดเสร็จ</b> ไม่ใช่ตามเลขคิว คิวก่อนหน้าจึงอาจเพิ่มหรือลดได้</li>
+      <li>เวลาที่ประมาณเป็นค่าคร่าวๆ จากความเร็วการเรียกคิวช่วงนี้ ควรอยู่ใกล้ห้องยาเมื่อเหลือไม่กี่คิว</li>
+      <li>ถ้าถูกเรียกแล้วไม่อยู่ ติดต่อเจ้าหน้าที่ที่ช่องบริการได้เลย</li>
+      <li>ข้อมูลอัปเดตทุกประมาณ 10 วินาที อาจช้ากว่าจอในโรงพยาบาลเล็กน้อย</li>
+      <li>บริการวันจันทร์–ศุกร์ 08.00–16.00 น. · นอกเวลาติดต่อห้องฉุกเฉิน</li>
     </ul>
-  </div>
+  </details>
+  <div class="foot">ข้อมูลจากระบบคิวโรงพยาบาลสวี · ข้อมูลที่กรอกเก็บไว้ในเครื่องของคุณวันนี้เท่านั้น</div>
+</div>
+
+<div class="ov hidden" id="ov">
+  <div class="e">🔔</div><h2>ถึงคิวของคุณแล้ว</h2>
+  <div class="q" id="ovq"></div><div class="r" id="ovr"></div>
+  <button class="btn" id="ack">รับทราบ</button>
 </div>
 
 <script>
@@ -89,88 +173,156 @@ const POLL_MS = 10000, NEAR = 1;
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Bangkok' }); // YYYY-MM-DD
-let people = load(), armed = false, ac = null, alerted = {}, wake = null;
+const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Bangkok' });
+const now = () => Date.now();
+let S = loadS(), armed = false, ac = null, wake = null, lastData = {}, ringTimer = null, acked = {};
 
-function load(){ try { const d = JSON.parse(localStorage.getItem('sawee_q') || '{}'); return d.date === today() ? d.list : []; } catch(e){ return []; } }
-function save(){ try { localStorage.setItem('sawee_q', JSON.stringify({ date: today(), list: people })); } catch(e){} }
+function loadS(){ try { const d = JSON.parse(localStorage.getItem('sawee_q2') || '{}'); if (d.date === today()) return d; } catch(e){} return { date: today(), list: [], seen: {}, rate: {}, alerted: {} }; }
+function save(){ try { localStorage.setItem('sawee_q2', JSON.stringify(S)); } catch(e){} }
 async function sha(s){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
 
-// เติม HN จาก QR (?hn=...)
-const qhn = new URLSearchParams(location.search).get('hn'); if (qhn) $('hn').value = qhn.replace(/\D/g,'');
-['dd','mm'].forEach((id,i,a) => $(id).addEventListener('input', e => { if (e.target.value.length >= 2) $(i ? 'yy' : 'mm').focus(); }));
-
+/* ---------- add / remove ---------- */
+const qhn = new URLSearchParams(location.search).get('hn');
+if (qhn) $('hn').value = qhn.replace(/\D/g,'');
+$('hn').addEventListener('keydown', e => { if (e.key === 'Enter') $('add').click(); });
 $('add').onclick = async () => {
   $('err').textContent = '';
-  const hn = $('hn').value.replace(/\D/g,''), dd = $('dd').value.padStart(2,'0'), mm = $('mm').value.padStart(2,'0'), yy = $('yy').value;
+  const hn = $('hn').value.replace(/\D/g,'');
   if (hn.length < 5) return $('err').textContent = 'กรุณากรอกเลข HN ให้ครบ';
-  if (!(+dd >= 1 && +dd <= 31 && +mm >= 1 && +mm <= 12 && /^25\d\d$/.test(yy))) return $('err').textContent = 'กรุณากรอกวันเกิดให้ถูกต้อง เช่น 05 / 03 / 2510';
-  if (people.length >= 5) return $('err').textContent = 'ติดตามได้สูงสุด 5 คน';
-  const k = await sha(`${hn}|${dd}${mm}${yy}|${today()}`);
-  if (people.some(p => p.k === k)) return $('err').textContent = 'เพิ่มคนนี้ไว้แล้ว';
-  people.push({ k, hn: hn.slice(0,2) + '•••' + hn.slice(-3) }); save();
-  $('hn').value = $('dd').value = $('mm').value = $('yy').value = '';
-  arm(); poll();
+  if (S.list.length >= 5) return $('err').textContent = 'ติดตามได้สูงสุด 5 คน';
+  const k = await sha(`${hn}|${today()}`);
+  if (S.list.some(p => p.k === k)) return $('err').textContent = 'กำลังติดตาม HN นี้อยู่แล้ว';
+  S.list.push({ k, hn: hn.slice(0,2) + '•••' + hn.slice(-3), add: now() }); save();
+  $('hn').value = ''; $('more').dataset.open = ''; arm(); render(); poll(true);
+  if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(()=>{});
 };
+$('more').onclick = () => { $('more').dataset.open = '1'; render(); $('hn').focus(); };
+window.del = i => { if (!confirm('เลิกติดตามคิวนี้?')) return; S.list.splice(i,1); save(); render(); };
 
+/* ---------- sound / vibrate / wake ---------- */
 function arm(){
-  armed = true; $('arm').classList.add('hidden');
+  armed = true;
   try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch(e){}
-  if (navigator.vibrate) navigator.vibrate(80);
-  keepAwake();
+  if (navigator.vibrate) navigator.vibrate(60);
+  keepAwake(); render();
 }
 $('arm').onclick = () => { arm(); beep(1); };
-
-async function keepAwake(){ try { if ('wakeLock' in navigator && !wake && people.length) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => wake = null); } } catch(e){} }
+async function keepAwake(){ try { if ('wakeLock' in navigator && !wake && S.list.length) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => wake = null); } } catch(e){} }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); poll(); } });
-
-function beep(n = 3){
+function beep(n = 3, f = 880){
   if (!ac) return;
-  for (let i = 0; i < n; i++) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; o.connect(g); g.connect(ac.destination);
-    const t = ac.currentTime + i * .4; g.gain.setValueAtTime(.35, t); g.gain.exponentialRampToValueAtTime(.001, t + .3); o.start(t); o.stop(t + .3); }
+  for (let i = 0; i < n; i++) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; o.connect(g); g.connect(ac.destination);
+    const t = ac.currentTime + i * .38; g.gain.setValueAtTime(.4, t); g.gain.exponentialRampToValueAtTime(.001, t + .3); o.start(t); o.stop(t + .3); }
 }
-function alertOnce(key, title){
-  if (alerted[key]) return; alerted[key] = 1;
-  if (navigator.vibrate) navigator.vibrate([500,200,500,200,900]);
-  beep(4);
-  try { if (Notification.permission === 'granted') new Notification('โรงพยาบาลสวี', { body: title, icon: 'sawee-favicon.png' }); } catch(e){}
+function notify(body){ try { if (Notification.permission === 'granted') new Notification('โรงพยาบาลสวี', { body, icon: 'sawee-favicon.png', tag: 'q' }); } catch(e){} }
+function nearAlert(key, msg){
+  if (S.alerted[key]) return; S.alerted[key] = 1; save();
+  if (navigator.vibrate) navigator.vibrate([400,150,400]); beep(2, 660); notify(msg);
+}
+function callAlert(key, q, room){
+  if (acked[key] || S.alerted[key + '_ack']) return;
+  $('ovq').textContent = q; $('ovr').textContent = 'เชิญที่ ' + room; $('ov').classList.remove('hidden');
+  if (!ringTimer) { const ring = () => { if (navigator.vibrate) navigator.vibrate([600,200,600,200,900]); beep(4); }; ring(); notify(`ถึงคิว ${q} แล้ว เชิญที่ ${room}`); ringTimer = setInterval(ring, 12000); }
+  $('ack').onclick = () => { acked[key] = 1; S.alerted[key + '_ack'] = 1; save(); clearInterval(ringTimer); ringTimer = null; if (navigator.vibrate) navigator.vibrate(0); $('ov').classList.add('hidden'); };
 }
 
-function render(meta, data){
-  const live = meta && meta.date === today();
-  $('status').innerHTML = live
-    ? `<span class="dot"></span>อัปเดต <b>${esc(meta.time)}</b> น. · ห้องยามีคิวรอ <b>${meta.phWait}</b> คิว`
-    : `<span class="dot off"></span>ระบบคิวออนไลน์ยังไม่พร้อม (นอกเวลาทำการ หรือกำลังเชื่อมต่อ)`;
-  $('arm').classList.toggle('hidden', armed || !people.length);
-  $('list').innerHTML = people.map((p, i) => {
-    const e = data ? data[p.k] : undefined; let cls = '', body;
-    if (e === undefined) body = `<div class="st">กำลังโหลด…</div>`;
-    else if (e === null) body = `<div class="st">ไม่พบข้อมูลวันนี้</div><div class="hint">ตรวจสอบเลข HN และวันเกิด หรือยังไม่ได้ลงทะเบียนรับบริการวันนี้</div>`;
-    else if (e.st === 'called') { cls = 'called'; body = `<div class="st">📢 ถึงคิวแล้ว! เชิญที่ ${esc(e.room)}${e.where ? ' · ' + esc(e.where) : ''}</div><div class="q">${esc(e.q)}</div>`;
-      alertOnce(p.k + 'c' + e.q, `ถึงคิว ${e.q} แล้ว เชิญที่ ${e.room}`); }
-    else if (e.st === 'wait') {
-      const near = e.ph && e.ahead <= NEAR; if (near) { cls = 'near'; alertOnce(p.k + 'n' + e.q, `ใกล้ถึงคิว ${e.q} ที่ห้องยา เตรียมตัวได้เลย`); }
-      body = `<div class="st">⏳ รอที่ ${esc(e.room)}</div><div class="q">${esc(e.q)}</div>
-        <div class="ahead">${e.ahead === 0 ? 'คิวถัดไปคือคุณ — เตรียมตัว' : 'มีคิวก่อนหน้า ' + e.ahead + ' คิว'}</div>`; }
-    else if (e.st === 'done') { cls = 'done'; body = `<div class="st">🏠 รับบริการเสร็จสิ้นแล้ว</div>`; }
-    else body = `<div class="st">📍 ขณะนี้อยู่ที่: ${esc(e.room || 'กำลังดำเนินการ')}</div><div class="hint">เมื่อได้คิวห้องยาแล้ว จะแสดงเลขคิวและลำดับที่นี่</div>`;
-    return `<div class="box pt ${cls}"><button class="x" onclick="del(${i})" aria-label="ลบ">✕</button>
-      <div class="who">HN ${esc(p.hn)}</div>${body}</div>`;
+/* ---------- helpers ---------- */
+const STEPS = ['ยื่นบัตร','คัดกรอง','พบแพทย์','หลังตรวจ','รับยา'];
+function stepOf(e){
+  if (!e || e.st === 'none') return -1;
+  if (e.st === 'done') return 5;
+  if (e.ph) return 4;
+  const r = e.room || '';
+  if (/หลังตรวจ|การเงิน|ชันสูตร|lab|เอ็กซ|x-?ray|รังสี/i.test(r)) return 3;
+  if (/ตรวจ|แพทย์/.test(r)) return 2;
+  if (/ซักประวัติ|คัดกรอง/.test(r)) return 1;
+  return 0;
+}
+function dur(ms){ const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? `${m} นาที` : `${Math.floor(m/60)}:${String(m%60).padStart(2,'0')} ชม.`; }
+function sinceClock(hhmm){ if (!hhmm) return null; const [h,m] = hhmm.split(':').map(Number); const d = new Date(); d.setHours(h, m, 0, 0); return now() - d.getTime(); }
+
+// ความเร็วห้องยา: เก็บ (เวลา, คิวก่อนหน้า) แล้วคำนวณนาที/คิว จากการขยับจริง
+function track(p, e){
+  const roomKey = p.k + '|' + (e.ph ? 'ph' : (e.room || e.st));
+  if (!S.seen[roomKey]) S.seen[roomKey] = now();
+  if (e.ph && e.st === 'wait') {
+    const r = S.rate[p.k] || (S.rate[p.k] = { t0: now(), a0: e.ahead });
+    if (e.ahead > r.a0) { r.t0 = now(); r.a0 = e.ahead; }      // คิวถูกแทรก → เริ่มนับใหม่
+    r.per = r.a0 > e.ahead ? (now() - r.t0) / (r.a0 - e.ahead) : null;
+  }
+  return roomKey;
+}
+
+/* ---------- render ---------- */
+function render(meta){
+  const n = S.list.length;
+  const formOn = n === 0 || $('more').dataset.open === '1';
+  $('form').classList.toggle('hidden', !formOn);
+  $('more').classList.toggle('hidden', formOn || n >= 5);
+  $('arm').classList.toggle('hidden', armed || n === 0);
+
+  $('list').innerHTML = S.list.map((p, i) => {
+    const e = lastData[p.k];
+    let cls = '', big, stats = '', note = '';
+    const st = stepOf(e);
+    if (e === undefined || e === null) {
+      big = `<div class="lbl">กำลังค้นหาข้อมูลคิว…</div><div class="note">ใช้เวลาไม่เกิน 1 นาที</div>`;
+    } else if (e.st === 'none') {
+      big = `<div class="room" style="font-size:19px">ไม่พบการลงทะเบียนวันนี้</div><div class="note">ตรวจสอบเลข HN อีกครั้ง หรือยื่นบัตรที่จุดลงทะเบียนก่อน</div>`;
+    } else {
+      const rk = track(p, e), inRoom = now() - S.seen[rk], total = sinceClock(e.in);
+      if (e.st === 'called') {
+        cls = 'called';
+        big = `<div class="lbl">📢 ถึงคิวแล้ว เชิญที่</div><div class="room">${esc(e.room)}${e.where ? ' · ' + esc(e.where) : ''}</div><div class="q">${esc(e.q)}</div>`;
+        callAlert(p.k + e.q, e.q, e.room + (e.where ? ' ' + e.where : ''));
+      } else if (e.st === 'wait') {
+        const near = e.ph && e.ahead <= NEAR; if (near) { cls = 'near'; nearAlert(p.k + 'n' + e.q, `ใกล้ถึงคิว ${e.q} ที่ห้องยาแล้ว`); }
+        big = `<div class="lbl">กำลังรอที่</div><div class="room">${esc(e.room)}</div><div class="q">${esc(e.q)}</div>
+          <div class="ahead">${e.ahead === 0 ? '⭐ คิวถัดไปคือคุณ' : `อีก ${e.ahead} คิว`}</div>`;
+      } else if (e.st === 'done') {
+        cls = 'done'; big = `<div class="lbl">ขอบคุณที่ใช้บริการ</div><div class="room">✅ รับบริการเสร็จสิ้น</div>`;
+      } else {
+        big = `<div class="lbl">ขณะนี้อยู่ที่</div><div class="room">${esc(e.room || 'กำลังดำเนินการ')}</div>`;
+        note = 'เมื่อได้คิวรับยา จะแสดงเลขคิวและจำนวนคิวก่อนหน้าที่นี่';
+      }
+      if (e.st !== 'done') {
+        let est = '—';
+        const r = S.rate[p.k];
+        if (e.st === 'called') est = 'ตอนนี้';
+        else if (e.ph && e.st === 'wait') est = e.ahead === 0 ? 'อีกไม่นาน' : (r && r.per ? '~' + dur(r.per * e.ahead) : 'กำลังคำนวณ');
+        stats = `<div class="stats">
+          <div class="stat"><div class="v">${esc(e.in || '—')}</div><div class="k">เวลามาถึง</div></div>
+          <div class="stat"><div class="v">${total != null ? dur(total) : '—'}</div><div class="k">รอมาแล้วทั้งหมด</div></div>
+          <div class="stat"><div class="v">${e.ph ? est : dur(inRoom)}</div><div class="k">${e.ph ? 'ประมาณถึงคิว' : 'อยู่จุดนี้มาแล้ว'}</div></div></div>`;
+      }
+    }
+    const steps = st < 0 ? '' : `<div class="steps">${STEPS.map((s, j) => `<div class="s ${j < st ? 'ok' : j === st ? 'now' : ''}"><i>${j < st ? '✓' : j + 1}</i>${s}</div>`).join('')}</div>`;
+    const ini = e && e.nm ? e.nm : '';
+    return `<div class="card pt ${cls}">
+      <div class="hd"><div class="av">${esc((ini.replace(/…$/,'').slice(-1)) || '👤')}</div>
+        <div><div class="nm">${ini ? esc(ini) : 'ผู้รับบริการ'}</div><div class="hnl">HN ${esc(p.hn)}</div></div>
+        <button class="x" onclick="del(${i})" aria-label="เลิกติดตาม">✕</button></div>
+      <div class="big">${big}</div>${steps}${stats}${note ? `<div class="note">${note}</div>` : ''}</div>`;
   }).join('');
+  save();
 }
-window.del = i => { people.splice(i,1); save(); poll(); };
 
+/* ---------- poll ---------- */
 let busy = false;
 async function poll(){
-  if (busy) return; busy = true;
+  if (busy || !S.list.length) { setLive(null); return; } busy = true;
   try {
-    const r = await fetch(GAS_URL + '?k=' + people.map(p => p.k).join(',') + '&t=' + Date.now());
-    const d = await r.json(); render(d.meta, d.data);
-  } catch(e) { $('status').innerHTML = '<span class="dot off"></span>เชื่อมต่อไม่ได้ กำลังลองใหม่…'; render(null, null); }
+    const d = await (await fetch(GAS_URL + '?k=' + S.list.map(p => p.k).join(',') + '&t=' + now())).json();
+    Object.assign(lastData, d.data || {}); setLive(d.meta); render(d.meta);
+  } catch(e) { setLive(false); }
   busy = false;
 }
-render(null, null); poll(); setInterval(poll, POLL_MS);
-if ('Notification' in window && Notification.permission === 'default') $('add').addEventListener('click', () => Notification.requestPermission(), { once: true });
+function setLive(meta){
+  const el = $('live'), ok = meta && meta.date === today();
+  el.classList.toggle('off', !ok);
+  el.querySelector('span').textContent = meta === false ? 'เชื่อมต่อไม่ได้' : ok ? `อัปเดต ${meta.time.slice(0,5)}` : (S.list.length ? 'รอข้อมูล' : 'พร้อมใช้งาน');
+}
+render(); poll(); setInterval(poll, POLL_MS);
 </script>
 </body>
 </html>
