@@ -25,6 +25,11 @@ body{font:14px/1.45 Sarabun,system-ui,sans-serif;color:#13263f}
 .slide img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;box-shadow:0 18px 40px rgba(0,0,0,.45);cursor:zoom-in;-webkit-user-drag:none}
 .slide.on img{animation:kb var(--dur,7s) ease-out forwards}
 .slide.link img{cursor:pointer}
+/* โหมดฝังในเว็บ: เต็มกรอบ iframe ไม่โดนตัดมุม */
+html.emb,html.emb body{height:100%;overflow:hidden}
+html.emb .wrap{height:calc(100% - 2px);display:flex;flex-direction:column;max-width:none;box-shadow:none;border-radius:16px}
+html.emb .stage{aspect-ratio:auto;flex:1;min-height:0}
+html.emb .bar{flex:none}
 @keyframes kb{from{transform:scale(1)}to{transform:scale(1.035)}}
 .slide .sk{position:absolute;inset:18% 22%;border-radius:12px;background:linear-gradient(100deg,rgba(255,255,255,.05) 40%,rgba(255,255,255,.14) 50%,rgba(255,255,255,.05) 60%) 0 0/200% 100%;animation:sk 1.3s linear infinite}
 @keyframes sk{to{background-position:-200% 0}}
@@ -124,6 +129,7 @@ body{font:14px/1.45 Sarabun,system-ui,sans-serif;color:#13263f}
 const API = 'https://script.google.com/macros/s/AKfycbzXP5UTYUWqnl1wedFWPm4PkacngiR91-1sn4XI2W-WW17wwKLhsVjtsO5h1mToXKQF/exec';
 const P = new URLSearchParams(location.search);
 const DUR = Math.max(3, +(P.get('sec') || 7)) * 1000;
+if (self !== top || P.get('embed')) document.documentElement.classList.add('emb');
 if (P.get('ratio')) document.documentElement.style.setProperty('--ratio', P.get('ratio'));
 document.documentElement.style.setProperty('--dur', DUR / 1000 + 's');
 const $ = id => document.getElementById(id);
@@ -205,7 +211,8 @@ $('stage').addEventListener('pointermove', e => { if (drag.on && Math.abs(e.clie
 $('stage').addEventListener('pointerup', e => { if (!drag.on) return; drag.on = false; const dx = e.clientX - drag.x; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); setTimeout(() => drag.moved = false, 50); });
 $('stage').addEventListener('pointercancel', () => drag.on = false);
 // lightbox
-function openLb(s) { $('lbImg').src = img(s.file, 2400); $('lbImg').alt = s.title || ''; $('lb').classList.add('on'); clearTimeout(timer); }
+function openLb(s) {
+  if (self !== top) { window.open(img(s.file, 2400), '_blank', 'noopener'); return; } $('lbImg').src = img(s.file, 2400); $('lbImg').alt = s.title || ''; $('lb').classList.add('on'); clearTimeout(timer); }
 $('lb').onclick = () => { $('lb').classList.remove('on'); arm(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('lb').classList.remove('on'); closeMgr(); } });
 

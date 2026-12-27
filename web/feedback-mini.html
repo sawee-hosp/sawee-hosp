@@ -30,11 +30,11 @@ textarea{height:70px;resize:none}
  <input class="hp" id="hp" tabindex="-1" autocomplete="off">
  <div class="err" id="err" aria-live="polite"></div>
  <button class="btn" id="send">ส่งเรื่อง</button>
- <div class="lnk"><a href="feedback.html" target="_blank">แบบเต็ม / แนบรูป ›</a><a href="feedback.html?track=" target="_blank" id="trk">ติดตามเรื่อง ›</a></div>
+ <div class="lnk"><a href="https://saweehospital.moph.go.th/s111/index.php/patients/feedback" target="_top">แบบเต็ม / แนบรูป ›</a><a href="https://saweehospital.moph.go.th/s111/index.php/patients/feedback" target="_top" id="trk">ติดตามเรื่อง ›</a></div>
 </div>
 <div class="ok" id="ok" hidden>
  <b>ได้รับเรื่องแล้ว ขอบคุณค่ะ</b>เลขติดตามเรื่อง<br><span class="code" id="code"></span><br>
- <div class="lnk" style="justify-content:center;gap:14px"><a id="tlink" target="_blank">ดูสถานะ ›</a><a href="#" id="again">แจ้งเรื่องใหม่</a></div>
+ <div class="lnk" style="justify-content:center;gap:14px"><a id="tlink" target="_blank" rel="noopener">ดูสถานะ ›</a><a href="#" id="again">แจ้งเรื่องใหม่</a></div>
 </div>
 <script>
 const API='https://script.google.com/macros/s/AKfycbxiWhyIpHCDJEpqmBheRkdirF6KvMUs72AVNfEDQ8u03Q2m-1FBoILkYF-LsQIkeMTTEA/exec';
@@ -56,6 +56,6 @@ $('send').onclick=async()=>{
   $('send').disabled=false;$('send').textContent='ส่งเรื่อง';
 };
 $('again').onclick=e=>{e.preventDefault();$('detail').value='';$('phone').value='';$('ok').hidden=true;$('f').hidden=false};
-$('trk').href='feedback.html#track';
+$('trk').href='https://saweehospital.moph.go.th/s111/index.php/patients/feedback';
 </script>
 </body></html>
