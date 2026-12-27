@@ -83,6 +83,51 @@ img,svg{max-width:100%}
 .float{animation:float 3s ease-in-out infinite}
 .blink{animation:blink 1.2s infinite}
 .press{animation:press .55s ease-in-out infinite}
+
+/* ===== cover / back (edition รพ.สวี) ===== */
+#cover,#back{padding:0 0 100px}
+.cv{min-height:100vh;background:linear-gradient(#3b4fc0 0%,#8fa2e3 25%,#e9edf9 45%,#dfe5f7 75%,#c9d2f1);padding:18px 14px 90px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.cv-top{display:flex;justify-content:space-between;align-items:center}
+.moph{width:84px}
+.cv-qr{width:104px;background:#fff;padding:5px;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.cv-qr svg{display:block;width:100%}
+.cv-logo{text-align:center;width:90px}.cv-logo img{height:78px;display:block;margin:0 auto}.cv-logo b{color:#c0392b;font-family:Kanit;font-size:14px}
+.cv-warn{text-align:center;font-family:Kanit;color:#262b6e}
+.cv-warn h2{font-size:26px}.cv-warn p{font-size:18px;font-weight:500;line-height:1.45;margin-top:6px}
+.cv-book{position:relative;border:4px solid #1f6e2e;border-radius:20px;padding:26px 14px 14px;background:rgba(255,255,255,.65);font-family:Kanit;margin-top:14px}
+.cv-bt{position:absolute;top:-17px;left:12px;right:12px;text-align:center;color:#1f6e2e;font-weight:700;font-size:20px;background:linear-gradient(transparent 40%,#dfe5f7 40%)}
+.cv-appt{background:#eef0f6;border-radius:16px;padding:10px;text-align:center;font-size:15.5px;color:#1f2a6b}
+.cv-appt a{color:#1f2a6b}
+.cv-red{background:linear-gradient(#e2352c,#b8221b);color:#fff;font-family:Kanit;font-weight:600;text-align:center;padding:10px;margin:0 -14px;border-top:5px solid #2a3f9a}
+.bk-top{display:flex;justify-content:space-between;align-items:flex-start;padding:16px 12px 0}
+.bk-ban{background:linear-gradient(90deg,#3a2a90,#6a3fb0);color:#ffe94a;font-family:Kanit;font-weight:700;font-size:20px;padding:6px 14px;clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
+.bk-sub{color:#ffe94a;font-family:Kanit;font-weight:700;font-size:22px;text-align:right;text-shadow:0 1px 2px #333}
+.bk-mid{display:flex;gap:8px;align-items:center;padding:12px}
+.bk-sym{flex:1.1;display:flex;flex-direction:column;gap:10px}
+.bk-sym div{color:#fff;font-family:Kanit;font-weight:700;font-size:21px;padding:8px 10px;border-radius:12px;border:3px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.25);text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.bk-cloud{flex:1;background:#fff;border:4px solid #f2b51c;border-radius:50px;text-align:center;font-family:Kanit;font-weight:700;font-size:19px;padding:18px 6px;box-shadow:0 0 0 6px rgba(255,210,63,.3)}
+.bk-cloud span{color:#c0262a;font-size:38px}
+.bk-call{display:flex;justify-content:flex-end;align-items:center;gap:6px;padding:0 12px;text-align:center}
+.bk-pill{background:#d7261e;color:#fff;font-family:Kanit;font-size:24px;padding:4px 16px;border-radius:30px}
+.bk-ban2{margin:12px 0;background:linear-gradient(90deg,#3a2a90,#5b3fb0);color:#fff;font-family:Kanit;font-weight:700;font-size:17px;padding:8px 12px;clip-path:polygon(0 0,100% 0,97% 50%,100% 100%,0 100%)}
+.bk-steps{display:flex;align-items:flex-start;justify-content:space-between;padding:0 8px}
+.bk-st{flex:1;text-align:center;font-family:Kanit;font-size:13.5px;line-height:1.25}
+.bk-c{width:66px;height:66px;border-radius:50%;background:#fff;border:3px solid #2a3f9a;margin:6px auto;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:28px}
+.bk-c small{font-size:10px}
+.bk-tag{background:#d7261e;color:#fff;border-radius:20px;padding:3px 6px;font-size:13px;margin-top:4px}
+.bk-ar{color:#d7261e;font-size:22px;padding-top:30px}
+.bk-cpr{text-align:right;font-family:Kanit;font-weight:700;padding:8px 14px 0}
+.bk-foot{display:flex;align-items:center;gap:10px;justify-content:space-between;background:linear-gradient(#e2352c,#b8221b);padding:10px 16px;margin-top:8px}
+
+/* ===== page flip ===== */
+#app{perspective:1800px}
+.page.flip-out,.page.flip-in{display:block;position:absolute;top:0;left:0;width:100%;z-index:10;transform-origin:left center;backface-visibility:hidden;box-shadow:0 0 30px rgba(0,0,0,.35)}
+.page.flip-out{animation:flipOut .8s cubic-bezier(.45,.05,.4,1) forwards}
+.page.flip-in{animation:flipIn .8s cubic-bezier(.45,.05,.4,1) forwards}
+.page.active.under{animation:none}
+@keyframes flipOut{0%{transform:rotateY(0);filter:brightness(1)}100%{transform:rotateY(-100deg);filter:brightness(.6)}}
+@keyframes flipIn{0%{transform:rotateY(-100deg);filter:brightness(.6)}100%{transform:rotateY(0);filter:brightness(1)}}
+.flip-hint{position:fixed;bottom:84px;right:16px;font-family:Kanit;font-size:14px;color:#fff;background:rgba(0,0,0,.45);padding:4px 12px;border-radius:20px;z-index:22;animation:blink 1.2s infinite}
 </style>
 </head>
 <body>
@@ -100,39 +145,19 @@ img,svg{max-width:100%}
 </section>
 
 <!-- ================= ปก ================= -->
-<section class="page" id="cover" data-title="ปก" style="background:linear-gradient(#3e7fd9,#b9d5f3 45%,#eef4fb)">
-  <svg viewBox="0 0 360 300" class="reveal">
-    <g stroke="#fff" stroke-width="1.5" opacity=".7" fill="none">
-      <path d="M80 90 L180 60 L270 100 L300 190 L230 240 L110 240 L60 190Z"/><path d="M180 60 L180 150 L270 100 M180 150 L110 240 M180 150 L230 240"/>
-    </g>
-    <g font-family="Kanit" text-anchor="middle">
-      <circle cx="80" cy="90" r="38" fill="#fde7c8" stroke="#2f5fb3" stroke-width="4"/><text x="80" y="96" font-size="26">🍰</text>
-      <text x="80" y="42" font-size="15" fill="#1f3f86" font-weight="600">โรคเบาหวาน</text>
-      <circle cx="180" cy="60" r="30" fill="#fff" stroke="#2f5fb3" stroke-width="4"/><text x="180" y="68" font-size="22">🩸</text>
-      <circle cx="270" cy="100" r="38" fill="#fff" stroke="#f0802a" stroke-width="4"/><text x="270" y="108" font-size="24">⚖️</text>
-      <text x="275" y="50" font-size="14" fill="#c0392b" font-weight="600">ไขมันในเส้นเลือดสูง</text>
-      <circle cx="180" cy="150" r="42" fill="#fff" stroke="#7d3fa8" stroke-width="4"/>
-      <g class="pulse" style="transform-origin:180px 150px"><path d="M160 135 q-14 20 0 35 q14 0 18-15 v-25z M200 135 q14 20 0 35 q-14 0-18-15 v-25z" fill="#d23b3b"/></g>
-      <text x="180" y="108" font-size="15" fill="#1f3f86" font-weight="600">โรคหอบหืด</text>
-      <circle cx="300" cy="190" r="32" fill="#fff" stroke="#3c9a46" stroke-width="4"/><text x="300" y="198" font-size="22">💔</text>
-      <text x="300" y="240" font-size="14" fill="#1f3f86" font-weight="600">โรคหัวใจ</text>
-      <circle cx="230" cy="240" r="30" fill="#fff" stroke="#ccc" stroke-width="3"/><text x="230" y="248" font-size="22">🧠</text>
-      <text x="230" y="290" font-size="14" fill="#c0392b" font-weight="600">โรคหลอดเลือดสมอง</text>
-      <circle cx="110" cy="240" r="30" fill="#fff" stroke="#ccc" stroke-width="3"/><text x="110" y="248" font-size="22">🩺</text>
-      <text x="100" y="290" font-size="14" fill="#7d3fa8" font-weight="600">โรคความดันโลหิตสูง</text>
-    </g>
-  </svg>
-  <div class="reveal" style="text-align:center;margin:10px 0">
-    <svg viewBox="0 0 100 100" width="92" class="float"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#1e8a3c" stroke-width="4"/><circle cx="50" cy="50" r="32" fill="#1e8a3c"/><path d="M50 26v48M38 36q12 10 24 0M38 48q12 10 24 0M38 60q12 10 24 0" stroke="#fff" stroke-width="3" fill="none"/></svg>
-    <div class="note">กระทรวงสาธารณสุข • สำนักงานสาธารณสุขจังหวัดชุมพร</div>
+<section class="page" id="cover" data-title="ปก">
+ <div class="cv">
+  <div class="cv-top"><svg viewBox="0 0 100 100" class="moph"><circle cx="50" cy="50" r="48" fill="#fff" stroke="#137a3a" stroke-width="3"/><circle cx="50" cy="50" r="36" fill="none" stroke="#137a3a" stroke-width="1.5"/><path id="arc" d="M14 50a36 36 0 0 1 72 0" fill="none"/><text font-size="8" fill="#137a3a" font-family="Kanit" font-weight="600"><textPath href="#arc" startOffset="50%" text-anchor="middle">กระทรวงสาธารณสุข</textPath></text><path id="arc2" d="M18 54a32 32 0 0 0 64 0" fill="none"/><text font-size="6" fill="#137a3a" font-family="Arial" font-weight="700"><textPath href="#arc2" startOffset="50%" text-anchor="middle">MINISTRY OF PUBLIC HEALTH</textPath></text><path d="M50 28v42M42 36q8 8 16 0M42 46q8 8 16 0M42 56q8 8 16 0M30 38q10-8 20 2q10-10 20-2" stroke="#137a3a" stroke-width="2.4" fill="none"/></svg><div class="cv-qr"><svg viewBox="0 0 31 31" class="lineqr" shape-rendering="crispEdges"><rect width="31" height="31" fill="#fff"/><path d="M1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM18 1h1v1h-1zM19 1h1v1h-1zM21 1h1v1h-1zM23 1h1v1h-1zM24 1h1v1h-1zM25 1h1v1h-1zM26 1h1v1h-1zM27 1h1v1h-1zM28 1h1v1h-1zM29 1h1v1h-1zM1 2h1v1h-1zM7 2h1v1h-1zM9 2h1v1h-1zM11 2h1v1h-1zM14 2h1v1h-1zM15 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM23 2h1v1h-1zM29 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM7 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM11 3h1v1h-1zM15 3h1v1h-1zM16 3h1v1h-1zM17 3h1v1h-1zM19 3h1v1h-1zM20 3h1v1h-1zM21 3h1v1h-1zM23 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM27 3h1v1h-1zM29 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM7 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM18 4h1v1h-1zM19 4h1v1h-1zM20 4h1v1h-1zM23 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM29 4h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM7 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM19 5h1v1h-1zM20 5h1v1h-1zM21 5h1v1h-1zM23 5h1v1h-1zM25 5h1v1h-1zM26 5h1v1h-1zM27 5h1v1h-1zM29 5h1v1h-1zM1 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM16 6h1v1h-1zM19 6h1v1h-1zM21 6h1v1h-1zM23 6h1v1h-1zM29 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM23 7h1v1h-1zM24 7h1v1h-1zM25 7h1v1h-1zM26 7h1v1h-1zM27 7h1v1h-1zM28 7h1v1h-1zM29 7h1v1h-1zM9 8h1v1h-1zM11 8h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM17 8h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM9 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM22 9h1v1h-1zM23 9h1v1h-1zM24 9h1v1h-1zM27 9h1v1h-1zM28 9h1v1h-1zM29 9h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM11 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM23 10h1v1h-1zM25 10h1v1h-1zM26 10h1v1h-1zM29 10h1v1h-1zM1 11h1v1h-1zM7 11h1v1h-1zM12 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM21 11h1v1h-1zM22 11h1v1h-1zM23 11h1v1h-1zM26 11h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM19 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM25 12h1v1h-1zM28 12h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM14 13h1v1h-1zM16 13h1v1h-1zM19 13h1v1h-1zM20 13h1v1h-1zM22 13h1v1h-1zM24 13h1v1h-1zM27 13h1v1h-1zM28 13h1v1h-1zM29 13h1v1h-1zM2 14h1v1h-1zM4 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM17 14h1v1h-1zM18 14h1v1h-1zM19 14h1v1h-1zM20 14h1v1h-1zM21 14h1v1h-1zM22 14h1v1h-1zM23 14h1v1h-1zM25 14h1v1h-1zM26 14h1v1h-1zM28 14h1v1h-1zM29 14h1v1h-1zM1 15h1v1h-1zM2 15h1v1h-1zM3 15h1v1h-1zM5 15h1v1h-1zM6 15h1v1h-1zM7 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM19 15h1v1h-1zM22 15h1v1h-1zM24 15h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM21 16h1v1h-1zM25 16h1v1h-1zM26 16h1v1h-1zM1 17h1v1h-1zM2 17h1v1h-1zM5 17h1v1h-1zM6 17h1v1h-1zM7 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM10 17h1v1h-1zM13 17h1v1h-1zM16 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM24 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM1 18h1v1h-1zM2 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1zM13 18h1v1h-1zM15 18h1v1h-1zM16 18h1v1h-1zM17 18h1v1h-1zM19 18h1v1h-1zM20 18h1v1h-1zM21 18h1v1h-1zM22 18h1v1h-1zM25 18h1v1h-1zM26 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM29 18h1v1h-1zM1 19h1v1h-1zM3 19h1v1h-1zM6 19h1v1h-1zM7 19h1v1h-1zM8 19h1v1h-1zM9 19h1v1h-1zM10 19h1v1h-1zM11 19h1v1h-1zM12 19h1v1h-1zM15 19h1v1h-1zM21 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM25 19h1v1h-1zM26 19h1v1h-1zM27 19h1v1h-1zM1 20h1v1h-1zM3 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM21 20h1v1h-1zM23 20h1v1h-1zM26 20h1v1h-1zM28 20h1v1h-1zM29 20h1v1h-1zM1 21h1v1h-1zM4 21h1v1h-1zM5 21h1v1h-1zM7 21h1v1h-1zM11 21h1v1h-1zM13 21h1v1h-1zM14 21h1v1h-1zM16 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM22 21h1v1h-1zM23 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM27 21h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM12 22h1v1h-1zM13 22h1v1h-1zM15 22h1v1h-1zM16 22h1v1h-1zM18 22h1v1h-1zM21 22h1v1h-1zM25 22h1v1h-1zM26 22h1v1h-1zM28 22h1v1h-1zM29 22h1v1h-1zM1 23h1v1h-1zM2 23h1v1h-1zM3 23h1v1h-1zM4 23h1v1h-1zM5 23h1v1h-1zM6 23h1v1h-1zM7 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM14 23h1v1h-1zM15 23h1v1h-1zM16 23h1v1h-1zM20 23h1v1h-1zM21 23h1v1h-1zM23 23h1v1h-1zM25 23h1v1h-1zM1 24h1v1h-1zM7 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM28 24h1v1h-1zM29 24h1v1h-1zM1 25h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM5 25h1v1h-1zM7 25h1v1h-1zM9 25h1v1h-1zM10 25h1v1h-1zM11 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM14 25h1v1h-1zM15 25h1v1h-1zM16 25h1v1h-1zM17 25h1v1h-1zM18 25h1v1h-1zM19 25h1v1h-1zM21 25h1v1h-1zM22 25h1v1h-1zM23 25h1v1h-1zM24 25h1v1h-1zM25 25h1v1h-1zM26 25h1v1h-1zM27 25h1v1h-1zM29 25h1v1h-1zM1 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM7 26h1v1h-1zM9 26h1v1h-1zM10 26h1v1h-1zM11 26h1v1h-1zM14 26h1v1h-1zM19 26h1v1h-1zM20 26h1v1h-1zM21 26h1v1h-1zM22 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM27 26h1v1h-1zM1 27h1v1h-1zM3 27h1v1h-1zM4 27h1v1h-1zM5 27h1v1h-1zM7 27h1v1h-1zM9 27h1v1h-1zM10 27h1v1h-1zM11 27h1v1h-1zM12 27h1v1h-1zM14 27h1v1h-1zM15 27h1v1h-1zM17 27h1v1h-1zM18 27h1v1h-1zM20 27h1v1h-1zM21 27h1v1h-1zM22 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM25 27h1v1h-1zM26 27h1v1h-1zM28 27h1v1h-1zM1 28h1v1h-1zM7 28h1v1h-1zM10 28h1v1h-1zM15 28h1v1h-1zM16 28h1v1h-1zM18 28h1v1h-1zM22 28h1v1h-1zM23 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM28 28h1v1h-1zM1 29h1v1h-1zM2 29h1v1h-1zM3 29h1v1h-1zM4 29h1v1h-1zM5 29h1v1h-1zM6 29h1v1h-1zM7 29h1v1h-1zM10 29h1v1h-1zM15 29h1v1h-1zM19 29h1v1h-1zM20 29h1v1h-1zM23 29h1v1h-1zM25 29h1v1h-1zM27 29h1v1h-1z" fill="#000"/><rect x="10.5" y="13.3" width="10" height="4.4" fill="#fff"/><text x="15.5" y="16.9" font-size="3.6" font-family="Arial" font-weight="700" text-anchor="middle">LINE</text></svg></div><div class="cv-logo"><img src="../hosp_logo.png" alt="โรงพยาบาลสวี"><b>โรงพยาบาลสวี</b></div></div>
+  <div class="cv-warn">
+   <h2 style="color:#c0392b">คำเตือน</h2>
+   <h2>ผู้ที่ป่วยเป็นโรคเรื้อรัง</h2>
+   <p>โดยเฉพาะโรคเบาหวาน โรคความดันโลหิตสูง มีความเสี่ยงไตวาย หัวใจวาย และอัมพาต มากกว่าคนปกติอย่างน้อย 10 เท่า การควบคุมน้ำตาลในเลือดและความดันโลหิตให้ดี สามารถลดความเสี่ยงได้มาก</p>
   </div>
-  <div class="box reveal" style="border:3px solid #1e8a3c;border-radius:20px">
-    <h2 style="color:#1e8a3c;text-align:center;font-size:21px">สมุดประจำตัวโรคเรื้อรัง จ.ชุมพร</h2>
-    <p class="k" style="color:var(--navy);margin-top:8px">เครือข่ายสุขภาพโรงพยาบาล.........................</p>
-    <p class="k">ชื่อ-สกุล.............................. HN..............</p>
-  </div>
-  <p class="reveal" style="text-align:center;font-weight:600;margin:12px 0">สมุดเล่มนี้ ใช้เพื่อบันทึกประวัติ การคัดกรอง การตรวจรักษาประจำตัวแต่ละคน รวมทั้งมีข้อมูลในการดูแล ปรับเปลี่ยนพฤติกรรมสำหรับผู้ป่วยและญาติ</p>
-  <div class="reveal" style="background:var(--red);color:#fff;text-align:center;padding:8px;border-radius:6px;font-family:Kanit"><b style="color:var(--yellow)">โปรดอย่าทำหาย</b> หากผู้ใดเก็บหรือพบสมุดเล่มนี้โปรดส่งคืนด้วย</div>
+  <div class="cv-book"><div class="cv-bt">สมุดประจำตัวโรคเรื้อรัง จ.ชุมพร</div>
+   <p style="color:#2a3f9a">เครือข่ายสุขภาพโรงพยาบาล.....................</p><p>ชื่อ-สกุล.............................. HN..............</p></div>
+  <div class="cv-appt"><b>ถ้าท่านไม่สามารถมาตรวจได้ตรงตามนัด</b><br>ให้โทรศัพท์มาเลื่อนก่อนถึงวันนัดได้ที่...<a href="tel:077531206,110">โทร. 077-531-206 ต่อ 110</a><br>ในเวลาราชการ 13.00 -15.30 น.</div>
+  <div class="cv-red">หากท่านรู้สึกเองหรือพบคนรอบข้าง บ่นว่ารู้สึกเศร้าสร้อย หดหู่ อยากฆ่าตัวตาย ต้องไปปรึกษาแพทย์หรือเจ้าหน้าที่สาธารณสุขทันที</div>
+ </div>
 </section>
 
 <!-- ================= ข้อควรปฏิบัติ ================= -->
@@ -532,6 +557,27 @@ img,svg{max-width:100%}
   <p class="note" style="text-align:right;margin-top:8px">พิมพ์ที่ หจก.ชุมพรการพิมพ์ อ.เมือง จ.ชุมพร โทร. 077-501467</p>
 </section>
 
+<!-- ================= ปกหลัง ================= -->
+<section class="page" id="back" data-title="ปกหลัง" style="background:linear-gradient(#3a52c4,#c9d3f3 35%,#eef1fb 60%,#cfd8f4)">
+ <div class="bk-top"><div><div class="bk-ban">หลอดเลือดสมอง(stroke)</div><div class="bk-sub">มาเร็วรักษาได้</div></div><div class="cv-qr" style="width:92px"><svg viewBox="0 0 31 31" class="lineqr" shape-rendering="crispEdges"><rect width="31" height="31" fill="#fff"/><path d="M1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM18 1h1v1h-1zM19 1h1v1h-1zM21 1h1v1h-1zM23 1h1v1h-1zM24 1h1v1h-1zM25 1h1v1h-1zM26 1h1v1h-1zM27 1h1v1h-1zM28 1h1v1h-1zM29 1h1v1h-1zM1 2h1v1h-1zM7 2h1v1h-1zM9 2h1v1h-1zM11 2h1v1h-1zM14 2h1v1h-1zM15 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM23 2h1v1h-1zM29 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM7 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM11 3h1v1h-1zM15 3h1v1h-1zM16 3h1v1h-1zM17 3h1v1h-1zM19 3h1v1h-1zM20 3h1v1h-1zM21 3h1v1h-1zM23 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM27 3h1v1h-1zM29 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM7 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM18 4h1v1h-1zM19 4h1v1h-1zM20 4h1v1h-1zM23 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM29 4h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM7 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM19 5h1v1h-1zM20 5h1v1h-1zM21 5h1v1h-1zM23 5h1v1h-1zM25 5h1v1h-1zM26 5h1v1h-1zM27 5h1v1h-1zM29 5h1v1h-1zM1 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM16 6h1v1h-1zM19 6h1v1h-1zM21 6h1v1h-1zM23 6h1v1h-1zM29 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM23 7h1v1h-1zM24 7h1v1h-1zM25 7h1v1h-1zM26 7h1v1h-1zM27 7h1v1h-1zM28 7h1v1h-1zM29 7h1v1h-1zM9 8h1v1h-1zM11 8h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM17 8h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM9 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM22 9h1v1h-1zM23 9h1v1h-1zM24 9h1v1h-1zM27 9h1v1h-1zM28 9h1v1h-1zM29 9h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM11 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM23 10h1v1h-1zM25 10h1v1h-1zM26 10h1v1h-1zM29 10h1v1h-1zM1 11h1v1h-1zM7 11h1v1h-1zM12 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM21 11h1v1h-1zM22 11h1v1h-1zM23 11h1v1h-1zM26 11h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM19 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM25 12h1v1h-1zM28 12h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM14 13h1v1h-1zM16 13h1v1h-1zM19 13h1v1h-1zM20 13h1v1h-1zM22 13h1v1h-1zM24 13h1v1h-1zM27 13h1v1h-1zM28 13h1v1h-1zM29 13h1v1h-1zM2 14h1v1h-1zM4 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM17 14h1v1h-1zM18 14h1v1h-1zM19 14h1v1h-1zM20 14h1v1h-1zM21 14h1v1h-1zM22 14h1v1h-1zM23 14h1v1h-1zM25 14h1v1h-1zM26 14h1v1h-1zM28 14h1v1h-1zM29 14h1v1h-1zM1 15h1v1h-1zM2 15h1v1h-1zM3 15h1v1h-1zM5 15h1v1h-1zM6 15h1v1h-1zM7 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM19 15h1v1h-1zM22 15h1v1h-1zM24 15h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM21 16h1v1h-1zM25 16h1v1h-1zM26 16h1v1h-1zM1 17h1v1h-1zM2 17h1v1h-1zM5 17h1v1h-1zM6 17h1v1h-1zM7 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM10 17h1v1h-1zM13 17h1v1h-1zM16 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM24 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM1 18h1v1h-1zM2 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1zM13 18h1v1h-1zM15 18h1v1h-1zM16 18h1v1h-1zM17 18h1v1h-1zM19 18h1v1h-1zM20 18h1v1h-1zM21 18h1v1h-1zM22 18h1v1h-1zM25 18h1v1h-1zM26 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM29 18h1v1h-1zM1 19h1v1h-1zM3 19h1v1h-1zM6 19h1v1h-1zM7 19h1v1h-1zM8 19h1v1h-1zM9 19h1v1h-1zM10 19h1v1h-1zM11 19h1v1h-1zM12 19h1v1h-1zM15 19h1v1h-1zM21 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM25 19h1v1h-1zM26 19h1v1h-1zM27 19h1v1h-1zM1 20h1v1h-1zM3 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM21 20h1v1h-1zM23 20h1v1h-1zM26 20h1v1h-1zM28 20h1v1h-1zM29 20h1v1h-1zM1 21h1v1h-1zM4 21h1v1h-1zM5 21h1v1h-1zM7 21h1v1h-1zM11 21h1v1h-1zM13 21h1v1h-1zM14 21h1v1h-1zM16 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM22 21h1v1h-1zM23 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM27 21h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM12 22h1v1h-1zM13 22h1v1h-1zM15 22h1v1h-1zM16 22h1v1h-1zM18 22h1v1h-1zM21 22h1v1h-1zM25 22h1v1h-1zM26 22h1v1h-1zM28 22h1v1h-1zM29 22h1v1h-1zM1 23h1v1h-1zM2 23h1v1h-1zM3 23h1v1h-1zM4 23h1v1h-1zM5 23h1v1h-1zM6 23h1v1h-1zM7 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM14 23h1v1h-1zM15 23h1v1h-1zM16 23h1v1h-1zM20 23h1v1h-1zM21 23h1v1h-1zM23 23h1v1h-1zM25 23h1v1h-1zM1 24h1v1h-1zM7 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM28 24h1v1h-1zM29 24h1v1h-1zM1 25h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM5 25h1v1h-1zM7 25h1v1h-1zM9 25h1v1h-1zM10 25h1v1h-1zM11 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM14 25h1v1h-1zM15 25h1v1h-1zM16 25h1v1h-1zM17 25h1v1h-1zM18 25h1v1h-1zM19 25h1v1h-1zM21 25h1v1h-1zM22 25h1v1h-1zM23 25h1v1h-1zM24 25h1v1h-1zM25 25h1v1h-1zM26 25h1v1h-1zM27 25h1v1h-1zM29 25h1v1h-1zM1 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM7 26h1v1h-1zM9 26h1v1h-1zM10 26h1v1h-1zM11 26h1v1h-1zM14 26h1v1h-1zM19 26h1v1h-1zM20 26h1v1h-1zM21 26h1v1h-1zM22 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM27 26h1v1h-1zM1 27h1v1h-1zM3 27h1v1h-1zM4 27h1v1h-1zM5 27h1v1h-1zM7 27h1v1h-1zM9 27h1v1h-1zM10 27h1v1h-1zM11 27h1v1h-1zM12 27h1v1h-1zM14 27h1v1h-1zM15 27h1v1h-1zM17 27h1v1h-1zM18 27h1v1h-1zM20 27h1v1h-1zM21 27h1v1h-1zM22 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM25 27h1v1h-1zM26 27h1v1h-1zM28 27h1v1h-1zM1 28h1v1h-1zM7 28h1v1h-1zM10 28h1v1h-1zM15 28h1v1h-1zM16 28h1v1h-1zM18 28h1v1h-1zM22 28h1v1h-1zM23 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM28 28h1v1h-1zM1 29h1v1h-1zM2 29h1v1h-1zM3 29h1v1h-1zM4 29h1v1h-1zM5 29h1v1h-1zM6 29h1v1h-1zM7 29h1v1h-1zM10 29h1v1h-1zM15 29h1v1h-1zM19 29h1v1h-1zM20 29h1v1h-1zM23 29h1v1h-1zM25 29h1v1h-1zM27 29h1v1h-1z" fill="#000"/><rect x="10.5" y="13.3" width="10" height="4.4" fill="#fff"/><text x="15.5" y="16.9" font-size="3.6" font-family="Arial" font-weight="700" text-anchor="middle">LINE</text></svg></div></div>
+ <div class="bk-mid">
+  <div class="bk-sym"><div style="background:linear-gradient(#e7a07f,#c9785e)">ปากเบี้ยว</div><div style="background:linear-gradient(#b27fa0,#8a5a85)">แขนขาอ่อนแรง</div><div style="background:linear-gradient(#9a86c9,#6b5aa6)">เดินเซ</div><div style="background:linear-gradient(#eaa08a,#d07a68)">พูดไม่ชัด</div></div>
+  <div class="bk-cloud pulse">รีบไปโรงพยาบาล<br><span>ทันที</span></div>
+ </div>
+ <div class="bk-call"><div><small>หรือโทร.แจ้ง</small><div class="bk-pill"><span class="ring">📞</span> ฉุกเฉิน โทร.1669</div></div><svg viewBox="0 0 120 110" width="96" class="float"><ellipse cx="60" cy="70" rx="40" ry="36" fill="#f2d26b"/><path d="M18 52q42-55 84 0z" fill="#f4f4f4" stroke="#ccc"/><circle cx="58" cy="30" r="8" fill="#2f5fb3"/><text x="88" y="46" font-size="10" fill="#c0392b" font-style="italic">1669</text><circle cx="46" cy="68" r="10" fill="#fff" stroke="#333" stroke-width="2.5"/><circle cx="74" cy="68" r="10" fill="#fff" stroke="#333" stroke-width="2.5"/><circle cx="48" cy="69" r="4"/><circle cx="72" cy="69" r="4"/><path d="M52 88q8 8 16 0" fill="#e86a8a"/><path d="M20 60q-6 20 8 34" stroke="#333" stroke-width="4" fill="none"/></svg></div>
+ <div class="bk-ban2">พบเห็นคนหมดสติ <span style="color:#fff59a">ต้องช่วยปั๊มหัวใจฟื้นคืนชีพทันที</span></div>
+ <div class="bk-steps">
+  <div class="bk-st"><b>ตะโกนเรียก<br>ขอความช่วยเหลือ</b><div class="bk-c">📱<small>1669</small></div><div class="bk-tag ring">โทร.<br>แจ้ง 1669</div></div>
+  <div class="bk-ar">➜</div>
+  <div class="bk-st"><b>ดูหน้าอก/การหายใจ</b><div class="bk-c">👀</div></div>
+  <div class="bk-ar">➜</div>
+  <div class="bk-st"><b>ปั๊มหัวใจ</b><div class="bk-c"><span class="press" style="display:inline-block">🫸</span></div></div>
+ </div>
+ <p class="bk-cpr">ใช้มือ 2 ข้าง กดกลางหน้าอก<br>100-120 ครั้ง/นาที<br><small>(ไหล่ 2 ข้างอยู่กลางหน้าอกผู้ป่วย)</small></p>
+ <p class="note" style="text-align:right">พิมพ์ที่ หจก.ชุมพรการพิมพ์ อ.เมือง จ.ชุมพร โทร. 077-501467</p>
+ <div class="bk-foot"><span style="font-size:44px" class="float">🚑</span><div><div class="k" style="color:#fff">เจ็บป่วยฉุกเฉินหรือเกิดอุบัติเหตุ</div><a href="tel:1669" class="big pulse" style="font-size:44px;color:#fff;text-decoration:none;display:inline-block">โทร.1669</a></div></div>
+</section>
+
 </div>
 
 <nav id="nav"><button id="prev">‹ ก่อนหน้า</button><button class="home" id="home">☰ สารบัญ</button><button id="next">ถัดไป ›</button></nav>
@@ -544,10 +590,10 @@ const LIFF_ID = "";   // ใส่ LIFF ID ภายหลัง เช่น "2
 const LINKS = {};
 
 /* ================== DATA ================== */
-const ORDER = ["cover","prep","dm","a1c","stroke","heart","lipid","target","copd","asthma","mdi","accu","foot","exercise","smoke","alcohol","stress","stress9","insulin","qrline","bp","if","food","hypo","hypofix","meds","share","emerg","call","cpr"];
+const ORDER = ["cover","prep","dm","a1c","stroke","heart","lipid","target","copd","asthma","mdi","accu","foot","exercise","smoke","alcohol","stress","stress9","insulin","qrline","bp","if","food","hypo","hypofix","meds","share","emerg","call","cpr","back"];
 const TOC = [
  {sec:"ส่วนหน้า"},
- ["cover","📘","ปกสมุด",""],["prep","📋","ข้อควรปฏิบัติตัวก่อนมาโรงพยาบาล",""],
+ ["cover","📘","ปกหน้า",""],["prep","📋","ข้อควรปฏิบัติตัวก่อนมาโรงพยาบาล",""],
  ["dm","🩸","โรคเบาหวาน คือ อะไร","2"],["a1c","📊","A1C (เอ วัน ซี) คืออะไร","3"],
  ["stroke","🧠","โรคหลอดเลือดสมองตีบ (สโตรก)","6"],["heart","❤️","โรคหัวใจขาดเลือด","7"],
  ["lipid","🍔","ภาวะไขมันในเลือดสูง",""],["target","🎯","เป้าหมายการควบคุมโรคเรื้อรัง","9"],
@@ -563,7 +609,7 @@ const TOC = [
  ["hypo","🧊","ภาวะน้ำตาลต่ำหรือสูงในเลือด","52"],["hypofix","🍬","วิธีป้องกันแก้ไข น้ำตาลต่ำ","53"],
  ["meds","💊","การรับประทานยา","54"],["share","🤝","ไม่ควรแบ่งยาให้คนอื่น","55"],
  {sec:"เจ็บป่วยฉุกเฉิน"},
- ["emerg","🚨","อาการเจ็บป่วยฉุกเฉิน คืออะไร?","56"],["call","☎️","วิธีการโทรเรียก 1669",""],["cpr","🫀","การช่วยฟื้นคืนชีพขั้นพื้นฐาน CPR",""]
+ ["emerg","🚨","อาการเจ็บป่วยฉุกเฉิน คืออะไร?","56"],["call","☎️","วิธีการโทรเรียก 1669",""],["cpr","🫀","การช่วยฟื้นคืนชีพขั้นพื้นฐาน CPR",""],["back","🧠","ปกหลัง: หลอดเลือดสมอง มาเร็วรักษาได้",""]
 ];
 const $=s=>document.querySelector(s);
 const h=(id,html)=>{const e=document.getElementById(id);if(e)e.innerHTML=html};
@@ -604,11 +650,21 @@ document.querySelectorAll('[data-qr]').forEach(a=>a.addEventListener('click',e=>
 
 /* ================== ROUTER ================== */
 let cur="toc", obs;
-function show(id){
+let busy=false;
+function show(id,dir){
   const el=document.getElementById(id)||document.getElementById("toc");
   id=el.id;
-  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-  el.classList.add("active"); cur=id; window.scrollTo(0,0);
+  const old=document.getElementById(cur);
+  const flip=dir&&old&&old!==el&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll(".page").forEach(p=>{if(p!==el&&!(flip&&p===old))p.classList.remove("active","flip-out","flip-in","under")});
+  window.scrollTo(0,0);
+  if(flip){
+    busy=true;
+    if(dir>0){ el.classList.add("active","under"); old.classList.add("flip-out"); }
+    else { old.classList.add("under"); el.classList.add("active","flip-in"); }
+    setTimeout(()=>{old.classList.remove("active","flip-out","under");el.classList.remove("flip-in","under");busy=false},820);
+  } else el.classList.add("active");
+  cur=id;
   document.title=(id==="toc"?"":el.dataset.title+" | ")+"สมุดประจำตัวโรคเรื้อรัง";
   const i=ORDER.indexOf(id);
   $("#prev").disabled = id==="toc";
@@ -618,15 +674,16 @@ function show(id){
   el.querySelectorAll(".reveal").forEach(r=>{r.classList.remove("show");obs?obs.observe(r):r.classList.add("show")});
   if(location.hash.slice(1)!==id) history.replaceState(null,"","#"+id);
 }
-function go(id){ if(id!==cur){history.pushState(null,"","#"+id);show(id);} }
+const pos=id=>id==="toc"?0.5:(id==="cover"?0:ORDER.indexOf(id)+1);
+function go(id){ if(id!==cur&&!busy){history.pushState(null,"","#"+id);show(id,pos(id)>pos(cur)?1:-1);} }
 if("IntersectionObserver" in window){
   obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("show");obs.unobserve(e.target)}}),{threshold:.08});
 }
 document.addEventListener("click",e=>{const t=e.target.closest("[data-go]");if(t)go(t.dataset.go)});
 $("#home").onclick=()=>go("toc");
-$("#prev").onclick=()=>{const i=ORDER.indexOf(cur);go(i<=0?"toc":ORDER[i-1])};
+$("#prev").onclick=()=>{const i=ORDER.indexOf(cur);go(cur==="cover"||i<0?"toc":(i===0?"cover":ORDER[i-1]))};
 $("#next").onclick=()=>{const i=ORDER.indexOf(cur);if(i<ORDER.length-1)go(ORDER[i+1])};
-window.addEventListener("popstate",()=>show(location.hash.slice(1)||"toc"));
+window.addEventListener("popstate",()=>{const t=location.hash.slice(1)||"toc";show(t,pos(t)>pos(cur)?1:-1)});
 /* swipe */
 let sx=0,sy=0;
 document.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
@@ -635,7 +692,13 @@ document.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-sx
 /* BP meter animation */
 setInterval(()=>{const s=document.getElementById("bpSys");if(s&&cur==="bp"){const v=+s.textContent;s.textContent=v>=120?100:v+4;}},180);
 
-show(location.hash.slice(1)||"toc");
+(function(){const h=location.hash.slice(1);
+  if(h&&h!=="cover"){show(h);return;}
+  /* เปิดเข้ามา: แสดงปกหน้า แล้วพลิกหน้ากระดาษไปหน้าสารบัญ */
+  cur="cover";show("cover");
+  const hint=document.createElement("div");hint.className="flip-hint";hint.textContent="กำลังเปิดสมุด…";document.body.appendChild(hint);
+  setTimeout(()=>{hint.remove();history.pushState(null,"","#toc");show("toc",1)},2200);
+})();
 
 /* ================== LIFF (ไม่บังคับ) ================== */
 if(LIFF_ID && window.liff){ liff.init({liffId:LIFF_ID}).catch(err=>console.warn("LIFF init:",err)); }
