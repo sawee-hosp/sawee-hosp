@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f3a6b">
+<title>เช็คคิว · โรงพยาบาลสวี</title>
+<link rel="icon" type="image/png" href="sawee-favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f7fc;--ink:#132640;--soft:#5b6f8b;--navy:#0f3a6b;--blue:#1f6fc4;--line:#d8e3f0;--gold:#f5b800;--green:#15803d;--red:#c62828}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Sarabun,system-ui,sans-serif;padding-bottom:40px}
+header{background:linear-gradient(135deg,#0f3a6b,#1f6fc4);color:#fff;padding:18px 16px 22px;text-align:center}
+header img{width:54px;height:54px;border-radius:50%;background:#fff;padding:3px}
+header h1{margin:6px 0 0;font-size:24px;font-weight:800}
+header p{margin:2px 0 0;opacity:.85;font-size:15px}
+.wrap{max-width:520px;margin:-12px auto 0;padding:0 14px}
+.box{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(15,58,107,.08)}
+label{display:block;font-weight:600;margin:8px 0 4px}
+input{width:100%;font:inherit;font-size:22px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;letter-spacing:1px}
+input:focus{outline:none;border-color:var(--blue)}
+.row{display:flex;gap:8px}.row input{text-align:center}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-size:19px;font-weight:700;cursor:pointer;margin-top:12px}
+.pri{background:var(--blue);color:#fff}.gold{background:var(--gold);color:#3a2a00}
+.hint{color:var(--soft);font-size:14px;margin-top:6px}
+.err{color:var(--red);font-weight:600;margin-top:8px}
+.pt{position:relative;border-left:8px solid var(--blue)}
+.pt .x{position:absolute;right:10px;top:8px;border:0;background:none;color:var(--soft);font-size:22px;cursor:pointer}
+.pt .who{font-size:15px;color:var(--soft)}
+.pt .st{font-size:21px;font-weight:700;margin-top:4px}
+.pt .q{font-size:58px;font-weight:800;line-height:1.05;color:var(--navy)}
+.pt .ahead{font-size:22px;font-weight:700;color:var(--blue)}
+.pt.called,.pt.near{border-left-color:var(--gold);animation:fl .7s infinite alternate}
+@keyframes fl{from{background:#fff}to{background:#fff3c4}}
+.pt.done{opacity:.6;border-left-color:var(--green)}
+.status{text-align:center;color:var(--soft);font-size:14px;margin:4px 0 12px}
+.status b{color:var(--ink)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);margin-right:5px}
+.dot.off{background:var(--red)}
+.tips{font-size:15px;color:var(--soft)}.tips li{margin:4px 0}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <img src="sawee-favicon.png" alt="" onerror="this.style.display='none'">
+  <h1>เช็คคิวและแจ้งเตือน</h1>
+  <p>โรงพยาบาลสวี · ผู้ป่วยนอก</p>
+</header>
+
+<div class="wrap">
+  <div class="status" id="status">กำลังเชื่อมต่อ…</div>
+
+  <div id="list"></div>
+
+  <button class="btn gold hidden" id="arm">🔔 แตะเพื่อเปิดเสียงและการสั่นเตือน</button>
+
+  <div class="box" id="form">
+    <div style="font-weight:800;font-size:19px">➕ เพิ่มผู้ป่วยที่ต้องการติดตาม</div>
+    <label for="hn">เลข HN (ดูได้ที่บัตรคิว / บัตรโรงพยาบาล)</label>
+    <input id="hn" inputmode="numeric" maxlength="9" placeholder="เช่น 550000234" autocomplete="off">
+    <label>วันเกิด (วัน / เดือน / ปี พ.ศ.)</label>
+    <div class="row">
+      <input id="dd" inputmode="numeric" maxlength="2" placeholder="วว">
+      <input id="mm" inputmode="numeric" maxlength="2" placeholder="ดด">
+      <input id="yy" inputmode="numeric" maxlength="4" placeholder="พ.ศ." style="flex:1.6">
+    </div>
+    <div class="hint">ใช้วันเกิดเพื่อยืนยันตัวตน ระบบไม่เก็บและไม่แสดงชื่อผู้ป่วย</div>
+    <div class="err" id="err"></div>
+    <button class="btn pri" id="add">ติดตามคิว</button>
+  </div>
+
+  <div class="box tips">
+    <b style="color:var(--ink)">วิธีใช้</b>
+    <ul style="padding-left:20px;margin:6px 0 0">
+      <li>เปิดหน้านี้ค้างไว้ หน้าจอจะไม่ดับเองขณะติดตามคิว</li>
+      <li>เมื่อ<b>เหลืออีก 1 คิว</b>ที่ห้องยา หรือ<b>ถึงคิว</b>ห้องใดก็ตาม มือถือจะสั่นและมีเสียงเตือน</li>
+      <li>iPhone ไม่รองรับการสั่นจากหน้าเว็บ จะมีเสียงและหน้าจอกระพริบแทน</li>
+      <li>ติดตามได้หลายคน เช่น ญาติที่มาด้วยกัน (สูงสุด 5 คน)</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+// ===== ตั้งค่า: ใส่ URL /exec ของ Apps Script =====
+const GAS_URL = 'ใส่ URL /exec ของ Apps Script ที่นี่';
+const POLL_MS = 10000, NEAR = 1;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Bangkok' }); // YYYY-MM-DD
+let people = load(), armed = false, ac = null, alerted = {}, wake = null;
+
+function load(){ try { const d = JSON.parse(localStorage.getItem('sawee_q') || '{}'); return d.date === today() ? d.list : []; } catch(e){ return []; } }
+function save(){ try { localStorage.setItem('sawee_q', JSON.stringify({ date: today(), list: people })); } catch(e){} }
+async function sha(s){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
+
+// เติม HN จาก QR (?hn=...)
+const qhn = new URLSearchParams(location.search).get('hn'); if (qhn) $('hn').value = qhn.replace(/\D/g,'');
+['dd','mm'].forEach((id,i,a) => $(id).addEventListener('input', e => { if (e.target.value.length >= 2) $(i ? 'yy' : 'mm').focus(); }));
+
+$('add').onclick = async () => {
+  $('err').textContent = '';
+  const hn = $('hn').value.replace(/\D/g,''), dd = $('dd').value.padStart(2,'0'), mm = $('mm').value.padStart(2,'0'), yy = $('yy').value;
+  if (hn.length < 5) return $('err').textContent = 'กรุณากรอกเลข HN ให้ครบ';
+  if (!(+dd >= 1 && +dd <= 31 && +mm >= 1 && +mm <= 12 && /^25\d\d$/.test(yy))) return $('err').textContent = 'กรุณากรอกวันเกิดให้ถูกต้อง เช่น 05 / 03 / 2510';
+  if (people.length >= 5) return $('err').textContent = 'ติดตามได้สูงสุด 5 คน';
+  const k = await sha(`${hn}|${dd}${mm}${yy}|${today()}`);
+  if (people.some(p => p.k === k)) return $('err').textContent = 'เพิ่มคนนี้ไว้แล้ว';
+  people.push({ k, hn: hn.slice(0,2) + '•••' + hn.slice(-3) }); save();
+  $('hn').value = $('dd').value = $('mm').value = $('yy').value = '';
+  arm(); poll();
+};
+
+function arm(){
+  armed = true; $('arm').classList.add('hidden');
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch(e){}
+  if (navigator.vibrate) navigator.vibrate(80);
+  keepAwake();
+}
+$('arm').onclick = () => { arm(); beep(1); };
+
+async function keepAwake(){ try { if ('wakeLock' in navigator && !wake && people.length) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => wake = null); } } catch(e){} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); poll(); } });
+
+function beep(n = 3){
+  if (!ac) return;
+  for (let i = 0; i < n; i++) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; o.connect(g); g.connect(ac.destination);
+    const t = ac.currentTime + i * .4; g.gain.setValueAtTime(.35, t); g.gain.exponentialRampToValueAtTime(.001, t + .3); o.start(t); o.stop(t + .3); }
+}
+function alertOnce(key, title){
+  if (alerted[key]) return; alerted[key] = 1;
+  if (navigator.vibrate) navigator.vibrate([500,200,500,200,900]);
+  beep(4);
+  try { if (Notification.permission === 'granted') new Notification('โรงพยาบาลสวี', { body: title, icon: 'sawee-favicon.png' }); } catch(e){}
+}
+
+function render(meta, data){
+  const live = meta && meta.date === today();
+  $('status').innerHTML = live
+    ? `<span class="dot"></span>อัปเดต <b>${esc(meta.time)}</b> น. · ห้องยามีคิวรอ <b>${meta.phWait}</b> คิว`
+    : `<span class="dot off"></span>ระบบคิวออนไลน์ยังไม่พร้อม (นอกเวลาทำการ หรือกำลังเชื่อมต่อ)`;
+  $('arm').classList.toggle('hidden', armed || !people.length);
+  $('list').innerHTML = people.map((p, i) => {
+    const e = data ? data[p.k] : undefined; let cls = '', body;
+    if (e === undefined) body = `<div class="st">กำลังโหลด…</div>`;
+    else if (e === null) body = `<div class="st">ไม่พบข้อมูลวันนี้</div><div class="hint">ตรวจสอบเลข HN และวันเกิด หรือยังไม่ได้ลงทะเบียนรับบริการวันนี้</div>`;
+    else if (e.st === 'called') { cls = 'called'; body = `<div class="st">📢 ถึงคิวแล้ว! เชิญที่ ${esc(e.room)}${e.where ? ' · ' + esc(e.where) : ''}</div><div class="q">${esc(e.q)}</div>`;
+      alertOnce(p.k + 'c' + e.q, `ถึงคิว ${e.q} แล้ว เชิญที่ ${e.room}`); }
+    else if (e.st === 'wait') {
+      const near = e.ph && e.ahead <= NEAR; if (near) { cls = 'near'; alertOnce(p.k + 'n' + e.q, `ใกล้ถึงคิว ${e.q} ที่ห้องยา เตรียมตัวได้เลย`); }
+      body = `<div class="st">⏳ รอที่ ${esc(e.room)}</div><div class="q">${esc(e.q)}</div>
+        <div class="ahead">${e.ahead === 0 ? 'คิวถัดไปคือคุณ — เตรียมตัว' : 'มีคิวก่อนหน้า ' + e.ahead + ' คิว'}</div>`; }
+    else if (e.st === 'done') { cls = 'done'; body = `<div class="st">🏠 รับบริการเสร็จสิ้นแล้ว</div>`; }
+    else body = `<div class="st">📍 ขณะนี้อยู่ที่: ${esc(e.room || 'กำลังดำเนินการ')}</div><div class="hint">เมื่อได้คิวห้องยาแล้ว จะแสดงเลขคิวและลำดับที่นี่</div>`;
+    return `<div class="box pt ${cls}"><button class="x" onclick="del(${i})" aria-label="ลบ">✕</button>
+      <div class="who">HN ${esc(p.hn)}</div>${body}</div>`;
+  }).join('');
+}
+window.del = i => { people.splice(i,1); save(); poll(); };
+
+let busy = false;
+async function poll(){
+  if (busy) return; busy = true;
+  try {
+    const r = await fetch(GAS_URL + '?k=' + people.map(p => p.k).join(',') + '&t=' + Date.now());
+    const d = await r.json(); render(d.meta, d.data);
+  } catch(e) { $('status').innerHTML = '<span class="dot off"></span>เชื่อมต่อไม่ได้ กำลังลองใหม่…'; render(null, null); }
+  busy = false;
+}
+render(null, null); poll(); setInterval(poll, POLL_MS);
+if ('Notification' in window && Notification.permission === 'default') $('add').addEventListener('click', () => Notification.requestPermission(), { once: true });
+</script>
+</body>
+</html>
