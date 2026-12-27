@@ -131,3 +131,14 @@ ul.sawee-stat li::after{content:" ครั้ง"}
   #mainmenu ul.menu > li.parent > ul li.parent > a{color:#0b3d91!important;background:#eaf2fc!important}
   #mainmenu ul.menu > li.parent > ul li.parent > a span{font-size:1.05em}
 }
+
+/* v9: การ์ดชิดขอบขึ้น — ลด padding ในการ์ด และระยะห่างระหว่างการ์ด (ทั้งคอมและมือถือ, ไม่เปลี่ยนสีเส้น) */
+#sidebar1 [class*="moduletable"],#sidebar2 [class*="moduletable"],#main [class*="moduletable"]{padding:6px !important;margin:0 0 8px !important}
+#sidebar1 [class*="moduletable"] > h3,#sidebar2 [class*="moduletable"] > h3,#main [class*="moduletable"] > h3{margin:-6px -6px 6px !important}
+[class*="moduletable"] iframe{display:block;margin:0 !important}
+#main,#sidebar1,#sidebar2{padding-top:8px !important}
+@media (max-width: 980px){
+  .container_12,#container-wrapper{padding:0 6px !important}
+  [class*="moduletable"],.above-content .moduletable{margin:0 0 8px !important}
+  .above-content{padding-top:8px !important}
+}
