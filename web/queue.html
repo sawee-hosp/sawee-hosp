@@ -10,6 +10,7 @@
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+#hn::placeholder{color:#cbd5e1}
 :root{
   --bg:#eef3f9;--card:#fff;--ink:#0f2138;--soft:#64748b;--line:#e2e8f0;
   --brand:#0b3b75;--blue:#2563eb;--sky:#e0ecff;--gold:#f59e0b;--goldbg:#fff7e0;--green:#16a34a;--greenbg:#e8f8ee;--red:#dc2626;
@@ -97,6 +98,13 @@ details[open] summary::after{transform:rotate(90deg)}
 .feat div{background:#f8fafc;border-radius:14px;padding:10px;font-size:13.5px}
 .feat b{display:block;font-size:20px}
 
+.fl{display:block;font-weight:600;font-size:16px;margin:14px 0 6px}.fl small{font-weight:400;color:#64748b;font-size:13px;margin-left:4px}
+.cnt{font-size:13px;color:#64748b;margin-top:5px}.cnt.y{color:#15803d;font-weight:600}
+.bd{display:grid;grid-template-columns:1fr 1.5fr 1.25fr;gap:8px}
+.bd select{font:inherit;font-size:17px;min-height:52px;padding:0 8px;border:2px solid #cbd5e1;border-radius:14px;background:#fff;color:#0f172a;min-width:0;width:100%}
+.bd select:focus{outline:none;border-color:var(--brand)}
+.agr{display:flex;gap:10px;align-items:flex-start;margin:16px 0 4px;font-size:14px;line-height:1.5;color:#334155;text-align:left}.agr input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--brand)}
+.priv{font-size:12.5px;color:#64748b;margin-top:10px;line-height:1.5}
 /* call overlay */
 .ov{position:fixed;inset:0;background:rgba(11,59,117,.96);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:9}
 .ov .e{font-size:64px;animation:ring .5s infinite alternate}
@@ -125,12 +133,17 @@ details[open] summary::after{transform:rotate(90deg)}
   <button class="btn ghost hidden" id="more">＋ ติดตามคิวคนอื่นเพิ่ม</button>
 
   <div class="card add" id="form">
-    <h2>ติดตามคิวของคุณ</h2>
-    <p>กรอกเลข HN ระบบจะแจ้งเตือนเมื่อใกล้ถึงคิวรับยา และเมื่อถึงคิว</p>
-    <input class="hn" id="hn" inputmode="numeric" pattern="[0-9]*" maxlength="9" placeholder="เลข HN" autocomplete="off">
-    <div class="err" id="err"></div>
-    <button class="btn pri" id="add">เริ่มติดตามคิว</button>
-    <div class="where"><b>🪪</b><div>เลข HN อยู่บน<b style="font-size:inherit">บัตรคิว</b> หรือบัตรโรงพยาบาล<br>ถ้าไม่ทราบ สอบถามเจ้าหน้าที่จุดยื่นบัตรได้</div></div>
+    <h2>เช็คคิวของคุณ</h2>
+    <p><b>กรอกครั้งเดียว</b> ครั้งต่อไปเปิดหน้านี้แล้วเห็นคิวได้ทันที</p>
+    <label class="fl" for="hn">เลข HN (9 หลัก)</label>
+    <input class="hn" id="hn" inputmode="numeric" pattern="[0-9]*" maxlength="9" placeholder="000000000" autocomplete="off">
+    <div class="cnt" id="cnt">ดูเลข HN ได้จากบัตรคิวหรือบัตรโรงพยาบาล</div>
+    <label class="fl" for="bd">วันเกิด <small>ใช้ยืนยันว่าเป็นเจ้าของ HN</small></label>
+    <div class="bd"><select id="bd" aria-label="วันที่เกิด"></select><select id="bm" aria-label="เดือนเกิด"></select><select id="by" aria-label="ปีเกิด พ.ศ."></select></div>
+    <label class="agr"><input type="checkbox" id="agree"><span>ยินยอมให้โรงพยาบาลสวีใช้ HN และวันเกิดนี้เพื่อแสดงสถานะคิว และยืนยันว่าเป็นข้อมูลของฉัน หรือของคนที่ฉันดูแล</span></label>
+    <div class="err" id="err" role="alert"></div>
+    <button class="btn pri" id="add">ดูคิวของฉัน</button>
+    <div class="priv">🔒 เครื่องนี้จำเป็นรหัสที่เข้ารหัสไว้ ไม่เก็บวันเกิดจริง กด ✕ ที่การ์ดเพื่อลบได้ทุกเมื่อ</div>
   </div>
 
   <details>
@@ -158,7 +171,7 @@ details[open] summary::after{transform:rotate(90deg)}
       <li>บริการวันจันทร์–ศุกร์ 08.00–16.00 น. · นอกเวลาติดต่อห้องฉุกเฉิน</li>
     </ul>
   </details>
-  <div class="foot">ข้อมูลจากระบบคิวโรงพยาบาลสวี · ข้อมูลที่กรอกเก็บไว้ในเครื่องของคุณวันนี้เท่านั้น</div>
+  <div class="foot">ข้อมูลจากระบบคิวโรงพยาบาลสวี · ข้อมูลที่จำไว้อยู่ในโทรศัพท์เครื่องนี้เท่านั้น</div>
 </div>
 
 <div class="ov hidden" id="ov">
@@ -177,37 +190,64 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Bangkok' });
 const now = () => Date.now();
-let S = loadS(), armed = false, ac = null, wake = null, lastData = {}, ringTimer = null, acked = {};
+let ME = loadMe(), S = loadS(), armed = false, ac = null, wake = null, lastData = {}, ringTimer = null, acked = {};
 
 function loadS(){ try { const d = JSON.parse(localStorage.getItem('sawee_q2') || '{}'); if (d.date === today()) return d; } catch(e){} return { date: today(), list: [], seen: {}, rate: {}, alerted: {} }; }
 function save(){ try { localStorage.setItem('sawee_q2', JSON.stringify(S)); } catch(e){} }
+// คนที่จำไว้ในเครื่อง: id = sha256(HN|วันเกิด), hn = HN แบบปิดเลขกลาง
+function loadMe(){ try { return JSON.parse(localStorage.getItem('sawee_me') || '[]'); } catch(e){ return []; } }
+function saveMe(){ try { localStorage.setItem('sawee_me', JSON.stringify(ME)); } catch(e){} }
+// รหัสติดตามเปลี่ยนทุกวัน: สร้างรายการของวันนี้จากคนที่จำไว้
+async function sync(){
+  if (S.date !== today()) { S = loadS(); lastData = {}; }
+  S.list = await Promise.all(ME.map(async p => ({ k: await sha(`${p.id}|${today()}`), hn: p.hn, id: p.id }))); save();
+}
 async function sha(s){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
 
 /* ---------- add / remove ---------- */
-// เปิดผ่าน LINE LIFF (QR: https://liff.line.me/<LIFF_ID>?hn=xxxx) → เพิ่ม HN ให้อัตโนมัติ ไม่ต้องกรอก
+// เปิดผ่าน LINE LIFF (QR: https://liff.line.me/<LIFF_ID>?hn=xxxx) → เติม HN ให้ เหลือกรอกวันเกิด
 async function boot(){
   try { if (window.liff) { await liff.init({ liffId: LIFF_ID });
-    if (liff.isInClient() || liff.isLoggedIn()) { try { const pf = await liff.getProfile(); S.uid = pf.userId; save(); } catch(e){} } } } catch(e){}
+  } } catch(e){}
   const qs = new URLSearchParams(location.search);
   let qhn = qs.get('hn');
   if (!qhn && qs.get('liff.state')) qhn = new URLSearchParams(decodeURIComponent(qs.get('liff.state')).split('?')[1] || '').get('hn');
-  if (qhn) { $('hn').value = qhn.replace(/\D/g,''); await addHN(true); history.replaceState(null, '', location.pathname); }
+  if (qhn) { $('hn').value = qhn.replace(/\D/g,''); hnCount(); if (ME.length) $('more').dataset.open = '1'; render(); history.replaceState(null, '', location.pathname); }
 }
 $('hn').addEventListener('keydown', e => { if (e.key === 'Enter') $('add').click(); });
-$('add').onclick = () => addHN(false);
-async function addHN(auto){
-  $('err').textContent = '';
-  const hn = $('hn').value.replace(/\D/g,'');
-  if (hn.length < 5) return $('err').textContent = 'กรุณากรอกเลข HN ให้ครบ';
-  if (S.list.length >= 5) return $('err').textContent = 'ติดตามได้สูงสุด 5 คน';
-  const k = await sha(`${hn}|${today()}`);
-  if (S.list.some(p => p.k === k)) { $('hn').value = ''; return auto ? 0 : ($('err').textContent = 'กำลังติดตาม HN นี้อยู่แล้ว'); }
-  S.list.push({ k, hn: hn.slice(0,2) + '•••' + hn.slice(-3), add: now() }); save();
-  $('hn').value = ''; $('more').dataset.open = ''; if (!auto) arm(); else keepAwake(); render(); poll(true);
-  if (!auto && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(()=>{});
+const MTH = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const p2 = n => String(n).padStart(2,'0'), YNOW = new Date().getFullYear() + 543;
+const opt = (v, t) => `<option value="${v}">${t}</option>`;
+$('bd').innerHTML = opt('','วันที่') + Array.from({length:31}, (_, i) => opt(p2(i+1), i+1)).join('');
+$('bm').innerHTML = opt('','เดือน') + MTH.map((m, i) => opt(p2(i+1), m)).join('');
+$('by').innerHTML = opt('','ปี พ.ศ.') + Array.from({length:111}, (_, i) => opt(YNOW-i, YNOW-i)).join('');
+function hnCount(){ const n = $('hn').value.replace(/\D/g,'').length, c = $('cnt');
+  c.className = 'cnt' + (n === 9 ? ' y' : ''); c.textContent = n === 9 ? '✓ ครบ 9 หลัก' : n ? `กรอกแล้ว ${n} จาก 9 หลัก` : 'ดูเลข HN ได้จากบัตรคิวหรือบัตรโรงพยาบาล'; }
+$('hn').addEventListener('input', hnCount);
+const fail = m => { $('err').textContent = m; };
+$('add').onclick = async () => {
+  fail('');
+  const hn = $('hn').value.replace(/\D/g,''), d = $('bd').value, m = $('bm').value, y = $('by').value;
+  if (hn.length !== 9) return fail('เลข HN ต้องครบ 9 หลัก');
+  if (!d || !m || !y) return fail('กรุณาเลือกวัน เดือน ปีเกิดให้ครบ');
+  if (new Date(y - 543, m - 1, d).getDate() !== +d) return fail('วันเกิดไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง');
+  if (!$('agree').checked) return fail('กรุณาแตะช่องยินยอมก่อน');
+  if (ME.length >= 5) return fail('ติดตามได้สูงสุด 5 คน');
+  const id = await sha(`${hn}|${d}${m}${y}`);
+  if (ME.some(p => p.id === id)) return fail('กำลังติดตาม HN นี้อยู่แล้ว');
+  ME.push({ id, hn: hn.slice(0,2) + '••••' + hn.slice(-3), at: today() }); saveMe(); await sync();
+  $('more').dataset.open = ''; arm(); poll(); scrollTo(0, 0);
+  if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(()=>{});
+};
+// โรงพยาบาลตอบว่าไม่พบ HN + วันเกิดคู่นี้ → ลบออก ให้กรอกใหม่ (HN เดิมยังอยู่ในช่อง)
+function dropBad(){
+  const bad = S.list.filter(p => (lastData[p.k] || {}).st === 'bad'); if (!bad.length) return;
+  ME = ME.filter(m => !bad.some(b => b.id === m.id)); saveMe(); S.list = S.list.filter(p => !bad.includes(p)); save();
+  $('more').dataset.open = '1';
+  fail(`HN ${bad[0].hn} กับวันเกิดไม่ตรงกับข้อมูลโรงพยาบาล กรุณาตรวจสอบแล้วกรอกใหม่ หรือสอบถามจุดยื่นบัตร`);
 }
 $('more').onclick = () => { $('more').dataset.open = '1'; render(); $('hn').focus(); };
-window.del = i => { if (!confirm('เลิกติดตามคิวนี้?')) return; S.list.splice(i,1); save(); render(); };
+window.del = i => { if (!confirm('ลบข้อมูลนี้ออกจากเครื่อง? ครั้งต่อไปต้องกรอกใหม่')) return; const [p] = S.list.splice(i,1); ME = ME.filter(m => m.id !== p.id); saveMe(); save(); render(); };
 
 /* ---------- sound / vibrate / wake ---------- */
 function arm(){
@@ -278,7 +318,7 @@ function render(meta){
     if (e === undefined || e === null) {
       big = `<div class="lbl">กำลังค้นหาข้อมูลคิว…</div><div class="note">ใช้เวลาไม่เกิน 1 นาที</div>`;
     } else if (e.st === 'none') {
-      big = `<div class="room" style="font-size:19px">ไม่พบการลงทะเบียนวันนี้</div><div class="note">ตรวจสอบเลข HN อีกครั้ง หรือยื่นบัตรที่จุดลงทะเบียนก่อน</div>`;
+      big = `<div class="room" style="font-size:19px">วันนี้ยังไม่ได้ลงทะเบียน</div><div class="note">ยื่นบัตรที่จุดลงทะเบียนก่อน แล้วคิวจะขึ้นที่นี่เอง</div>`;
     } else {
       const rk = track(p, e), inRoom = now() - S.seen[rk], total = sinceClock(e.in);
       if (e.st === 'called') {
@@ -320,10 +360,11 @@ function render(meta){
 /* ---------- poll ---------- */
 let busy = false;
 async function poll(){
+  if (S.date !== today()) await sync();
   if (busy || !S.list.length) { setLive(null); return; } busy = true;
   try {
     const d = await (await fetch(GAS_URL + '?k=' + S.list.map(p => p.k).join(',') + '&t=' + now())).json();
-    Object.assign(lastData, d.data || {}); setLive(d.meta); render(d.meta);
+    Object.assign(lastData, d.data || {}); setLive(d.meta); dropBad(); render(d.meta);
   } catch(e) { setLive(false); }
   busy = false;
 }
@@ -332,7 +373,7 @@ function setLive(meta){
   el.classList.toggle('off', !ok);
   el.querySelector('span').textContent = meta === false ? 'เชื่อมต่อไม่ได้' : ok ? `อัปเดต ${meta.time.slice(0,5)}` : (S.list.length ? 'รอข้อมูล' : 'พร้อมใช้งาน');
 }
-render(); boot().then(() => poll()); setInterval(poll, POLL_MS);
+render(); sync().then(boot).then(() => { render(); poll(); }); setInterval(poll, POLL_MS);
 </script>
 </body>
 </html>

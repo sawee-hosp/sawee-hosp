@@ -133,7 +133,9 @@ function render(j) {
   const L = j.live || {}; LIVE = L.date ? L : null;
   const appt = num(L.appt_today), wait = num(L.waiting), doc = num(L.doctors), ipd = num(L.ipd), beds = num(L.ipd_beds), avg = num(L.avg_wait), vis = num(L.visits_today);
   countUp($('vAppt'), appt); countUp($('vWait'), wait); countUp($('vDoc'), doc); countUp($('vIpd'), ipd); countUp($('vAvg'), avg);
-  $('sVisit').textContent = vis != null ? `มาแล้ว ${fmt(vis)} ราย` : '';
+  // appt_came / walkin จะมีเมื่อ Apps Script ส่งต่อค่าใหม่ ถ้ายังไม่มี แสดงยอดผู้มารับบริการทั้งหมด
+  const came = num(L.appt_came), walk = num(L.walkin);
+  $('sVisit').textContent = walk != null ? `มาตามนัด ${fmt(came)} · Walk-in ${fmt(walk)}` : vis != null ? `รับบริการแล้ว ${fmt(vis)} ครั้ง (รวม Walk-in)` : '';
   $('vBeds').textContent = beds ? ` / ${beds} เตียง` : ' ราย';
   const st = $('stWait');
   if (wait == null) { st.textContent = ''; st.style.cssText = ''; }
