@@ -100,26 +100,26 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const thDate = d => { const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[3]} ${MON[m[2] - 1]} ${+m[1] + 543}` : d; };
 const today = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
 $('f_type').innerHTML = TYPES.map(t => `<option>${t}</option>`).join('');
-let pw = sessionStorage.getItem('ita_pw') || '', items = [], editId = '';
+let pw = sessionStorage.getItem('ita_pw') || '', items = [], editId = '', TOK = '';
 
 async function post(body) {
-  const r = await fetch(API, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({...body, password: pw})});
+  const r = await fetch(API, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(TOK ? {...body, token: TOK} : {...body, password: pw})});
   return r.json();
 }
 function msg(id, text, ok) { const el = $(id); el.textContent = text; el.className = 'msg' + (id === 'fmsg' ? ' full' : '') + (text ? (ok ? ' ok' : ' err') : ''); }
 
 async function login(e) {
   e && e.preventDefault();
-  if (e) pw = $('pw').value;
-  if (!pw) return;
+  if (e) { pw = $('pw').value; TOK = ''; }
+  if (!pw && !TOK) return;
   $('lb').disabled = true; msg('lmsg', 'กำลังตรวจสอบ…', true);
   try {
     const j = await post({action: 'login'});
     if (!j.ok) throw new Error(j.error || 'เข้าสู่ระบบไม่สำเร็จ');
-    sessionStorage.setItem('ita_pw', pw);
+    if (!TOK) sessionStorage.setItem('ita_pw', pw);
     $('login').hidden = true; $('app').hidden = false; $('logout').hidden = false;
     reset(); await reload();
-  } catch (err) { msg('lmsg', err.message); pw = ''; sessionStorage.removeItem('ita_pw'); }
+  } catch (err) { msg('lmsg', err.message); pw = ''; TOK = ''; sessionStorage.removeItem('ita_pw'); }
   $('lb').disabled = false;
 }
 
@@ -181,8 +181,12 @@ $('q').addEventListener('input', list);
 $('lf').addEventListener('submit', login);
 $('logout').addEventListener('click', () => { sessionStorage.removeItem('ita_pw'); location.reload(); });
 if (pw) login();
+/* เข้าสู่ระบบเจ้าหน้าที่ (ปุ่มมุมขวาบน) ที่มีสิทธิ์แล้ว → เข้าหน้าจัดการได้เลย ไม่ต้องกรอกรหัสซ้ำ */
+const tryStaff = async () => { if (window.SaweeStaff && SaweeStaff.user && SaweeStaff.has('news') && document.getElementById('app').hidden && !TOK) { TOK = SaweeStaff.token; login(); } };
+window.addEventListener('sawee-staff', tryStaff); window.addEventListener('load', tryStaff);
 }
 </script>
+<script src="sawee-staff.js?v=3"></script>
 <script src="https://sawee-hosp.github.io/sawee-hosp/web/pw-eye.js"></script>
 </body>
 </html>

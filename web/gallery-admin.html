@@ -98,17 +98,19 @@ input,select{width:100%;font:inherit;border:1px solid #d6dfec;border-radius:10px
 <script>
 const API='https://script.google.com/macros/s/AKfycbzOqtUGC_lQJIYAfYTWDOH12mnFPv6HGhkyH73FR_1sYKSrGHH9a-25KKzAEcjvqIur/exec';
 const $=id=>document.getElementById(id);
-let PW=sessionStorage.getItem('gal_pw')||'',mode='new',files=[],cover=0,busy=false;
-const post=o=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({password:PW},o))}).then(r=>r.json());
+let PW=sessionStorage.getItem('gal_pw')||'',TOK='',mode='new',files=[],cover=0,busy=false;
+const post=o=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign(TOK?{token:TOK}:{password:PW},o))}).then(r=>r.json());
 
-async function login(){
-  PW=$('pw').value||PW;$('mLogin').textContent='กำลังตรวจสอบ…';$('mLogin').className='msg';
+async function login(staff){
+  if(staff!==true){TOK='';PW=$('pw').value||PW}$('mLogin').textContent='กำลังตรวจสอบ…';$('mLogin').className='msg';
   try{const r=await post({action:'login'});if(!r.ok)throw r.err;
-    sessionStorage.setItem('gal_pw',PW);$('login').style.display='none';$('app').style.display='block';loadList();
-  }catch(e){$('mLogin').textContent=e||'เชื่อมต่อไม่ได้';$('mLogin').className='msg err';sessionStorage.removeItem('gal_pw')}
+    if(!TOK)sessionStorage.setItem('gal_pw',PW);$('login').style.display='none';$('app').style.display='block';loadList();
+  }catch(e){if(TOK){TOK='';$('mLogin').textContent='';return}$('mLogin').textContent=e||'เชื่อมต่อไม่ได้';$('mLogin').className='msg err';sessionStorage.removeItem('gal_pw')}
 }
-$('bLogin').onclick=login;$('pw').onkeydown=e=>{if(e.key==='Enter')login()};
-if(PW)login();
+$('bLogin').onclick=()=>login();$('pw').onkeydown=e=>{if(e.key==='Enter')login()};
+/* เข้าสู่ระบบเจ้าหน้าที่ (ปุ่มมุมขวาบน) ที่มีสิทธิ์แกลลอรี่แล้ว → เข้าได้เลย ไม่ต้องกรอกรหัสซ้ำ */
+const tryStaff=()=>{if(window.SaweeStaff&&SaweeStaff.user&&SaweeStaff.has('gallery')&&$('app').style.display!=='block'&&!TOK){TOK=SaweeStaff.token;login(true)}};
+window.addEventListener('sawee-staff',tryStaff);window.addEventListener('load',()=>{tryStaff();if(!TOK&&PW)login()});
 
 async function loadList(){const r=await post({action:'list'});if(r.ok)$('old').innerHTML=r.folders.map(f=>'<option value="'+f.id+'">'+f.name.replace(/</g,'&lt;')+'</option>').join('')}
 function setMode(m){mode=m;$('sNew').classList.toggle('on',m==='new');$('sOld').classList.toggle('on',m==='old');$('fNew').style.display=m==='new'?'':'none';$('fOld').style.display=m==='old'?'':'none';check()}
@@ -164,5 +166,6 @@ $('mgGrid').onclick=async e=>{const t=e.target.closest('.th');if(!t)return;const
 $('mgSave').onclick=async()=>{const n=$('mgName').value.trim();if(!n)return;$('mgMsg').textContent='กำลังบันทึก…';$('mgMsg').className='msg';
   const r=await post({action:'renameAlbum',folder:$('mgSel').value,name:n});$('mgMsg').textContent=r.ok?'บันทึกแล้ว':r.err;$('mgMsg').className='msg '+(r.ok?'ok':'err');if(r.ok){mgLoad();loadList()}};
 </script>
+<script src="sawee-staff.js?v=3"></script>
 <script src="https://sawee-hosp.github.io/sawee-hosp/web/pw-eye.js"></script>
 </body></html>

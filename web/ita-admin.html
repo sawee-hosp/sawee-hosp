@@ -93,11 +93,11 @@ dialog::backdrop{background:rgba(10,39,71,.5)}
 const API = 'https://script.google.com/macros/s/AKfycbzXP5UTYUWqnl1wedFWPm4PkacngiR91-1sn4XI2W-WW17wwKLhsVjtsO5h1mToXKQF/exec';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let PW = '', DATA = {items: [], topics: []};
+let PW = '', TOK = '', DATA = {items: [], topics: []};
 try { PW = sessionStorage.getItem('ita_pw') || ''; } catch (e) {}
 
 const post = async body => {
-  const r = await fetch(API, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({...body, password: PW})});
+  const r = await fetch(API, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(TOK ? {...body, token: TOK} : {...body, password: PW})});
   return r.json();
 };
 const load = async () => { DATA = await (await fetch(API, {cache: 'no-store'})).json(); fill(); };
@@ -124,7 +124,7 @@ function openEdit(it) {
 }
 
 $('lf').addEventListener('submit', async e => {
-  e.preventDefault(); PW = $('pw').value; $('lmsg').textContent = 'กำลังตรวจสอบ…';
+  e.preventDefault(); PW = $('pw').value; TOK = ''; $('lmsg').textContent = 'กำลังตรวจสอบ…';
   if (!API) { $('lmsg').textContent = 'ยังไม่ได้ตั้งค่า API ในไฟล์นี้'; return; }
   try {
     const r = await post({action: 'login'});
@@ -165,8 +165,12 @@ $('tf').addEventListener('submit', async e => {
   $('tdlg').close(); await load();
 });
 if (PW && API) start();
+/* เข้าสู่ระบบเจ้าหน้าที่ (ปุ่มมุมขวาบน) ที่มีสิทธิ์แล้ว → เข้าหน้าจัดการได้เลย ไม่ต้องกรอกรหัสซ้ำ */
+const tryStaff = async () => { if (window.SaweeStaff && SaweeStaff.user && SaweeStaff.has('ita') && document.getElementById('app').hidden && !TOK) { TOK = SaweeStaff.token; try { const r = await post({action: 'login'}); if (r.ok) start(); else TOK = ''; } catch (e) { TOK = ''; } } };
+window.addEventListener('sawee-staff', tryStaff); window.addEventListener('load', tryStaff);
 }
 </script>
+<script src="sawee-staff.js?v=3"></script>
 <script src="https://sawee-hosp.github.io/sawee-hosp/web/pw-eye.js"></script>
 </body>
 </html>
