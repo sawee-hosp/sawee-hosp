@@ -87,7 +87,7 @@ body{color:var(--ink);font:14px/1.45 Sarabun,system-ui,sans-serif}
   </div>
   <div class="info">
    <div class="i">ผู้ป่วยใน <b><span id="vIpd">–</span><small id="vBeds"></small></b></div>
-   <div class="i">รอพบแพทย์ <b>~<span id="vAvg">–</span><small> นาที</small></b></div>
+   <div class="i">รอพบแพทย์ <b id="bAvg"><span id="vAvg">–</span><small> นาที</small></b></div>
   </div>
   <div class="box"><h3>ความหนาแน่นรายชั่วโมง <span>ผู้รับบริการ (ครั้ง)</span></h3><div class="chart" id="chart"></div></div>
   <div class="strip"><h3>ผู้ป่วยนัด 14 วันข้างหน้า <span>ราย/วัน</span></h3><div class="days" id="days"></div></div>
@@ -137,16 +137,20 @@ function tick() {
 function render(j) {
   const L = j.live || {}; LIVE = L.date ? L : null;
   const appt = num(L.appt_today), wait = num(L.waiting), doc = num(L.doctors), ipd = num(L.ipd), beds = num(L.ipd_beds), avg = num(L.avg_wait), vis = num(L.visits_today);
-  countUp($('vAppt'), appt); countUp($('vWait'), wait); countUp($('vDoc'), doc); countUp($('vIpd'), ipd); countUp($('vAvg'), avg);
+  countUp($('vAppt'), appt); countUp($('vWait'), wait); countUp($('vDoc'), doc); countUp($('vIpd'), ipd);
+  if (wait === 0) $('bAvg').innerHTML = 'ไม่มีคิวรอ'; else if (wait != null && wait <= 3) $('bAvg').innerHTML = 'รอไม่นาน';
+  else { $('bAvg').innerHTML = '~<span id="vAvg">–</span><small> นาที</small>'; countUp($('vAvg'), avg); }
   // appt_came / walkin จะมีเมื่อ Apps Script ส่งต่อค่าใหม่ ถ้ายังไม่มี แสดงยอดผู้มารับบริการทั้งหมด
   const came = num(L.appt_came), walk = num(L.walkin);
-  $('sVisit').textContent = walk != null ? `มา ${fmt(came + walk)} คน` : vis != null ? `มา ${fmt(vis)} คน` : '';
+  const hs = (j.hours || []).filter(h => h.waiting !== '' && h.waiting != null), nowIn = L.date && hs.length ? +hs[hs.length - 1].waiting : null;
+  const tot = walk != null ? came + walk : vis;
+  $('sVisit').textContent = tot == null ? '' : nowIn != null ? `มา ${fmt(tot)} · กลับแล้ว ${fmt(Math.max(0, tot - nowIn))} · รอทุกจุด ${fmt(nowIn)}` : `มา ${fmt(tot)} คน`;
   $('vBeds').textContent = beds ? ` / ${beds} เตียง` : ' ราย';
   const st = $('stWait');
   if (wait == null) { st.textContent = ''; st.style.cssText = ''; }
   else { const [t, bg, c] = wait <= 15 ? ['คล่องตัว', '#dcfce7', '#166534'] : wait <= 35 ? ['ปานกลาง', '#fef3c7', '#92400e'] : ['หนาแน่น', '#fee2e2', '#991b1b'];
     st.textContent = t; st.style.background = bg; st.style.color = c; }
-  $('sPerDoc').textContent = doc && wait != null ? `${(wait / doc).toFixed(1)} คน/แพทย์` : '';
+  $('sPerDoc').textContent = '';
 
   const hours = {}; (j.hours || []).forEach(h => hours[h.h] = h);
   const cols = []; for (let h = OPEN_H; h < CLOSE_H; h++) cols.push(h);
@@ -174,7 +178,7 @@ function render(j) {
       <polygon points="${area}" fill="url(#inG)" style="fill:url(#inG)"/>
       <polyline points="${line}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>
 </svg>
-      <span class="inl-lbl" style="position:absolute;left:${cur[0]}px;top:${cur[1]}px;transform:translate(-50%,-160%);z-index:2;font-size:9.5px;font-weight:800;color:var(--ink);white-space:nowrap;pointer-events:none">ยังอยู่: ${cur[2]}</span>`); });
+      <span class="inl-lbl" style="position:absolute;left:${cur[0]}px;top:${cur[1]}px;transform:translate(-50%,-160%);z-index:2;font-size:9.5px;font-weight:800;color:var(--ink);white-space:nowrap;pointer-events:none">รอทุกจุด ${cur[2]}</span>`); });
   const top = Math.max(1, ...DAY14.map(x => x.n));
   $('days').innerHTML = DAY14.map(({d, n}, i) => { const dt = new Date(d.date + 'T00:00:00'), r = n / top;
     const cs = getComputedStyle(document.documentElement), hue = cs.getPropertyValue('--hue').trim() || 40, hs = +cs.getPropertyValue('--hsat') || 70, hd = +cs.getPropertyValue('--hdrop') || 50, bg = d.holiday || !n ? 'var(--pale)' : `hsl(${hue},${hs + r * 25}%,${92 - r * hd}%)`, fg = r > .45 ? '#fff' : 'var(--acc)';
