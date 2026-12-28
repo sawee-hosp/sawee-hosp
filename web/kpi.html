@@ -1,27 +1,54 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" translate="no">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ติดตามตัวชี้วัด (KPI) · โรงพยาบาลสวี</title>
-<link rel="icon" href="sawee-favicon.png">
-<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=Trirong:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="sawee-header.css?v=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="google" content="notranslate">
+<meta name="robots" content="noindex">
+<title>ระบบเก็บตัวชี้วัด · รพ.สวี</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Sarabun,sans-serif;color:#1d2b3a;background:#f5f8fc;line-height:1.7}
-.wrap{max-width:1000px;margin:0 auto;padding:18px 14px 48px}
-.box{background:#fff;border:1px solid #e3e9f2;border-radius:18px;padding:22px;margin-bottom:14px}
-.soon{text-align:center;padding:46px 22px}.soon .ic{font-size:46px}.soon h2{font-family:Trirong,serif;color:#0b2a5b;margin:8px 0 4px;font-size:23px}.soon p{color:#64748b;margin:0}
-.btn{display:inline-flex;align-items:center;gap:8px;background:#1565c0;color:#fff;text-decoration:none;border-radius:12px;padding:11px 20px;font-weight:600}.btn.alt{background:#e8f1fc;color:#0b2a5b}
-.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
-
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fb;color:#132238;font:16px/1.6 Sarabun,Tahoma,sans-serif}
+.w{max-width:860px;margin:0 auto;padding:22px 16px 40px}
+h1{font-size:24px;margin:0 0 2px;color:#0d47a1}.sub{color:#5b6b82;font-size:14px;margin-bottom:18px}
+.st{display:flex;align-items:center;gap:10px;justify-content:center;padding:40px 10px;color:#5b6b82}
+.sp{width:22px;height:22px;border:3px solid #cbd5e1;border-top-color:#1565c0;border-radius:50%;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+.warn{background:#fff;border:1px solid #f0c36d;border-left:6px solid #e0a100;border-radius:14px;padding:22px;text-align:center}
+.warn h2{margin:0 0 6px;color:#9a5b00;font-size:19px}.warn p{margin:0 0 14px;color:#5b4a2a}
+button{font:inherit;border:0;border-radius:10px;padding:8px 18px;background:#1565c0;color:#fff;font-weight:600;cursor:pointer}
+.grp{font-weight:700;color:#334155;margin:18px 0 8px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+a.c{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #dbe3ee;border-radius:14px;padding:16px;text-decoration:none;color:inherit;transition:.15s}
+a.c:hover{border-color:#1565c0;box-shadow:0 4px 14px rgba(21,101,192,.15);transform:translateY(-1px)}
+.ic{font-size:28px;width:48px;height:48px;border-radius:12px;display:grid;place-items:center;flex:none}
+.c b{display:block;font-size:16px}.c small{color:#64748b;font-size:13px;line-height:1.4;display:block}
 </style>
 </head>
-<body>
-<header class="sh"><div class="sh-in"><div class="sh-t"><h1>ติดตามตัวชี้วัด (KPI)</h1><p>โรงพยาบาลสวี</p></div><div class="sh-act"></div></div></header>
-<main class="wrap">
-<div class="box soon"><div class="ic">📊</div><h2>ระบบติดตามตัวชี้วัด</h2><p>อยู่ระหว่างจัดทำ</p></div>
-</main>
-<script src="sawee-staff.js"></script>
-</body>
-</html>
+<body><div class="w">
+<h1>ระบบเก็บตัวชี้วัด</h1>
+<div class="sub">โรงพยาบาลสวี · ใช้งานผ่านเครือข่ายภายในโรงพยาบาล</div>
+<div id="out"><div class="st"><div class="sp"></div>กำลังตรวจสอบ…</div></div>
+</div>
+<script>
+const HOSP_IP=['61.19.40.38'];
+const S='http://192.168.40.90/stroke/';
+const MENU=[
+ ['Stroke',[
+  ['🧠','#fde8ec','Stroke Situation Dashboard','สถานการณ์ผู้ป่วยโรคหลอดเลือดสมอง อ.สวี',S],
+  ['📝','#e8f0fe','Sawee Stroke Registry','บันทึกและติดตามผู้ป่วย stroke',S+'register/'],
+ ]],
+ ['ห้องฉุกเฉิน (ER)',[
+  ['🚑','#fff1e0','ตัวชี้วัด ER','ตัวชี้วัดคุณภาพห้องฉุกเฉิน ดึงจาก HOSxP',S+'er/'],
+ ]],
+];
+function warn(){document.getElementById('out').innerHTML='<div class="warn"><h2>⚠️ ใช้งานได้เฉพาะในเครือข่าย รพ.สวี</h2><p>กรุณาเปิดหน้านี้จากเครื่องคอมพิวเตอร์ของโรงพยาบาล</p><button onclick="check()">↻ ลองอีกครั้ง</button></div>';}
+function menu(){document.getElementById('out').innerHTML=MENU.map(([g,it])=>'<div class="grp">'+g+'</div><div class="grid">'+
+ it.map(([i,bg,t,d,u])=>'<a class="c" href="'+u+'" target="_blank" rel="noopener"><div class="ic" style="background:'+bg+'">'+i+'</div><div><b>'+t+'</b><small>'+d+'</small></div></a>').join('')+'</div>').join('');}
+async function check(){
+ document.getElementById('out').innerHTML='<div class="st"><div class="sp"></div>กำลังตรวจสอบ…</div>';
+ try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),5000);
+  const j=await (await fetch('https://api.ipify.org?format=json',{cache:'no-store',signal:ac.signal})).json();clearTimeout(t);
+  HOSP_IP.includes(j.ip)?menu():warn();}catch(e){warn();}
+}
+check();
+</script>
+</body></html>
