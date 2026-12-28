@@ -14,13 +14,27 @@
 .soon{text-align:center;padding:46px 22px}.soon .ic{font-size:46px}.soon h2{font-family:Trirong,serif;color:#0b2a5b;margin:8px 0 4px;font-size:23px}.soon p{color:#64748b;margin:0}
 .btn{display:inline-flex;align-items:center;gap:8px;background:#1565c0;color:#fff;text-decoration:none;border-radius:12px;padding:11px 20px;font-weight:600}.btn.alt{background:#e8f1fc;color:#0b2a5b}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{display:flex;flex-direction:column;background:#fff;border:1px solid #e3e9f2;text-decoration:none;color:inherit;transition:.15s}
+.card:hover{border-color:#1565c0;box-shadow:0 6px 18px rgba(21,101,192,.12)}
+.card img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;display:block;border-bottom:1px solid #e3e9f2}
+.card .tx{padding:14px 16px 16px}.card .tg{font-size:12px;font-weight:700;color:#1565c0;letter-spacing:.3px}
+.card h3{font-family:Trirong,serif;color:#0b2a5b;margin:4px 0 6px;font-size:19px;line-height:1.35}.card p{margin:0;color:#475569;font-size:14.5px}
+.card .go{margin-top:12px;font-weight:700;color:#1565c0}
 
 </style>
 </head>
 <body>
 <header class="sh"><div class="sh-in"><div class="sh-t"><h1>สื่อความรู้สุขภาพออนไลน์</h1><p>โปสเตอร์ · อินโฟกราฟิก · เอกสารความรู้</p></div><div class="sh-act"></div></div></header>
 <main class="wrap">
-<div class="box soon"><div class="ic">📚</div><h2>สื่อความรู้สุขภาพ</h2><p>อยู่ระหว่างจัดทำ เร็ว ๆ นี้</p></div>
+<div class="grid">
+<a class="card" href="https://sawee-hosp.github.io/sawee-hosp/webbook/" target="_blank" rel="noopener">
+  <img src="img/webbook-cover.jpg" alt="ปกสมุดประจำตัวโรคเรื้อรัง">
+  <div class="tx"><div class="tg">สมุดออนไลน์</div><h3>สมุดประจำตัวโรคเรื้อรัง จ.ชุมพร</h3>
+  <p>ความรู้เรื่องเบาหวาน ความดันโลหิตสูง ไตและโซเดียม พร้อมใบบันทึกความดัน 7 วัน เปิดอ่านได้ทุกหน้า มีปุ่มอ่านให้ฟัง</p>
+  <div class="go">เปิดสมุด ›</div></div>
+</a>
+</div>
 </main>
 <script src="sawee-staff.js"></script>
 </body>
