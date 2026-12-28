@@ -54,6 +54,7 @@ main{padding:22px 0 36px}
  <div class="tools">
   <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="ค้นหาคลินิก เช่น เบาหวาน, ฝากครรภ์" aria-label="ค้นหาคลินิก"></label>
   <div class="days" id="days" role="group" aria-label="เลือกวัน"></div>
+  <div class="vw" id="vw" role="group" aria-label="รูปแบบการแสดง"><button data-v="t">ตาราง</button><button data-v="c">การ์ด</button></div>
  </div>
  <p class="sum" id="sum"></p>
 
@@ -114,6 +115,29 @@ td.today{background:rgba(47,127,209,.05)}
 .close{justify-self:end;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 18px;font-weight:700;cursor:pointer;min-height:42px}
 footer{text-align:center;color:var(--soft);font-size:13px;padding:0 16px 30px}
 </style>
+<style>
+.vw{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.vw button{border:0;background:none;padding:0 14px;min-height:42px;font-weight:700;color:var(--soft);cursor:pointer}
+.vw button+button{border-left:1px solid var(--line)}.vw button.on{background:var(--navy);color:#fff}
+body.vc .grid{display:none}body.vc .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.cards .c .ci{margin:-12px -14px 4px;aspect-ratio:16/9;background:#e8eef6 center/cover no-repeat;border-radius:16px 16px 0 0;display:flex;align-items:flex-end;justify-content:flex-start}
+.cards .c .ci.no{background:url(sawee-favicon.png) center/52px no-repeat,linear-gradient(140deg,#eef3f9,#dfe8f3)}
+body.vc .cards .c{align-content:start}
+.c .tg{display:flex;gap:5px;flex-wrap:wrap}.c .tg span{font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 7px;background:#eef2f7;color:#475569}
+.c .tg span.ln{background:#06c755;color:#fff}
+.box{max-height:92vh;overflow:auto}
+.pimg{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#e8eef6}
+.dt{white-space:pre-line;font-size:14.5px;line-height:1.6}
+.inf{display:grid;gap:4px;font-size:14px}.inf b{color:var(--navy)}
+.lo{display:flex;gap:14px;align-items:center;background:#f3fbf5;border:1px solid #c8ecd3;border-radius:14px;padding:10px 12px}
+.lo .qr{width:104px;height:104px;flex:none;background:#fff;padding:4px;border-radius:8px}.lo .qr img,.lo .qr canvas{width:100%!important;height:100%!important}
+.lo a{display:inline-block;background:#06c755;color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:8px 14px;margin-top:6px}
+.edb{justify-self:start;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 14px;font-weight:700;cursor:pointer;color:var(--navy)}
+.ef{display:grid;gap:8px}.ef label{font-size:13px;color:#475569;font-weight:600}.ef input,.ef textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit}
+.ef textarea{min-height:110px}.ef .pv{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#e8eef6}
+.ef .row{display:flex;gap:8px;justify-content:flex-end}.ef .row button{border:0;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer}
+.ef .sv{background:var(--navy);color:#fff}.ef .cx{background:#eef2f7;color:#334155}.ef .m{font-size:13px;color:#b91c1c}
+</style>
 </main>
 <div class="pop" id="pop" role="dialog" aria-modal="true" aria-labelledby="pT"><div class="box"><div class="bh"><h2 id="pT"></h2><p id="pS"></p></div><div class="bb" id="pB"></div></div></div>
 <footer><a href="phone.html" style="display:inline-block;margin-bottom:10px;background:#0f3a6b;color:#fff;text-decoration:none;border-radius:99px;padding:8px 18px;font-weight:700;font-size:15px">☎ เบอร์โทรภายใน รพ.สวี (077-531206)</a><br>ตารางอาจเปลี่ยนแปลงในวันหยุดราชการ · สอบถามเพิ่มเติมที่แผนกผู้ป่วยนอก โรงพยาบาลสวี</footer>
@@ -140,8 +164,8 @@ const CLINICS = [
   ['TB', ['', '', '', H, '']],
   ['ผู้สูงอายุ', ['', '', '', H, '']],
   ['Clinic ฟ้าใส', []], ['คลินิกวางแผนครอบครัว', []], ['ห้องตรวจสุขภาพเด็กดี', []], ['Palliative Care', []],
-  ['Stroke Clinic', []], ['โรคระบบประสาท', []], ['ทันตกรรม', []], ['โรคตา', []], ['โรคมะเร็ง', []], ['โรคหัวใจ', []],
-  ['ฝ่ายส่งเสริมสุขภาพ', []], ['กายภาพบำบัด', []], ['แพทย์แผนไทย', []], ['โรคกระดูกและข้อ', []]
+  ['Stroke Clinic', []], ['ทันตกรรม', []],
+  ['กายภาพบำบัด', []], ['แพทย์แผนไทย', []]
 ].map(([name, days, note, weeks]) => ({name, days: [0, 1, 2, 3, 4].map(i => (days && days[i]) || ''), note: note || '', weeks: weeks || null}));
 
 const DN = ['จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์'], DFULL = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
@@ -156,6 +180,18 @@ const nextOpen = c => { if (!has(c)) return null; const d = bkk(); d.setHours(0,
 
 const now = bkk(), todayIdx = now.getDay() - 1, isWeekday = todayIdx >= 0 && todayIdx < 5;
 let day = -1, selName = '';
+/* ข้อมูลคลินิกที่เจ้าหน้าที่แก้ได้ (รูป, LINE OA, เบอร์, สถานที่, รายละเอียด) — เก็บใน Google Sheet ชีต clinics */
+const API = 'https://script.google.com/macros/s/AKfycbxiWhyIpHCDJEpqmBheRkdirF6KvMUs72AVNfEDQ8u03Q2m-1FBoILkYF-LsQIkeMTTEA/exec';
+let INFO = {};
+try { INFO = JSON.parse(localStorage.getItem('sv_clinics') || '{}'); } catch (e) {}
+const setInfo = arr => { INFO = {}; (arr || []).forEach(x => INFO[x.name] = x); try { localStorage.setItem('sv_clinics', JSON.stringify(INFO)); } catch (e) {} };
+fetch(API + '?action=clinics', { cache: 'no-store' }).then(r => r.json()).then(j => { if (j.ok && j.clinics) { setInfo(j.clinics); render(); } }).catch(() => {});
+const imgUrl = (id, w) => id ? (/^https?:/.test(id) ? id : 'https://lh3.googleusercontent.com/d/' + id + '=w' + (w || 800)) : '';
+const canEdit = () => window.SaweeStaff && SaweeStaff.user && (SaweeStaff.user.role === 'super' || SaweeStaff.user.role === 'dept' || SaweeStaff.has('dept'));
+let VIEW = localStorage.getItem('sv_view') || 'c';
+function setView(v) { VIEW = v; try { localStorage.setItem('sv_view', v); } catch (e) {} document.body.classList.toggle('vc', v === 'c'); [...$('vw').children].forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
+$('vw').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); });
+setView(VIEW);
 
 function clock() {
   const n = bkk(), m = n.getHours() * 60 + n.getMinutes(), on = n.getDay() >= 1 && n.getDay() <= 5 && m >= 480 && m < 960;
@@ -183,8 +219,8 @@ function render() {
   $('tbody').innerHTML = rows.map((c, k) => `<tr data-n="${esc(c.name)}" class="${c.name === selName ? 'sel' : ''}" style="animation-delay:${Math.min(k, 20) * 18}ms" tabindex="0">
     <td class="name">${esc(c.name)}${c.note ? `<small>${esc(c.note)}</small>` : ''}</td>${[0, 1, 2, 3, 4].map(i => `<td class="${i === todayIdx ? 'today' : ''} ${day >= 0 && i !== day ? 'dim' : ''}">${cell(c, i)}</td>`).join('')}</tr>`).join('')
     || '<tr><td colspan="6" class="empty">ไม่พบคลินิกที่ค้นหา</td></tr>';
-  $('cards').innerHTML = rows.map((c, k) => `<div class="c" data-n="${esc(c.name)}" style="animation-delay:${Math.min(k, 20) * 18}ms" tabindex="0"><div class="n">${esc(c.name)}${openOn(c, now) ? ' <span class="chip live">เปิดวันนี้</span>' : ''}</div>
-    <div class="dd">${DN.map((n, i) => `<span class="${c.days[i] ? 'y' : ''} ${i === todayIdx ? 't' : ''}">${n.slice(0, 2)}</span>`).join('')}</div>${c.note ? `<small>${esc(c.note)}</small>` : ''}</div>`).join('')
+  $('cards').innerHTML = rows.map((c, k) => { const f = INFO[c.name] || {}; return `<div class="c" data-n="${esc(c.name)}" style="animation-delay:${Math.min(k, 20) * 18}ms" tabindex="0">${VIEW === 'c' ? (f.img ? `<div class="ci" style="background-image:url('${esc(imgUrl(f.img, 600))}')"></div>` : '<div class="ci no"></div>') : ''}<div class="n">${esc(c.name)}${openOn(c, now) ? ' <span class="chip live">เปิดวันนี้</span>' : ''}</div>
+    <div class="dd">${DN.map((n, i) => `<span class="${c.days[i] ? 'y' : ''} ${i === todayIdx ? 't' : ''}">${n.slice(0, 2)}</span>`).join('')}</div>${c.note ? `<small>${esc(c.note)}</small>` : ''}${f.line || f.phone || f.location ? `<div class="tg">${f.line ? '<span class="ln">LINE OA</span>' : ''}${f.phone ? `<span>โทร ${esc(f.phone)}</span>` : ''}${f.location ? `<span>${esc(f.location)}</span>` : ''}</div>` : ''}</div>`; }).join('')
     || '<div class="empty">ไม่พบคลินิกที่ค้นหา</div>';
 }
 function show(name) {
@@ -196,8 +232,44 @@ function show(name) {
   const diff = nx ? Math.round((nx - t) / 864e5) : null;
   $('pB').innerHTML = `<div class="week">${DN.map((n, i) => `<div class="${c.days[i] ? 'y' : ''}">${n}<small>${c.days[i] ? 'เปิด' : '–'}</small></div>`).join('')}</div>
     ${nx ? `<div class="next">เปิดครั้งถัดไป: <b>${diff === 0 ? 'วันนี้' : diff === 1 ? 'พรุ่งนี้' : ''} วัน${DFULL[nx.getDay()]}ที่ ${nx.getDate()} ${MON[nx.getMonth()]} ${nx.getFullYear() + 543}</b>${diff > 1 ? ` (อีก ${diff} วัน)` : ''}</div>` : ''}
-    ${c.note ? `<div class="note">${esc(c.note)}</div>` : ''}<button class="close" id="pX">ปิด</button>`;
+    ${c.note ? `<div class="note">${esc(c.note)}</div>` : ''}${infoHtml(c.name)}<button class="close" id="pX">ปิด</button>`;
+  const f = INFO[c.name] || {};
+  document.querySelector('.box .pimg')?.remove();
+  if (f.img) $('pB').parentNode.insertBefore(Object.assign(document.createElement('img'), { className: 'pimg', src: imgUrl(f.img, 1000), alt: '' }), $('pB'));
+  if (f.line && window.QRCode && $('qr')) new QRCode($('qr'), { text: f.line, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M });
+  if ($('edB')) $('edB').onclick = () => editForm(c.name);
   $('pop').classList.add('show'); $('pX').focus();
+}
+function infoHtml(name) {
+  const f = INFO[name] || {};
+  return (f.detail ? `<div class="dt">${esc(f.detail)}</div>` : '') +
+    (f.phone || f.location ? `<div class="inf">${f.phone ? `<div><b>โทร</b> <a href="tel:${esc(f.phone.replace(/[^0-9+]/g, ''))}">${esc(f.phone)}</a></div>` : ''}${f.location ? `<div><b>สถานที่</b> ${esc(f.location)}</div>` : ''}</div>` : '') +
+    (f.line ? `<div class="lo"><div class="qr" id="qr"></div><div><b>LINE OA ของคลินิก</b><br><small>สแกน QR หรือกดปุ่มเพื่อเพิ่มเพื่อน</small><br><a href="${esc(f.line)}" target="_blank" rel="noopener">เพิ่มเพื่อน LINE</a></div></div>` : '') +
+    (canEdit() ? '<button class="edb" id="edB">แก้ไขข้อมูลคลินิก</button>' : '');
+}
+/* ย่อรูปในเครื่องก่อนส่ง (กว้างไม่เกิน 1400px, jpg) */
+function shrink(file) { return new Promise((ok, no) => { const im = new Image(); im.onload = () => { const w = Math.min(1400, im.width), h = Math.round(im.height * w / im.width), cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(im, 0, 0, w, h); ok(cv.toDataURL('image/jpeg', .85).split(',')[1]); }; im.onerror = no; im.src = URL.createObjectURL(file); }); }
+function editForm(name) {
+  const f = INFO[name] || {}; let newImg = null;
+  document.querySelector('.box .pimg')?.remove();
+  $('pS').textContent = 'แก้ไขข้อมูลคลินิก';
+  $('pB').innerHTML = `<div class="ef">
+    <label>รูปคลินิก</label>${f.img ? `<img class="pv" id="eP" src="${esc(imgUrl(f.img, 800))}">` : '<img class="pv" id="eP" style="display:none">'}<input type="file" id="eF" accept="image/*">
+    <label>LINE OA (ลิงก์ หรือ @ไอดี)</label><input id="eL" value="${esc(f.line || '')}" placeholder="@sawee หรือ https://lin.ee/...">
+    <label>เบอร์โทร</label><input id="eT" value="${esc(f.phone || '')}" placeholder="077-531206 ต่อ ...">
+    <label>สถานที่</label><input id="eW" value="${esc(f.location || '')}" placeholder="เช่น ตึกผู้ป่วยนอก ชั้น 1">
+    <label>รายละเอียด</label><textarea id="eD" placeholder="บริการ, การเตรียมตัว, เอกสารที่ต้องใช้ ฯลฯ">${esc(f.detail || '')}</textarea>
+    <div class="m" id="eM"></div><div class="row"><button class="cx" id="eC">ยกเลิก</button><button class="sv" id="eS">บันทึก</button></div></div>`;
+  $('eF').onchange = async () => { const x = $('eF').files[0]; if (!x) return; try { newImg = await shrink(x); $('eP').src = 'data:image/jpeg;base64,' + newImg; $('eP').style.display = ''; } catch (e) { $('eM').textContent = 'อ่านรูปไม่ได้'; } };
+  $('eC').onclick = () => show(name);
+  $('eS').onclick = async () => {
+    $('eS').disabled = true; $('eS').textContent = 'กำลังบันทึก…'; $('eM').textContent = '';
+    try {
+      const r = await SaweeStaff.api({ action: 'clinicSave', clinic: { name, img: f.img || '', line: $('eL').value, phone: $('eT').value, location: $('eW').value, detail: $('eD').value }, image: newImg ? { data: newImg, mime: 'image/jpeg' } : null });
+      if (!r.ok) throw new Error(r.err || 'บันทึกไม่ได้');
+      setInfo(r.clinics); show(name);
+    } catch (e) { $('eM').textContent = e.message; $('eS').disabled = false; $('eS').textContent = 'บันทึก'; }
+  };
 }
 const hide = () => $('pop').classList.remove('show');
 $('pop').addEventListener('click', e => { if (e.target.id === 'pop' || e.target.id === 'pX') hide(); });
@@ -208,6 +280,7 @@ $('q').addEventListener('input', render);
 clock(); setInterval(clock, 30000); render();
 }
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="sawee-staff.js"></script>
 </body>
 </html>
