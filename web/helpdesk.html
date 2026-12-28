@@ -1,27 +1,2577 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ระบบงานแจ้งซ่อม · โรงพยาบาลสวี</title>
-<link rel="icon" href="sawee-favicon.png">
-<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=Trirong:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="sawee-header.css?v=1">
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:Sarabun,sans-serif;color:#1d2b3a;background:#f5f8fc;line-height:1.7}
-.wrap{max-width:1000px;margin:0 auto;padding:18px 14px 48px}
-.box{background:#fff;border:1px solid #e3e9f2;border-radius:18px;padding:22px;margin-bottom:14px}
-.soon{text-align:center;padding:46px 22px}.soon .ic{font-size:46px}.soon h2{font-family:Trirong,serif;color:#0b2a5b;margin:8px 0 4px;font-size:23px}.soon p{color:#64748b;margin:0}
-.btn{display:inline-flex;align-items:center;gap:8px;background:#1565c0;color:#fff;text-decoration:none;border-radius:12px;padding:11px 20px;font-weight:600}.btn.alt{background:#e8f1fc;color:#0b2a5b}
-.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบแจ้งซ่อม · รพ.สวี</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="sawee-favicon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=Trirong:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="sawee-header.css?v=1">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config={theme:{extend:{fontFamily:{sans:["Sarabun","Tahoma","sans-serif"]}}}}</script>
+    <script type="importmap">
+        {
+            "imports": {
+                "react": "https://esm.sh/react@18",
+                "react-dom/client": "https://esm.sh/react-dom@18/client",
+                "lucide-react": "https://esm.sh/lucide-react@0.344.0"
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 
-</style>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        body { margin: 0; padding: 0; }
+        html,body{height:100%} body{display:flex;flex-direction:column;font-family:Sarabun,Tahoma,sans-serif!important;background:#f3f6fb!important}
+        #root{flex:1;min-height:0}
+        .hd-side{background:linear-gradient(180deg,#071c38,#0d3566)!important;border-right:3px solid #e6b54a}
+        .hd-grad{background:linear-gradient(140deg,#071c38,#0d3566 55%,#1857a3)!important;border-bottom:3px solid #e6b54a}
+        @media print{header.sh{display:none}}
+        
+        @keyframes blink-red {
+            0%, 100% { background-color: #fee2e2; } /* bg-red-100 */
+            50% { background-color: #fecaca; } /* bg-red-200 */
+        }
+        .animate-blink-red {
+            animation: blink-red 1.5s ease-in-out infinite;
+        }
+
+        @media print {
+            body * { visibility: hidden; }
+            #print-section, #print-section * { visibility: visible; }
+            #print-section { position: absolute; left: 0; top: 0; }
+        }
+    </style>
 </head>
-<body>
-<header class="sh"><div class="sh-in"><div class="sh-t"><h1>ระบบงานแจ้งซ่อม</h1><p>โรงพยาบาลสวี</p></div><div class="sh-act"></div></div></header>
-<main class="wrap">
-<div class="box soon"><div class="ic">🛠️</div><h2>ระบบแจ้งซ่อม</h2><p>อยู่ระหว่างจัดทำ</p></div>
-</main>
-<script src="sawee-staff.js"></script>
+<body class="font-sans">
+    <header class="sh"><div class="sh-in"><div class="sh-t"><h1>ระบบแจ้งซ่อม / IT Helpdesk</h1><p>โรงพยาบาลสวี · แจ้งปัญหา ติดตามงานซ่อม และขอข้อมูล</p></div><div class="sh-act"></div></div></header>
+    
+    <div id="root"></div>
+
+    <script type="text/babel" data-type="module">
+        import React, { useState, useEffect, useRef } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { 
+            Monitor, LayoutDashboard, Settings, Server, PlusCircle, 
+            List, QrCode, Trash2, CheckCircle, XCircle, Wrench,
+            Search, Filter, AppWindow, Loader2, RefreshCw, Save,
+            Sparkles, Bot, Wifi, MessageSquare, Send, AlertTriangle, 
+            Clock, FileText, BarChart3, Database, Users, HardDrive, 
+            Layout, Zap, X, ChevronRight, Activity, Printer, Package, 
+            Edit, UserPlus, ArrowLeft, CheckSquare, ShieldCheck, Image as ImageIcon, Camera, ScanLine, LayoutList, Calendar, Menu,
+            BookOpen, PhoneCall, BrainCircuit
+        } from 'lucide-react';
+
+        // !! นำ URL ของ Web App ที่ Deploy ใหม่มาใส่ตรงนี้ !!
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxhmXHiFWbKcIbrQyNh800vbvoEcckcatqpywN1et4L14I7kXXT1Hel-U5kSLZaAS9_/exec';
+
+        const defaultBrands = ["HP", "Dell", "Lenovo", "Asus", "Acer", "Apple", "Cisco", "TP-Link", "Epson", "Canon", "Brother", "APC", "Syndome", "Logitech", "Other"];
+        const defaultCPUs = ["Intel Core i3", "Intel Core i5", "Intel Core i7", "Intel Core i9", "AMD Ryzen 3", "AMD Ryzen 5", "AMD Ryzen 7", "AMD Ryzen 9", "Apple M1", "Apple M2", "Other"];
+        const defaultOS = ["Windows 7", "Windows 10 Pro", "Windows 11 Pro", "Windows 10 Home", "Windows 11 Home", "Winserver", "Windows Server 2019", "Windows Server 2022", "macOS", "Linux Ubuntu"];
+        const defaultSoftware = ["HOSxP", "Word", "Excel", "PowerPoint", "LINE"];
+        const colorPalette = ["bg-blue-500", "bg-purple-500", "bg-emerald-500", "bg-orange-500", "bg-pink-500", "bg-indigo-500", "bg-rose-500", "bg-cyan-500"];
+
+        const generate5DigitId = (currentList, idKey) => {
+            if (!Array.isArray(currentList) || currentList.length === 0) return "00001";
+            const maxId = Math.max(...currentList.map(item => parseInt(item[idKey], 10) || 0));
+            return String(maxId + 1).padStart(5, '0');
+        };
+
+        const generateTicketId = (tickets = []) => {
+            const year = new Date().getFullYear() + 543;
+            const yearStr = year.toString();
+            const count = tickets.filter(t => t.Ticket_ID && String(t.Ticket_ID).endsWith(`/${yearStr}`)).length + 1;
+            return `${count}/${yearStr}`;
+        };
+
+        const getTypePrefix = (typeName) => {
+            if(!typeName) return "EQP";
+            const lower = typeName.toLowerCase();
+            if(lower.includes("ชุดเครื่องคอมพิวเตอร์") || lower.includes("set")) return "SET";
+            if(lower.includes("คอมพิวเตอร์แม่ข่าย") || lower.includes("server")) return "SERV";
+            if(lower.includes("จอภาพ") || lower.includes("monitor")) return "MT";
+            if(lower.includes("คอม") || lower.includes("com")) return "COM";
+            if(lower.includes("ปริ้น") || lower.includes("prn")) return "PRN";
+            if(lower.includes("เน็ต") || lower.includes("สวิตซ์") || lower.includes("net")) return "NET";
+            return typeName.substring(0, 3).toUpperCase();
+        };
+
+        const generateEquipmentId = (typeName, currentEquipments) => {
+            const prefix = getTypePrefix(typeName);
+            const count = currentEquipments.filter(e => e.Id && e.Id.startsWith(prefix)).length + 1;
+            return `${prefix}-${String(count).padStart(4, '0')}`;
+        };
+
+        const safeJsonParse = (str, fallback) => {
+            if (!str || str === "-") return fallback;
+            try {
+                return JSON.parse(str);
+            } catch (e) {
+                if (typeof str === 'string' && str.startsWith('{') && str.endsWith('}')) {
+                    try {
+                        let cleanStr = str.replace(/[{}]/g, '').split(',').map(pair => {
+                            let [k, v] = pair.split('=');
+                            return `"${k.trim()}":"${v ? v.trim() : ''}"`;
+                        }).join(',');
+                        return [JSON.parse(`{${cleanStr}}`)];
+                    } catch(err) {}
+                }
+                return fallback;
+            }
+        };
+
+        const QRScannerModal = ({ onScan, onClose }) => {
+            useEffect(() => {
+                const html5QrCode = new window.Html5Qrcode("qr-reader");
+                html5QrCode.start(
+                    { facingMode: "environment" },
+                    { fps: 10, qrbox: { width: 250, height: 250 }, aspectRatio: 1.0 },
+                    (decodedText) => {
+                        html5QrCode.stop().then(() => {
+                            onScan(decodedText);
+                        }).catch(console.error);
+                    },
+                    (errorMessage) => {}
+                ).catch((err) => {
+                    console.log("Camera start error", err);
+                    alert("ไม่สามารถเปิดกล้องได้ กรุณาตรวจสอบการอนุญาตใช้งานกล้องของเบราว์เซอร์");
+                });
+
+                return () => {
+                    if (html5QrCode.isScanning) {
+                        html5QrCode.stop().catch(console.error);
+                    }
+                };
+            }, [onScan]);
+
+            return (
+                <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-[100] backdrop-blur-sm p-4">
+                    <div className="bg-white p-6 rounded-2xl shadow-2xl flex flex-col w-full max-w-md">
+                        <div className="flex justify-between items-center mb-4">
+                            <h3 className="text-lg font-bold flex items-center gap-2"><ScanLine className="text-blue-600"/> สแกน QR Code</h3>
+                            <button onClick={onClose} className="p-1.5 bg-gray-100 text-gray-500 hover:bg-gray-200 rounded-lg transition"><X size={20}/></button>
+                        </div>
+                        <div id="qr-reader" className="w-full rounded-xl overflow-hidden border-2 border-slate-200 bg-black"></div>
+                        <p className="text-xs text-center text-gray-500 mt-3">กรุณานำกล้องส่องไปที่ QR Code บนอุปกรณ์</p>
+                        <button onClick={onClose} className="mt-4 px-4 py-3 bg-gray-200 text-gray-800 rounded-xl hover:bg-gray-300 w-full font-bold transition">ยกเลิกการสแกน</button>
+                    </div>
+                </div>
+            );
+        };
+
+        // ส่ง prop role (general หรือ admin) เพื่อให้ Backend เช็คตัวแปร Password ได้ถูกจุด
+        const PinLogin = ({ role, onLogin, onCancel }) => {
+            const [pin, setPin] = useState(['', '', '', '', '']);
+            const [error, setError] = useState(false);
+            const [loading, setLoading] = useState(false);
+            const inputRefs = useRef([]);
+
+            useEffect(() => {
+                const storageKey = role === 'admin' ? 'sawee_admin_pin' : 'sawee_general_pin';
+                const savedPin = localStorage.getItem(storageKey);
+                if (savedPin && savedPin.length === 5) {
+                    verifyPin(savedPin, true);
+                } else {
+                    if (inputRefs.current[0]) {
+                        inputRefs.current[0].focus();
+                    }
+                }
+            }, [role]);
+
+            const handleChange = (index, value) => {
+                if (!/^[0-9]*$/.test(value)) return;
+                const newPin = [...pin];
+                newPin[index] = value;
+                setPin(newPin);
+                setError(false);
+
+                if (value !== '' && index < 4) {
+                    inputRefs.current[index + 1].focus();
+                }
+
+                if (newPin.every(p => p !== '')) {
+                    verifyPin(newPin.join(''), false);
+                }
+            };
+
+            const handleKeyDown = (index, e) => {
+                if (e.key === 'Backspace' && !pin[index] && index > 0) {
+                    inputRefs.current[index - 1].focus();
+                }
+            };
+
+            const verifyPin = async (fullPin, isAutoLogin = false) => {
+                setLoading(true);
+                try {
+                    const response = await fetch(SCRIPT_URL, {
+                        method: 'POST',
+                        body: JSON.stringify({ action: 'verifyPin', payload: { pin: fullPin, role: role } })
+                    });
+                    const result = await response.json();
+                    
+                    const storageKey = role === 'admin' ? 'sawee_admin_pin' : 'sawee_general_pin';
+                    if (result.status === 'success') {
+                        localStorage.setItem(storageKey, fullPin);
+                        onLogin();
+                    } else {
+                        localStorage.removeItem(storageKey);
+                        if (!isAutoLogin) {
+                            setError(true);
+                            setPin(['', '', '', '', '']);
+                            if (inputRefs.current[0]) inputRefs.current[0].focus();
+                        }
+                    }
+                } catch (err) {
+                    if (!isAutoLogin) alert("เกิดข้อผิดพลาดในการเชื่อมต่อระบบ");
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return (
+                <div className={`flex h-full w-full items-center justify-center flex-col ${role==='admin' ? 'bg-black/60 fixed inset-0 z-[200] backdrop-blur-sm' : 'bg-gray-50'}`}>
+                    <div className="bg-white p-8 rounded-3xl shadow-lg flex flex-col items-center max-w-sm w-full mx-4 border border-gray-100 relative">
+                        {role === 'admin' && onCancel && (
+                            <button onClick={onCancel} className="absolute top-4 right-4 text-gray-400 hover:text-gray-700 bg-gray-100 p-1.5 rounded-full"><X size={18}/></button>
+                        )}
+                        <div className={`p-4 rounded-full mb-5 ${role === 'admin' ? 'bg-indigo-100 text-indigo-600' : 'bg-blue-100 text-blue-600'}`}>
+                            {role === 'admin' ? <Settings size={36} /> : <ShieldCheck size={36} />}
+                        </div>
+                        <h2 className="text-xl font-bold text-gray-800 mb-2">
+                            {role === 'admin' ? 'โหมดผู้ดูแลระบบ (Admin)' : 'ระบบ Helpdesk & IT'}
+                        </h2>
+                        <p className="text-sm text-gray-500 mb-8 text-center font-medium">
+                            {role === 'admin' ? 'กรุณาใส่รหัสสำหรับ Admin 5 หลัก' : 'กรุณาพิมพ์รหัสรพ. 5 ตัว เพื่อเข้าใช้งาน'}
+                        </p>
+                        
+                        <div className="flex gap-3 mb-6">
+                            {pin.map((digit, idx) => (
+                                <input
+                                    key={idx}
+                                    ref={el => inputRefs.current[idx] = el}
+                                    type="text"
+                                    inputMode="numeric"
+                                    maxLength={1}
+                                    value={digit}
+                                    onChange={(e) => handleChange(idx, e.target.value)}
+                                    onKeyDown={(e) => handleKeyDown(idx, e)}
+                                    className={`w-12 h-14 text-center text-2xl font-bold rounded-xl border-2 outline-none transition-all ${error ? 'border-red-500 bg-red-50 text-red-600' : 'border-gray-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 bg-white'}`}
+                                    disabled={loading}
+                                />
+                            ))}
+                        </div>
+                        
+                        {error && <p className="text-red-500 text-sm font-bold animate-bounce flex items-center bg-red-50 px-4 py-1.5 rounded-full"><XCircle size={16} className="mr-1"/> รหัสผิด! กรุณาลองใหม่</p>}
+                        {loading && <p className="text-blue-500 text-sm flex items-center font-bold"><Loader2 size={16} className="animate-spin mr-2"/> กำลังตรวจสอบ...</p>}
+                    </div>
+                </div>
+            );
+        };
+
+        function App() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const isUrlAdmin = urlParams.get('action') === 'admin';
+
+            // ระดับสิทธิ์: 'none', 'general', 'admin'
+            const [authLevel, setAuthLevel] = useState('none');
+            const [showAdminLogin, setShowAdminLogin] = useState(false);
+            
+            const isAdmin = authLevel === 'admin';
+
+            const [activeTab, setActiveTab] = useState('repair'); 
+            const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+            const [showNotification, setShowNotification] = useState(false);
+            const [notificationMsg, setNotificationMsg] = useState("");
+
+            const [departments, setDepartments] = useState([]);
+            const [types, setTypes] = useState([]);
+            const [equipments, setEquipments] = useState([]);
+            const [softwares, setSoftwares] = useState([]);
+            const [tickets, setTickets] = useState([]); 
+            const [staffList, setStaffList] = useState([]); 
+
+            const [qrModal, setQrModal] = useState({ isOpen: false, data: null });
+            const [isLoading, setIsLoading] = useState(true);
+            const [isSyncing, setIsSyncing] = useState(false);
+            const [apiError, setApiError] = useState(null);
+            
+            const [prefillAsset, setPrefillAsset] = useState(null);
+            const [prefillSoftwareAsset, setPrefillSoftwareAsset] = useState(null);
+
+            // หากผ่าน URL ?action=admin ให้โชว์หน้าล็อกอินแอดมินรอเลยเมื่อเข้าระบบทั่วไปสำเร็จ
+            useEffect(() => {
+                if (authLevel === 'general' && isUrlAdmin) {
+                    setShowAdminLogin(true);
+                }
+            }, [authLevel, isUrlAdmin]);
+
+            // เมื่อเป็น Admin แล้วให้ตั้งค่าหน้า Default เป็น Equipments
+            useEffect(() => {
+                if (authLevel === 'admin') setActiveTab('equipments');
+            }, [authLevel]);
+
+            const handleNotify = (msg) => {
+                setNotificationMsg(msg);
+                setShowNotification(true);
+                setTimeout(() => setShowNotification(false), 3000);
+            };
+
+            const handleTabChange = (tab) => {
+                setActiveTab(tab);
+                setIsSidebarOpen(false); 
+            };
+
+            const fetchAllData = async () => {
+                setIsLoading(true);
+                setApiError(null);
+                try {
+                    const getOptions = { method: 'GET', redirect: 'follow' };
+                    const [eqRes, swRes, depRes, typeRes, ticketsRes, staffRes] = await Promise.all([
+                        fetch(`${SCRIPT_URL}?sheet=Equipments`, getOptions).then(r => r.json()),
+                        fetch(`${SCRIPT_URL}?sheet=Softwares`, getOptions).then(r => r.json()),
+                        fetch(`${SCRIPT_URL}?sheet=Departments`, getOptions).then(r => r.json()),
+                        fetch(`${SCRIPT_URL}?sheet=Types`, getOptions).then(r => r.json()),
+                        fetch(`${SCRIPT_URL}?sheet=Tickets`, getOptions).then(r => r.json()),
+                        fetch(`${SCRIPT_URL}?sheet=Staff`, getOptions).then(r => r.json())
+                    ]);
+
+                    setEquipments(Array.isArray(eqRes) ? eqRes.map(e => ({...e, Storage: typeof e.Storage === 'string' ? safeJsonParse(e.Storage, []) : (e.Storage || [])})) : []);
+                    setSoftwares(Array.isArray(swRes) ? swRes.map(s => ({...s, programs: typeof s.programs === 'string' ? safeJsonParse(s.programs, []) : (s.programs || [])})) : []);
+                    setDepartments(Array.isArray(depRes) ? depRes : []);
+                    setTypes(Array.isArray(typeRes) ? typeRes : []);
+                    setTickets(Array.isArray(ticketsRes) ? ticketsRes : []);
+                    setStaffList(Array.isArray(staffRes) ? staffRes : []);
+
+                } catch (error) {
+                    console.error("Error fetching data:", error);
+                    setApiError("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ในขณะนี้ โปรดลองใหม่อีกครั้ง");
+                } finally {
+                    setIsLoading(false);
+                }
+            };
+
+            useEffect(() => { 
+                if (authLevel !== 'none') {
+                    fetchAllData(); 
+                }
+            }, [authLevel]);
+
+            const apiCall = async (sheetName, action, payload) => {
+                setIsSyncing(true);
+                try {
+                    const response = await fetch(SCRIPT_URL, {
+                        method: 'POST',
+                        redirect: 'follow', 
+                        body: JSON.stringify({ sheetName, action, payload }) 
+                    });
+                    const result = await response.json();
+                    
+                    if (result.status !== 'success') {
+                        throw new Error(result.message || "เกิดข้อผิดพลาดในการบันทึกข้อมูล");
+                    }
+                    return result;
+                } catch (error) {
+                    console.error("API Error:", error);
+                    alert("ข้อผิดพลาดระบบ\n\n" + error.message);
+                    throw error; 
+                } finally {
+                    setIsSyncing(false);
+                }
+            };
+
+            const printSticker = (item) => {
+                const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${item.Id}&margin=0`; 
+                
+                const printWindow = window.open('', '_blank', 'width=400,height=300');
+                if (!printWindow) {
+                    alert('เบราว์เซอร์บล็อกหน้าต่าง Pop-up กรุณาอนุญาตเพื่อสั่งพิมพ์สติกเกอร์');
+                    return;
+                }
+                printWindow.document.write(`
+                    <html>
+                    <head>
+                        <title>Print Sticker</title>
+                        <style>
+                            @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap');
+                            @page { margin: 0; size: 6cm 2.5cm; }
+                            body { 
+                                margin: 0; padding: 0; 
+                                width: 6cm; height: 2.5cm; 
+                                font-family: 'Sarabun', sans-serif;
+                                display: flex;
+                                background: white;
+                            }
+                            .sticker-container {
+                                width: 100%; height: 100%;
+                                display: flex;
+                                box-sizing: border-box;
+                                padding: 2px 4px;
+                                gap: 6px;
+                                border: 1px dashed #ccc; 
+                            }
+                            .qr-section {
+                                width: 1.8cm;
+                                display: flex;
+                                flex-direction: column;
+                                justify-content: center;
+                                align-items: center;
+                            }
+                            .qr-img {
+                                width: 1.6cm;
+                                height: 1.6cm;
+                            }
+                            .qr-code-text {
+                                font-size: 7.5px;
+                                font-weight: bold;
+                                margin-top: 1px;
+                                text-align: center;
+                            }
+                            .detail-section {
+                                flex: 1;
+                                display: flex;
+                                flex-direction: column;
+                                justify-content: center;
+                                line-height: 1.3;
+                                overflow: hidden;
+                            }
+                            .eq-name {
+                                font-size: 13px; 
+                                font-weight: bold;
+                                color: #000;
+                                white-space: nowrap;
+                                overflow: hidden;
+                                text-overflow: ellipsis;
+                                margin-bottom: 2px;
+                            }
+                            .eq-dept, .eq-date {
+                                font-size: 8.5px;
+                                color: #333;
+                                white-space: nowrap;
+                                overflow: hidden;
+                                text-overflow: ellipsis;
+                            }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="sticker-container">
+                            <div class="qr-section">
+                                <img src="${qrUrl}" class="qr-img" />
+                                <div class="qr-code-text">${item.Id}</div>
+                            </div>
+                            <div class="detail-section">
+                                <div class="eq-name">${item.name || item.Type}</div>
+                                <div class="eq-dept">หน่วยงาน: ${item.department || '-'}</div>
+                                <div class="eq-date">วันที่: ${item.Date || '-'}</div>
+                            </div>
+                        </div>
+                        <script>
+                            window.onload = function() {
+                                setTimeout(function() {
+                                    window.print();
+                                    window.close();
+                                }, 500);
+                            };
+                        <\/script>
+                    </body>
+                    </html>
+                `);
+                printWindow.document.close();
+            };
+
+            // แสดงหน้า Login ผู้ใช้ทั่วไป
+            if (authLevel === 'none') {
+                return <PinLogin role="general" onLogin={() => setAuthLevel('general')} />;
+            }
+
+            if (isLoading) {
+                return (
+                <div className="flex h-full w-full items-center justify-center bg-gray-50 flex-col">
+                    <Loader2 className="w-12 h-12 text-blue-600 animate-spin mb-4" />
+                    <h2 className="text-xl font-semibold text-gray-700">กำลังโหลดข้อมูลระบบ...</h2>
+                </div>
+                );
+            }
+
+            return (
+                <div className="flex h-full bg-gray-100 font-sans relative overflow-hidden">
+                
+                {/* แสดงหน้า Login Admin (ทับแบบ Modal หากกดขอเข้าแอดมิน) */}
+                {showAdminLogin && (
+                    <PinLogin role="admin" onLogin={() => { setAuthLevel('admin'); setShowAdminLogin(false); }} onCancel={() => setShowAdminLogin(false)} />
+                )}
+
+                {isSyncing && (
+                    <div className="absolute inset-0 z-50 bg-white/60 backdrop-blur-sm flex items-center justify-center">
+                    <div className="bg-white p-4 rounded-xl shadow-lg flex items-center space-x-3 border border-blue-100">
+                        <RefreshCw className="w-6 h-6 text-blue-600 animate-spin" />
+                        <span className="font-medium text-gray-700">กำลังอัปเดตข้อมูลระบบ...</span>
+                    </div>
+                    </div>
+                )}
+
+                {/* Mobile Backdrop Overlay */}
+                <div 
+                    className={`fixed inset-0 bg-black/50 z-20 md:hidden transition-opacity duration-300 ${isSidebarOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`} 
+                    onClick={() => setIsSidebarOpen(false)}>
+                </div>
+
+                {/* Animated Sidebar */}
+                <div className={`fixed md:relative z-30 h-full hd-side text-white shadow-xl flex-shrink-0 transition-all duration-300 ease-in-out overflow-hidden ${isSidebarOpen ? 'w-64' : 'w-0'}`}>
+                    <div className="w-64 h-full flex flex-col">
+                        <div className="p-5 flex items-center justify-between border-b border-slate-700">
+                            <div className="flex items-center space-x-3">
+                                <Server className="w-8 h-8 text-blue-400 shrink-0" />
+                                <h1 className="text-lg font-bold tracking-wide truncate">IT Service Center</h1>
+                            </div>
+                            <button className="md:hidden text-gray-400 hover:text-white" onClick={() => setIsSidebarOpen(false)}>
+                                <X size={20} />
+                            </button>
+                        </div>
+                        <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto custom-scrollbar">
+                            
+                            {isAdmin && (
+                                <>
+                                    <SidebarItem icon={<Monitor size={20} />} label="จัดการครุภัณฑ์ & ภาพรวม" active={activeTab === 'equipments'} onClick={() => handleTabChange('equipments')} />
+                                    <SidebarItem icon={<AppWindow size={20} />} label="จัดการซอฟต์แวร์" active={activeTab === 'softwares'} onClick={() => handleTabChange('softwares')} />
+                                    
+                                    <div className="my-4 border-t border-slate-700"></div>
+                                    <div className="px-4 pb-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">Helpdesk Service</div>
+                                </>
+                            )}
+
+                            <SidebarItem icon={<Wrench size={20} />} label="แจ้งซ่อม IT" active={activeTab === 'repair'} onClick={() => handleTabChange('repair')} />
+                            <SidebarItem icon={<Database size={20} />} label="ขอข้อมูล / รายงาน" active={activeTab === 'data_request'} onClick={() => handleTabChange('data_request')} />
+                            <SidebarItem icon={<LayoutList size={20} />} label="ติดตามสถานะงาน" active={activeTab === 'ticket_tracking'} onClick={() => handleTabChange('ticket_tracking')} />
+                            
+                            <div className="my-4 border-t border-slate-700"></div>
+                            <SidebarItem icon={<BookOpen size={20} />} label="คู่มือการใช้งานระบบ" active={activeTab === 'manual'} onClick={() => handleTabChange('manual')} />
+
+                            {!isAdmin && (
+                                <>
+                                    <div className="my-4 border-t border-slate-700"></div>
+                                    <SidebarItem icon={<Settings size={20} />} label="Admin Login" active={false} onClick={() => { setShowAdminLogin(true); setIsSidebarOpen(false); }} />
+                                </>
+                            )}
+
+                            {isAdmin && (
+                                <>
+                                    <SidebarItem icon={<Users size={20} />} label="Admin Workload" active={activeTab === 'admin_workload'} onClick={() => handleTabChange('admin_workload')} />
+                                    <div className="my-4 border-t border-slate-700"></div>
+                                    <div className="px-4 pb-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">Helpdesk Service</div>
+                                    <SidebarItem icon={<Settings size={20} />} label="ตั้งค่าระบบ / พนักงาน" active={activeTab === 'settings'} onClick={() => handleTabChange('settings')} />
+                                </>
+                            )}
+                        </nav>
+                        
+                        <div className="p-4 border-t border-slate-700">
+                            <div className="bg-blue-900/40 border border-blue-500/30 rounded-xl p-4 text-center shadow-inner relative overflow-hidden group hover:bg-blue-900/60 transition">
+                                <PhoneCall className="absolute -right-2 -bottom-2 w-16 h-16 text-blue-500/10 group-hover:scale-110 transition-transform" />
+                                <p className="text-blue-300 text-[11px] font-bold mb-1 tracking-wider uppercase">สายด่วน Help Desk</p>
+                                <div className="text-3xl font-black text-white tracking-widest drop-shadow-md">ต่อ <span className="text-yellow-400">503</span></div>
+                            </div>
+                        </div>
+
+                        {!isAdmin && (
+                            <div className="p-4 border-t border-slate-700 text-center">
+                                <p className="text-xs text-slate-400">ระบบบริการผู้ใช้งาน</p>
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                {/* Main Content */}
+                <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+                    <header className="bg-white shadow-sm h-16 flex items-center px-4 md:px-8 justify-between z-10 relative flex-shrink-0">
+                        <div className="flex items-center gap-3">
+                            <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="p-2 bg-gray-50 hover:bg-gray-200 text-gray-600 rounded-lg transition-colors">
+                                <Menu size={20} />
+                            </button>
+                            <h2 className="text-lg md:text-xl font-semibold text-gray-800 truncate hidden sm:block">
+                                {activeTab === 'equipments' && 'จัดการครุภัณฑ์คอมพิวเตอร์ (ทะเบียน/ภาพรวม)'}
+                                {activeTab === 'softwares' && 'จัดการระบบซอฟต์แวร์'}
+                                {activeTab === 'repair' && 'แบบฟอร์มแจ้งปัญหา / ส่งซ่อม'}
+                                {activeTab === 'data_request' && 'แบบฟอร์มขอข้อมูล / รายงาน'}
+                                {activeTab === 'ticket_tracking' && 'ติดตามสถานะงานแจ้งซ่อม / ขอข้อมูล'}
+                                {activeTab === 'admin_workload' && 'กระดานบริหารงานทีม IT'}
+                                {activeTab === 'settings' && 'ตั้งค่าข้อมูลพื้นฐาน และ พนักงาน IT'}
+                                {activeTab === 'manual' && 'คู่มือการใช้งานระบบอย่างละเอียด'}
+                            </h2>
+                        </div>
+                        <div className="flex items-center">
+                            {isAdmin ? (
+                                <button onClick={() => { setAuthLevel('general'); setActiveTab('repair'); localStorage.removeItem('sawee_admin_pin'); }} className="text-sm font-semibold text-red-500 hover:bg-red-50 px-3 py-1.5 rounded-lg transition-colors mr-2">
+                                    ออกจาก Admin
+                                </button>
+                            ) : (
+                                <button onClick={() => { setAuthLevel('none'); localStorage.removeItem('sawee_general_pin'); }} className="text-sm font-semibold text-gray-500 hover:bg-gray-200 px-3 py-1.5 rounded-lg transition-colors mr-2">
+                                    Logout
+                                </button>
+                            )}
+                            <button onClick={fetchAllData} className="flex items-center text-sm text-gray-500 hover:text-blue-600 bg-gray-100 hover:bg-blue-50 px-3 py-1.5 rounded-lg transition-colors shrink-0">
+                                <RefreshCw size={16} className="mr-2" /> <span className="hidden sm:inline">รีเฟรชข้อมูล</span>
+                            </button>
+                        </div>
+                    </header>
+                    
+                    {apiError && (
+                        <div className="bg-red-50 border-l-4 border-red-500 p-4 mx-4 md:mx-8 mt-6 rounded-lg shadow-sm flex-shrink-0">
+                            <h3 className="text-red-800 font-bold flex items-center"><XCircle size={18} className="mr-2"/> การเชื่อมต่อขัดข้อง</h3>
+                            <p className="text-red-700 text-sm mt-2">{apiError}</p>
+                        </div>
+                    )}
+
+                    <main className="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 p-4 md:p-8 custom-scrollbar">
+                        
+                        {activeTab === 'equipments' && isAdmin && <EquipmentManager 
+                            equipments={equipments} setEquipments={setEquipments}
+                            departments={departments} types={types} tickets={tickets} softwares={softwares} apiCall={apiCall}
+                            onPrintSticker={printSticker}
+                            onShowQR={(data) => setQrModal({ isOpen: true, data })}
+                            notify={handleNotify}
+                            goToRepair={(assetId) => { setPrefillAsset(assetId); handleTabChange('repair'); }}
+                            goToSoftware={(assetId) => { setPrefillSoftwareAsset(assetId); handleTabChange('softwares'); }}
+                        />}
+                        
+                        {activeTab === 'softwares' && isAdmin && <SoftwareManager 
+                            softwares={softwares} setSoftwares={setSoftwares}
+                            equipments={equipments} apiCall={apiCall} notify={handleNotify} prefillAsset={prefillSoftwareAsset} setPrefillAsset={setPrefillSoftwareAsset}
+                        />}
+                        
+                        {activeTab === 'repair' && <RepairForm notify={handleNotify} apiCall={apiCall} tickets={tickets} setTickets={setTickets} departments={departments} equipments={equipments} prefillAsset={prefillAsset} setPrefillAsset={setPrefillAsset} />}
+                        {activeTab === 'data_request' && <DataQueryForm notify={handleNotify} apiCall={apiCall} tickets={tickets} setTickets={setTickets} departments={departments} />}
+                        {activeTab === 'ticket_tracking' && <TicketTracker tickets={tickets} departments={departments} />}
+                        
+                        {activeTab === 'admin_workload' && isAdmin && <StaffWorkload notify={handleNotify} apiCall={apiCall} tickets={tickets} setTickets={setTickets} staffList={staffList} equipments={equipments} />}
+                        {activeTab === 'settings' && isAdmin && <SettingsView departments={departments} setDepartments={setDepartments} types={types} setTypes={setTypes} staffList={staffList} setStaffList={setStaffList} apiCall={apiCall} notify={handleNotify} />}
+                        {activeTab === 'manual' && <UserManual />}
+                    </main>
+                </div>
+
+                {/* QR Code Modal (for viewing only) */}
+                {qrModal.isOpen && (
+                    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 backdrop-blur-sm">
+                        <div className="bg-white p-8 rounded-xl shadow-2xl flex flex-col items-center max-w-sm w-full mx-4">
+                            <h3 className="text-lg font-bold mb-4">QR Code ประจำเครื่อง</h3>
+                            <img src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${qrModal.data?.Id}`} alt="QR Code" className="mb-4 border p-2 rounded" />
+                            <p className="font-semibold text-gray-700 text-lg">{qrModal.data?.Id}</p>
+                            <p className="text-sm text-gray-500 mb-6">{qrModal.data?.Type} - {qrModal.data?.Computer_Name || qrModal.data?.Brand}</p>
+                            <button onClick={() => setQrModal({ isOpen: false, data: null })} className="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 w-full font-medium transition-colors">ปิดหน้าต่าง</button>
+                        </div>
+                    </div>
+                )}
+
+                {/* Notification */}
+                {showNotification && (
+                    <div className="fixed bottom-6 right-6 bg-slate-800 text-white px-5 py-4 rounded-xl shadow-2xl flex items-center gap-3 z-50 transition-opacity duration-300">
+                        <CheckCircle className="w-6 h-6 text-emerald-400" />
+                        <p className="text-sm font-semibold">{notificationMsg}</p>
+                    </div>
+                )}
+                </div>
+            );
+        }
+
+        const SidebarItem = ({ icon, label, active, onClick }) => (
+            <button onClick={onClick} className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 ${active ? 'bg-blue-600 text-white shadow-md' : 'text-slate-300 hover:bg-slate-700 hover:text-white'}`}>
+                {icon} <span className="font-medium text-sm truncate">{label}</span>
+            </button>
+        );
+
+        // --- COMPONENTS & MANAGERS ---
+
+        const UserManual = () => {
+            return (
+                <div className="max-w-4xl mx-auto bg-white p-8 md:p-12 rounded-2xl shadow-sm border border-slate-200 animate-in fade-in duration-500 text-gray-700">
+                    <div className="flex items-center gap-4 border-b pb-6 mb-8">
+                        <div className="bg-blue-100 p-4 rounded-full text-blue-600"><BookOpen size={36}/></div>
+                        <div>
+                            <h1 className="text-3xl font-black text-gray-800">คู่มือการใช้งานระบบ IT Helpdesk</h1>
+                            <p className="text-gray-500 mt-1">โรงพยาบาลสวี (ฉบับสมบูรณ์)</p>
+                        </div>
+                    </div>
+
+                    <div className="space-y-10 leading-relaxed text-sm md:text-base">
+                        <section>
+                            <h2 className="text-xl font-bold text-blue-800 mb-4 bg-blue-50 py-2 px-4 rounded-lg border-l-4 border-blue-500">ส่วนที่ 1: บทนำและสิทธิ์การใช้งาน</h2>
+                            <p className="mb-3">ระบบนี้ถูกออกแบบมาเพื่ออำนวยความสะดวกในการบริหารจัดการครุภัณฑ์คอมพิวเตอร์ และศูนย์บริการรับแจ้งซ่อมปัญหาไอทีของโรงพยาบาล โดยแบ่งผู้ใช้งานออกเป็น 2 ระดับ:</p>
+                            <ul className="list-disc pl-8 space-y-2 mb-4">
+                                <li><b>ผู้ใช้งานทั่วไป (General User):</b> สามารถแจ้งซ่อม, ขอข้อมูลรายงาน, ติดตามสถานะงาน และอ่านคู่มือได้โดยล็อกอินด้วยรหัสผ่าน 5 หลัก สำหรับผู้ใช้งานทั่วไป</li>
+                                <li><b>ผู้ดูแลระบบ (Admin / IT Staff):</b> เข้าสู่ระบบผ่านเมนู Admin Login ตรงแถบเมนูด้านซ้าย จะมีสิทธิ์เข้าถึงเมนู Dashboard, การจัดการทะเบียนครุภัณฑ์, ลงทะเบียนซอฟต์แวร์ และการจ่ายงานช่าง</li>
+                            </ul>
+                        </section>
+
+                        <section>
+                            <h2 className="text-xl font-bold text-blue-800 mb-4 bg-blue-50 py-2 px-4 rounded-lg border-l-4 border-blue-500">ส่วนที่ 2: สำหรับผู้ใช้งานทั่วไป (General User)</h2>
+                            <div className="space-y-6">
+                                <div>
+                                    <h3 className="font-bold text-gray-800 text-lg mb-2">2.1 การแจ้งปัญหา / ส่งซ่อม IT</h3>
+                                    <ol className="list-decimal pl-6 space-y-2">
+                                        <li>ไปที่เมนู <b>"แจ้งซ่อม IT"</b> ที่แถบเมนูด้านซ้าย</li>
+                                        <li>กรอก <b>ชื่อผู้แจ้ง</b> และเลือก <b>หน่วยงาน</b> ของท่าน</li>
+                                        <li>หากทราบรหัสครุภัณฑ์ ให้กรอกในช่อง <b>รหัสระบบครุภัณฑ์</b> ระบบจะมี Dropdown แนะนำให้ หรือท่านสามารถคลิกไอคอน QR Code เพื่อเปิดกล้องมือถือสแกนสติกเกอร์ที่ติดอยู่บนเครื่องได้ทันที</li>
+                                        <li>เลือกประเภทอุปกรณ์ (Hardware, Software, Printer, Network)</li>
+                                        <li>กรอก <b>รายละเอียดปัญหา</b> ที่พบให้ชัดเจน (เช่น ปริ้นไม่ออก, เปิดไม่ติด, เข้าโปรแกรมไม่ได้)</li>
+                                        <li><b>ฟีเจอร์พิเศษ (AI ช่วยเหลือ):</b> 
+                                            <ul className="list-disc pl-6 mt-2 text-gray-600">
+                                                <li>ปุ่ม <b>"ให้ AI ช่วยประเมิน"</b>: AI จะช่วยวิเคราะห์ว่าปัญหาของท่านมีความเร่งด่วนระดับใด (ทั่วไป, เร่งด่วน, วิกฤต) พร้อมบอกเหตุผล</li>
+                                                <li>ปุ่ม <b>"ขอวิธีแก้ปัญหาเบื้องต้น"</b>: ให้ AI แนะนำวิธีแก้ปัญหาปฐมพยาบาลเบื้องต้นด้วยตนเองก่อนช่างไปถึง</li>
+                                            </ul>
+                                        </li>
+                                        <li>กดปุ่ม <b>"ส่งเรื่องแจ้งซ่อมให้ช่าง"</b> ท่านจะได้รับ Ticket ID สำหรับใช้ติดตามงาน</li>
+                                    </ol>
+                                </div>
+                                
+                                <div>
+                                    <h3 className="font-bold text-gray-800 text-lg mb-2">2.2 การติดตามสถานะงาน</h3>
+                                    <p className="mb-2">ผู้ใช้งานสามารถตรวจสอบว่างานของท่านช่างดำเนินการถึงไหนแล้ว โดยคลิกที่เมนู <b>"ติดตามสถานะงาน"</b></p>
+                                    <ul className="list-disc pl-6 space-y-1">
+                                        <li><b>คอลัมน์สีแดง (Pending):</b> งานที่เพิ่งแจ้งเข้ามา และรอช่างรับเรื่อง</li>
+                                        <li><b>คอลัมน์สีฟ้า (In Progress):</b> งานที่ช่างรับเรื่องแล้ว (มีชื่อช่างกำกับ) และกำลังดำเนินการแก้ไข</li>
+                                        <li><b>คอลัมน์สีเขียว (Completed):</b> งานที่ซ่อมเสร็จสิ้นแล้ว จะระบุวันที่ปิดงานและการแก้ไข</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section>
+                            <h2 className="text-xl font-bold text-blue-800 mb-4 bg-blue-50 py-2 px-4 rounded-lg border-l-4 border-blue-500">ส่วนที่ 3: สำหรับผู้ดูแลระบบ (Admin)</h2>
+                            <p className="mb-4 text-orange-600 font-semibold text-sm flex items-center gap-2"><AlertTriangle size={16}/> *การเข้าถึงส่วนนี้ต้องใช้รหัส PIN 5 หลัก (คลิกที่ Admin Login)</p>
+                            
+                            <div className="space-y-6">
+                                <div>
+                                    <h3 className="font-bold text-gray-800 text-lg mb-2">3.1 การตั้งค่าระบบพื้นฐาน (สำคัญมากในครั้งแรก)</h3>
+                                    <p className="mb-2">ก่อนเริ่มใช้ระบบ แอดมินต้องไปที่เมนู <b>"ตั้งค่าระบบ / พนักงาน"</b> เพื่อกำหนดค่าเริ่มต้น:</p>
+                                    <ul className="list-disc pl-6 space-y-1">
+                                        <li><b>ตั้งค่าหน่วยงาน:</b> เพิ่มรายชื่อแผนก/ตึกต่างๆ ในโรงพยาบาล เพื่อให้ปรากฏใน Dropdown ตอนผู้ใช้แจ้งซ่อม</li>
+                                        <li><b>ชนิดอุปกรณ์:</b> เพิ่มหมวดหมู่อุปกรณ์ เช่น ชุดเครื่องคอมพิวเตอร์, ปริ้นเตอร์เลเซอร์, เครื่องคอมพิวเตอร์พกพา ฯลฯ</li>
+                                        <li><b>พนักงาน IT:</b> เพิ่มรายชื่อทีมงานไอทีที่จะทำหน้าที่รับงานซ่อม (ระบบจะสุ่มสี Avatar ให้เอง)</li>
+                                    </ul>
+                                </div>
+
+                                <div>
+                                    <h3 className="font-bold text-gray-800 text-lg mb-2">3.2 การขึ้นทะเบียนครุภัณฑ์ (Equipment Manager)</h3>
+                                    <p className="mb-2">ไปที่เมนู <b>"จัดการครุภัณฑ์"</b> เพื่อลงทะเบียนเครื่องเข้าสู่ฐานข้อมูล:</p>
+                                    <ul className="list-disc pl-6 space-y-1">
+                                        <li>กดปุ่ม "ลงทะเบียนครุภัณฑ์ใหม่" ขวาบน</li>
+                                        <li>เลือกชนิดอุปกรณ์ ระบบจะสร้าง Auto ID ให้ หรือพิมพ์แก้ไขเองได้</li>
+                                        <li>แอดมินสามารถ <b>อัปโหลดภาพถ่ายอุปกรณ์</b> ได้ทันที (หากทำบนมือถือ สามารถกดถ่ายรูปได้เลย)</li>
+                                        <li>ในหน้ารายการครุภัณฑ์ มีปุ่ม <b>"พิมพ์สติกเกอร์"</b> (ไอคอนเครื่องพิมพ์) ระบบจะสร้าง QR Code พร้อมรายละเอียดเพื่อสั่งพิมพ์ติดที่เครื่องได้ทันที</li>
+                                    </ul>
+                                </div>
+
+                                <div>
+                                    <h3 className="font-bold text-gray-800 text-lg mb-2">3.3 การจัดการซอฟต์แวร์ (Software Manager)</h3>
+                                    <p className="mb-2">เมนูนี้ใช้เพื่อบันทึกว่าคอมพิวเตอร์เครื่องใด (ดึงข้อมูลจากทะเบียนครุภัณฑ์) ติดตั้งโปรแกรมอะไรไว้บ้าง</p>
+                                    <ul className="list-disc pl-6 space-y-1">
+                                        <li>สามารถเข้าถึงได้จากหน้ารายละเอียดของคอมพิวเตอร์แต่ละเครื่อง หรือผ่านเมนูหลัก</li>
+                                        <li>ติ๊กเลือกโปรแกรมมาตรฐาน หรือพิมพ์ชื่อโปรแกรมเฉพาะทางเพิ่มเองได้</li>
+                                        <li>ในหน้ารายการ จะมีฟิลเตอร์ค้นหาชื่อโปรแกรม ระบบจะสรุป(นับจำนวน) ให้ว่ามีกี่เครื่องที่ลงโปรแกรมนั้นอยู่</li>
+                                    </ul>
+                                </div>
+
+                                <div>
+                                    <h3 className="font-bold text-gray-800 text-lg mb-2">3.4 การบริหารจัดการงานซ่อม (Admin Workload)</h3>
+                                    <p className="mb-2">เมนู <b>"Admin Workload"</b> คือหัวใจหลักของทีม IT ในการจ่ายงานและปิดงาน:</p>
+                                    <ol className="list-decimal pl-6 space-y-2">
+                                        <li><b>การรับงาน:</b> งานที่เข้ามาใหม่จะอยู่ในตาราง "งานใหม่รอจ่าย" แอดมินสามารถจ่ายงานให้ทีมงานได้โดยการคลิกที่วงกลมชื่อย่อช่าง</li>
+                                        <li><b>การปิดงาน/อัปเดต:</b> ในตาราง "งานที่กำลังดำเนินการ" ให้คลิกปุ่ม <b>"จัดการงาน"</b> เพื่ออัปเดตสถานะเป็น Completed และเพิ่มรายการอะไหล่</li>
+                                        <li><b>การพิมพ์ใบส่งซ่อม:</b> ในตารางจะมีปุ่ม "พิมพ์" ระบบจะสร้างฟอร์มใบส่งซ่อมบำรุงรูปแบบราชการ (A4) มาให้</li>
+                                    </ol>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section className="bg-gray-800 text-white p-6 rounded-xl mt-8">
+                            <h2 className="text-lg font-bold mb-2 flex items-center gap-2"><PhoneCall size={20}/> ช่องทางการติดต่อสอบถาม</h2>
+                            <p>หากพบปัญหาในการใช้งานระบบนี้ (เช่น เข้าสู่ระบบไม่ได้, ลืมรหัส PIN, ระบบไม่บันทึกข้อมูล) กรุณาติดต่อหน่วยงาน IT / ศูนย์ข้อมูลข่าวสารของโรงพยาบาล<br/><br/>
+                            <span className="text-xl font-bold text-yellow-400">สายด่วนภายใน: ต่อ 503</span></p>
+                        </section>
+                    </div>
+                </div>
+            );
+        };
+
+        const EquipmentDetailModal = ({ equipment, historyTickets, softwares, onClose, onGoToRepair, onGoToSoftware }) => {
+            const isComputerGroup = ["ชุดเครื่องคอมพิวเตอร์", "คอมพิวเตอร์แม่ข่าย", "เครื่องคอมพิวเตอร์", "เครื่องคอมพิวเตอร์พกพา"].some(t => equipment.Type?.includes(t));
+            const installedSoftware = softwares.find(sw => sw.Computer_Name === equipment.Id || sw.Computer_Name === equipment.Id_equipment);
+
+            return (
+                <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[100] backdrop-blur-sm p-4">
+                    <div className="bg-white rounded-3xl shadow-2xl flex flex-col w-full max-w-3xl max-h-[90vh] overflow-hidden animate-in fade-in">
+                        <div className="hd-grad p-6 flex justify-between items-center text-white">
+                            <div>
+                                <h3 className="text-xl font-bold flex items-center gap-2"><Monitor size={24}/> ข้อมูลครุภัณฑ์: {equipment.Id}</h3>
+                                <p className="text-sm text-blue-100 mt-1">{equipment.name} • {equipment.Type}</p>
+                            </div>
+                            <button onClick={onClose} className="p-2 bg-white/20 rounded-full hover:bg-white/30 transition"><X size={20}/></button>
+                        </div>
+                        
+                        <div className="p-6 overflow-y-auto custom-scrollbar flex-1">
+                            <div className="flex flex-col md:flex-row gap-6 mb-8">
+                                <div className="w-full md:w-1/3 shrink-0">
+                                    {equipment.Images ? (
+                                        <img src={equipment.Images} alt="Equipment" className="w-full h-48 object-cover rounded-xl border border-gray-200 shadow-sm" />
+                                    ) : (
+                                        <div className="w-full h-48 bg-gray-100 rounded-xl border-2 border-dashed border-gray-300 flex flex-col items-center justify-center text-gray-400">
+                                            <ImageIcon size={40} className="mb-2" />
+                                            <span className="text-sm">ไม่มีรูปภาพ</span>
+                                        </div>
+                                    )}
+                                    <div className="mt-4 flex gap-2">
+                                        <button onClick={() => onGoToRepair(equipment.Id || equipment.Id_equipment)} className="w-full bg-orange-100 text-orange-700 hover:bg-orange-200 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition shadow-sm border border-orange-200">
+                                            <Wrench size={16}/> สร้างใบแจ้งซ่อม
+                                        </button>
+                                    </div>
+                                </div>
+                                <div className="flex-1">
+                                    <div className="grid grid-cols-2 gap-y-4 gap-x-6 text-sm">
+                                        <div><span className="block text-gray-400 text-xs mb-1">รหัสโรงพยาบาล</span><span className="font-bold text-gray-800 bg-gray-100 px-2 py-1 rounded">{equipment.Id_equipment || '-'}</span></div>
+                                        <div><span className="block text-gray-400 text-xs mb-1">สถานะปัจจุบัน</span><span className={`font-bold px-2 py-1 rounded ${equipment.Status === 'พร้อมใช้งาน' ? 'bg-green-100 text-green-700' : equipment.Status === 'ส่งซ่อม' ? 'bg-orange-100 text-orange-700' : 'bg-red-100 text-red-700'}`}>{equipment.Status}</span></div>
+                                        <div><span className="block text-gray-400 text-xs mb-1">หน่วยงาน</span><span className="font-semibold text-gray-700">{equipment.department}</span></div>
+                                        <div><span className="block text-gray-400 text-xs mb-1">สถานที่ตั้ง</span><span className="font-semibold text-gray-700">{equipment.Location || '-'}</span></div>
+                                        <div><span className="block text-gray-400 text-xs mb-1">ยี่ห้อ/แบรนด์</span><span className="font-semibold text-gray-700">{equipment.Brand || '-'}</span></div>
+                                        <div><span className="block text-gray-400 text-xs mb-1">รุ่น (Model)</span><span className="font-semibold text-gray-700">{equipment.Model || '-'}</span></div>
+                                        
+                                        {equipment.CPU && <div className="col-span-2 pt-3 border-t"><span className="block text-gray-400 text-xs mb-1">CPU</span><span className="font-semibold text-gray-700">{equipment.CPU}</span></div>}
+                                        {equipment.RAM && <div><span className="block text-gray-400 text-xs mb-1">RAM</span><span className="font-semibold text-gray-700">{equipment.RAM} GB</span></div>}
+                                        {equipment.OS && <div><span className="block text-gray-400 text-xs mb-1">OS</span><span className="font-semibold text-gray-700">{equipment.OS}</span></div>}
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* ส่วนจัดการ Software เฉพาะเครื่องคอมพิวเตอร์ */}
+                            {isComputerGroup && (
+                                <div className="mb-8">
+                                    <div className="flex justify-between items-center mb-4">
+                                        <h4 className="font-bold text-lg text-gray-800 flex items-center gap-2"><AppWindow className="text-blue-500"/> ซอฟต์แวร์ที่ติดตั้ง</h4>
+                                        <button onClick={() => onGoToSoftware(equipment.Id)} className="text-xs bg-blue-50 text-blue-600 hover:bg-blue-100 px-3 py-1.5 rounded-lg font-bold transition flex items-center">
+                                            <Edit size={12} className="mr-1"/> จัดการโปรแกรม
+                                        </button>
+                                    </div>
+                                    <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                        {installedSoftware && installedSoftware.programs && installedSoftware.programs.length > 0 ? (
+                                            <div className="flex flex-wrap gap-2">
+                                                {installedSoftware.programs.map((p, idx) => (
+                                                    <span key={idx} className="bg-white text-slate-700 px-3 py-1 rounded-lg text-xs font-semibold border border-slate-200 shadow-sm">{p}</span>
+                                                ))}
+                                            </div>
+                                        ) : (
+                                            <p className="text-sm text-slate-400 text-center py-2">ยังไม่มีการบันทึกข้อมูลซอฟต์แวร์ในเครื่องนี้</p>
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+
+                            <div>
+                                <h4 className="font-bold text-lg text-gray-800 mb-4 flex items-center gap-2"><Clock className="text-indigo-500"/> ประวัติการส่งซ่อม</h4>
+                                <div className="bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+                                    <table className="w-full text-sm text-left">
+                                        <thead className="bg-slate-100 text-slate-600 text-xs uppercase">
+                                            <tr><th className="px-4 py-3">วันที่ / Ticket ID</th><th className="px-4 py-3">อาการที่แจ้ง</th><th className="px-4 py-3">การแก้ไข / ช่าง</th></tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-slate-200">
+                                            {historyTickets.length === 0 ? (
+                                                <tr><td colSpan="3" className="px-4 py-6 text-center text-slate-400">ยังไม่มีประวัติการส่งซ่อม</td></tr>
+                                            ) : historyTickets.slice().reverse().map(t => (
+                                                <tr key={t.Ticket_ID} className="bg-white">
+                                                    <td className="px-4 py-3"><div className="font-bold text-slate-700">{t.Created_At?.split(' ')[0]}</div><div className="text-xs text-slate-500 font-mono mt-0.5">{t.Ticket_ID}</div></td>
+                                                    <td className="px-4 py-3"><div className="text-slate-800 line-clamp-2">{(t.Description || '').split('\n')[0]}</div><span className={`text-[10px] font-bold px-1.5 py-0.5 rounded mt-1 inline-block ${t.Status === 'Completed' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>{t.Status}</span></td>
+                                                    <td className="px-4 py-3"><div className="text-slate-700 font-medium">{t.Repair !== '-' ? t.Repair : 'รอการตรวจสอบ'}</div><div className="text-xs text-indigo-600 mt-0.5">{t.Assignee !== '-' ? `ช่าง: ${t.Assignee}` : ''}</div></td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const EquipmentManager = ({ equipments, setEquipments, departments, types, tickets, softwares, apiCall, onPrintSticker, onShowQR, notify, goToRepair, goToSoftware }) => {
+            const [view, setView] = useState('list'); 
+            const [editingItem, setEditingItem] = useState(null);
+            const [selectedEquipmentDetail, setSelectedEquipmentDetail] = useState(null);
+
+            const stats = {
+                total: equipments.length,
+                ready: equipments.filter(e => e.Status === 'พร้อมใช้งาน').length,
+                repair: equipments.filter(e => e.Status === 'ส่งซ่อม').length,
+                broken: equipments.filter(e => e.Status === 'แทงชำรุด').length,
+            };
+
+            const handleSave = async (data) => {
+                if (editingItem) {
+                    const success = await apiCall('Equipments', 'update', data);
+                    if (success) {
+                        setEquipments(equipments.map(e => e.Id === data.Id ? data : e));
+                        notify("อัปเดตข้อมูลครุภัณฑ์สำเร็จ");
+                        setView('list');
+                        setEditingItem(null);
+                    }
+                } else {
+                    const success = await apiCall('Equipments', 'append', data);
+                    if (success) {
+                        setEquipments([...equipments, data]);
+                        notify("บันทึกข้อมูลครุภัณฑ์สำเร็จ");
+                        setView('list');
+                    }
+                }
+            };
+
+            const handleEdit = (item) => {
+                setEditingItem(item);
+                setView('form');
+            };
+
+            const handleDelete = async (id) => {
+                if(confirm('ยืนยันการลบข้อมูลครุภัณฑ์นี้?')) {
+                    const success = await apiCall('Equipments', 'delete', { Id: id });
+                    if (success) {
+                        setEquipments(equipments.filter(e => e.Id !== id));
+                        notify("ลบข้อมูลครุภัณฑ์สำเร็จ");
+                    }
+                }
+            };
+
+            return (
+                <div className="space-y-6 animate-in fade-in duration-300">
+                    
+                    {/* Dashboard Stats */}
+                    {view === 'list' && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                            <div className="bg-white p-5 rounded-2xl shadow-sm border border-blue-100 flex items-center justify-between relative overflow-hidden">
+                                <div className="absolute right-0 top-0 bottom-0 w-1.5 bg-blue-500"></div>
+                                <div><p className="text-xs text-gray-500 font-bold mb-1 uppercase tracking-wider">ครุภัณฑ์ทั้งหมด</p><p className="text-3xl font-black text-gray-800">{stats.total}</p></div>
+                                <Monitor className="text-blue-100 w-12 h-12" />
+                            </div>
+                            <div className="bg-white p-5 rounded-2xl shadow-sm border border-green-100 flex items-center justify-between relative overflow-hidden">
+                                <div className="absolute right-0 top-0 bottom-0 w-1.5 bg-green-500"></div>
+                                <div><p className="text-xs text-gray-500 font-bold mb-1 uppercase tracking-wider">พร้อมใช้งาน</p><p className="text-3xl font-black text-green-600">{stats.ready}</p></div>
+                                <CheckCircle className="text-green-100 w-12 h-12" />
+                            </div>
+                            <div className="bg-white p-5 rounded-2xl shadow-sm border border-orange-100 flex items-center justify-between relative overflow-hidden">
+                                <div className="absolute right-0 top-0 bottom-0 w-1.5 bg-orange-500"></div>
+                                <div><p className="text-xs text-gray-500 font-bold mb-1 uppercase tracking-wider">ส่งซ่อม</p><p className="text-3xl font-black text-orange-500">{stats.repair}</p></div>
+                                <Wrench className="text-orange-100 w-12 h-12" />
+                            </div>
+                            <div className="bg-white p-5 rounded-2xl shadow-sm border border-red-100 flex items-center justify-between relative overflow-hidden">
+                                <div className="absolute right-0 top-0 bottom-0 w-1.5 bg-red-500"></div>
+                                <div><p className="text-xs text-gray-500 font-bold mb-1 uppercase tracking-wider">แทงชำรุด</p><p className="text-3xl font-black text-red-600">{stats.broken}</p></div>
+                                <XCircle className="text-red-100 w-12 h-12" />
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="bg-white p-4 md:p-6 rounded-2xl shadow-sm border border-gray-100">
+                        <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 mb-4">
+                            <h3 className="text-xl font-bold text-gray-800 flex items-center gap-2">
+                                <LayoutDashboard className="text-blue-600"/> {view === 'list' ? 'ตารางจัดการครุภัณฑ์' : (editingItem ? 'แก้ไขข้อมูลครุภัณฑ์' : 'ฟอร์มลงทะเบียนครุภัณฑ์')}
+                            </h3>
+                            {view === 'list' ? (
+                                <button onClick={() => { setEditingItem(null); setView('form'); }} className="bg-blue-600 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-md hover:bg-blue-700 flex items-center justify-center gap-2 transition hover:-translate-y-0.5">
+                                    <PlusCircle size={18} /> ลงทะเบียนเครื่องใหม่
+                                </button>
+                            ) : (
+                                <button onClick={() => { setView('list'); setEditingItem(null); }} className="bg-white border border-gray-300 text-gray-700 px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm hover:bg-gray-50 flex items-center justify-center gap-2 transition">
+                                    <ArrowLeft size={18} /> กลับหน้ารายการ
+                                </button>
+                            )}
+                        </div>
+                        {view === 'list' ? (
+                            <EquipmentList equipments={equipments} onEdit={handleEdit} onDelete={handleDelete} onShowQR={onShowQR} onPrintSticker={onPrintSticker} departments={departments} types={types} onViewDetail={(eq) => setSelectedEquipmentDetail(eq)} />
+                        ) : (
+                            <EquipmentForm initialData={editingItem} departments={departments} types={types} onSave={handleSave} currentEquipments={equipments} apiCall={apiCall} notify={notify} />
+                        )}
+                    </div>
+
+                    {selectedEquipmentDetail && (
+                        <EquipmentDetailModal 
+                            equipment={selectedEquipmentDetail} 
+                            historyTickets={tickets.filter(t => t.Asset_ID === selectedEquipmentDetail.Id || t.Asset_ID === selectedEquipmentDetail.Id_equipment)}
+                            softwares={softwares}
+                            onClose={() => setSelectedEquipmentDetail(null)} 
+                            onGoToRepair={(assetId) => { setSelectedEquipmentDetail(null); goToRepair(assetId); }} 
+                            onGoToSoftware={(assetId) => { setSelectedEquipmentDetail(null); goToSoftware(assetId); }} 
+                        />
+                    )}
+                </div>
+            );
+        };
+
+        const EquipmentForm = ({ initialData, departments, types, onSave, currentEquipments, apiCall, notify }) => {
+            const today = new Date().toISOString().split('T')[0];
+
+            const [formData, setFormData] = useState(initialData || {
+                Id: '', 
+                department: '',
+                name: '',
+                Status: 'พร้อมใช้งาน',
+                Type: '',
+                Id_equipment: '', 
+                Model: '',
+                Computer_Name: '',
+                Brand: '',
+                CPU: '',
+                RAM: '',
+                OS: '',
+                Storage: [{ type: 'SSD', capacity: '' }],
+                Port: '',
+                Location: '',
+                Date: today,
+                Images: ''
+            });
+
+            useEffect(() => {
+                if (initialData) setFormData(initialData);
+            }, [initialData]);
+
+            const [imagePreview, setImagePreview] = useState(null);
+            const [isUploading, setIsUploading] = useState(false);
+
+            const isComputerGroup = ["ชุดเครื่องคอมพิวเตอร์", "คอมพิวเตอร์แม่ข่าย", "เครื่องคอมพิวเตอร์", "เครื่องคอมพิวเตอร์พกพา"].some(t => formData.Type.includes(t));
+            const isNetworkGroup = ["switch", "router", "hub", "เครือข่าย"].some(t => formData.Type.toLowerCase().includes(t));
+
+            const handleChange = (e) => {
+                const { name, value } = e.target;
+                let updates = { [name]: value };
+                
+                if (name === 'Type' && value !== '') {
+                    if (!initialData) {
+                        updates.Id = generateEquipmentId(value, currentEquipments);
+                    }
+                    if (!formData.name || formData.name === formData.Type) {
+                        updates.name = value; 
+                    }
+                }
+
+                setFormData(prev => ({ ...prev, ...updates }));
+            };
+            
+            const handleStorageChange = (index, field, value) => {
+                const newStorage = [...formData.Storage];
+                newStorage[index][field] = value;
+                setFormData({ ...formData, Storage: newStorage });
+            };
+
+            const addStorage = () => setFormData({ ...formData, Storage: [...formData.Storage, { type: 'SSD', capacity: '' }] });
+            const removeStorage = (index) => setFormData({ ...formData, Storage: formData.Storage.filter((_, i) => i !== index) });
+
+            const handleImageChange = (e) => {
+                const file = e.target.files[0];
+                if(!file) return;
+
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.src = event.target.result;
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        const MAX_WIDTH = 800;
+                        const scaleSize = MAX_WIDTH / img.width;
+                        canvas.width = MAX_WIDTH;
+                        canvas.height = img.height * scaleSize;
+                        
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        
+                        const compressedBase64 = canvas.toDataURL('image/jpeg', 0.8);
+                        setImagePreview(compressedBase64);
+                        
+                        uploadToDrive(compressedBase64, file.name);
+                    }
+                }
+            };
+
+            const uploadToDrive = async (base64String, filename) => {
+                setIsUploading(true);
+                try {
+                    const res = await apiCall('Equipments', 'uploadImage', {
+                        base64: base64String,
+                        filename: `EQ_${Date.now()}_${filename}`
+                    });
+                    if(res && res.url) {
+                        setFormData(prev => ({ ...prev, Images: res.url }));
+                        notify("อัปโหลดรูปภาพสำเร็จ");
+                    }
+                } catch(e) {
+                    alert("อัปโหลดรูปล้มเหลว: " + e.message);
+                } finally {
+                    setIsUploading(false);
+                }
+            };
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (departments.length === 0 || types.length === 0) {
+                    alert("กรุณาตั้งค่า 'หน่วยงาน' และ 'ชนิดอุปกรณ์' ในเมนูตั้งค่าก่อนบันทึก");
+                    return;
+                }
+                if(isUploading) {
+                    alert("กรุณารอรูปภาพอัปโหลดเสร็จสิ้นก่อนบันทึก");
+                    return;
+                }
+                onSave(formData);
+            };
+
+            return (
+                <div className="max-w-4xl bg-white p-4 md:p-8 rounded-2xl shadow-sm border border-gray-100">
+                <form onSubmit={handleSubmit} className="space-y-6">
+                    <div>
+                    <h3 className="text-lg font-bold text-gray-800 mb-4 border-b pb-2 flex items-center"><Monitor className="mr-2" size={20}/> ข้อมูลหลักครุภัณฑ์</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                        
+                        <div><label className="block text-sm font-medium text-gray-700 mb-1">ชนิดอุปกรณ์ <span className="text-red-500">*</span></label><select name="Type" value={formData.Type} onChange={handleChange} required className="w-full p-2.5 border border-gray-300 rounded-lg outline-none bg-white focus:ring-2 focus:ring-blue-500"><option value="">-- เลือกชนิด --</option>{types.map(t => <option key={t.Type_id} value={t.Type_name}>{t.Type_name}</option>)}</select></div>
+
+                        <div><label className="block text-sm font-medium text-gray-700 mb-1">รหัสระบบ (Auto ID / ปรับแก้ได้)</label><input type="text" name="Id" value={formData.Id} onChange={handleChange} className="w-full p-2.5 border border-gray-300 rounded-lg text-blue-700 font-bold font-mono outline-none focus:border-blue-500" placeholder="เลือกชนิดเพื่อ Gen หรือพิมพ์เอง" required /></div>
+                        
+                        <div><label className="block text-sm font-medium text-gray-700 mb-1">ชื่ออุปกรณ์ (Name) <span className="text-red-500">*</span></label><input type="text" name="name" value={formData.name} onChange={handleChange} required className="w-full p-2.5 border border-gray-300 rounded-lg outline-none" placeholder="เช่น คอมพิวเตอร์ส่วนบุคคล, จอภาพ" /></div>
+                        
+                        <div><label className="block text-sm font-medium text-gray-700 mb-1">เลขครุภัณฑ์ รพ. (Manual Input) <span className="text-red-500">*</span></label><input type="text" name="Id_equipment" value={formData.Id_equipment} onChange={handleChange} required className="w-full p-2.5 border border-gray-300 rounded-lg outline-none bg-white font-mono text-blue-700" placeholder="ระบุเลขทะเบียนรพ. 7440-xxx..." /></div>
+
+                        <div><label className="block text-sm font-medium text-gray-700 mb-1">รุ่น (Model)</label><input type="text" name="Model" value={formData.Model || ''} onChange={handleChange} className="w-full p-2.5 border border-gray-300 rounded-lg outline-none bg-white" placeholder="ระบุรุ่นอุปกรณ์ (ถ้ามี)" /></div>
+
+                        <div><label className="block text-sm font-medium text-gray-700 mb-1">หน่วยงาน <span className="text-red-500">*</span></label><select name="department" value={formData.department} onChange={handleChange} required className="w-full p-2.5 border border-gray-300 rounded-lg outline-none bg-white"><option value="">-- เลือกหน่วยงาน --</option>{departments.map(d => <option key={d.dep_Id} value={d.dep_name}>{d.dep_name}</option>)}</select></div>
+                        
+                        <div><label className="block text-sm font-medium text-gray-700 mb-1">จุดติดตั้ง / สถานที่ (Location)</label><input type="text" name="Location" value={formData.Location || ''} onChange={handleChange} className="w-full p-2.5 border border-gray-300 rounded-lg outline-none bg-white" placeholder="เช่น ห้องตรวจ 1, เคาน์เตอร์พยาบาล" /></div>
+
+                        <div><label className="block text-sm font-medium text-gray-700 mb-1">สถานะ <span className="text-red-500">*</span></label><select name="Status" value={formData.Status} onChange={handleChange} className="w-full p-2.5 border border-gray-300 rounded-lg outline-none bg-white"><option value="พร้อมใช้งาน">พร้อมใช้งาน</option><option value="ส่งซ่อม">ส่งซ่อม</option><option value="แทงชำรุด">แทงชำรุด</option></select></div>
+                        
+                        <div><label className="block text-sm font-medium text-gray-700 mb-1">วันที่ลงทะเบียน <span className="text-red-500">*</span></label><input type="date" name="Date" value={formData.Date} onChange={handleChange} required className="w-full p-2.5 border border-gray-300 rounded-lg outline-none" /></div>
+
+                        {/* Image Upload Section */}
+                        <div className="md:col-span-2 mt-4 p-5 bg-slate-50 border border-slate-200 rounded-xl flex flex-col sm:flex-row gap-6 items-start">
+                            <div className="flex-1 w-full">
+                                <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center gap-2"><Camera size={16}/> ภาพถ่ายอุปกรณ์</label>
+                                <input type="file" accept="image/*" capture="environment" onChange={handleImageChange} className="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 outline-none" />
+                                <p className="text-xs text-gray-400 mt-2">รองรับการถ่ายรูปจากมือถือ หรืออัปโหลดไฟล์ ระบบจะย่อขนาดให้อัตโนมัติและเก็บบนคลาวด์</p>
+                                {isUploading && <p className="text-sm font-bold text-orange-500 mt-2 flex items-center"><Loader2 size={14} className="animate-spin mr-1"/> กำลังอัปโหลด...</p>}
+                                {!isUploading && formData.Images && <p className="text-sm font-bold text-emerald-600 mt-2 flex items-center"><CheckCircle size={14} className="mr-1"/> รูปภาพพร้อมบันทึก</p>}
+                            </div>
+                            {(imagePreview || formData.Images) && (
+                                <div className="w-32 h-32 rounded-lg border border-gray-300 overflow-hidden shadow-sm flex-shrink-0 bg-white">
+                                    <img src={imagePreview || formData.Images} alt="Preview" className="w-full h-full object-cover" />
+                                </div>
+                            )}
+                        </div>
+
+                    </div>
+                    </div>
+
+                    {formData.Type && (
+                    <div className="animate-in fade-in duration-300">
+                        <h3 className="text-lg font-bold text-gray-800 mt-8 mb-4 border-b pb-2 flex items-center"><Save className="mr-2" size={20}/> รายละเอียดทางเทคนิค (ถ้ามี)</h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 bg-slate-50 p-4 md:p-6 rounded-xl border border-slate-100">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">แบรนด์ / ยี่ห้อ <span className="text-red-500">*</span></label>
+                            <input list="brand-options" name="Brand" value={formData.Brand} onChange={handleChange} required className="w-full p-2.5 border border-gray-300 rounded-lg outline-none bg-white" placeholder="เลือกหรือพิมพ์ชื่อแบรนด์" />
+                            <datalist id="brand-options">{defaultBrands.map(b => <option key={b} value={b} />)}</datalist>
+                        </div>
+
+                        {isComputerGroup && (
+                            <>
+                            <div><label className="block text-sm font-medium text-gray-700 mb-1">ชื่อเครื่อง (Computer Name)</label><input type="text" name="Computer_Name" value={formData.Computer_Name} onChange={handleChange} className="w-full p-2.5 border border-gray-300 rounded-lg outline-none" placeholder="เช่น IT-PC-01" /></div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">ซีพียู (CPU)</label>
+                                <input list="cpu-options" name="CPU" value={formData.CPU} onChange={handleChange} className="w-full p-2.5 border border-gray-300 rounded-lg outline-none bg-white" placeholder="เลือกหรือพิมพ์ CPU" />
+                                <datalist id="cpu-options">{defaultCPUs.map(c => <option key={c} value={c} />)}</datalist>
+                            </div>
+                            <div><label className="block text-sm font-medium text-gray-700 mb-1">หน่วยความจำ (RAM) - GB</label><input type="number" name="RAM" value={formData.RAM} onChange={handleChange} className="w-full p-2.5 border border-gray-300 rounded-lg" placeholder="เช่น 8, 16" /></div>
+                            <div className="md:col-span-2">
+                                <label className="block text-sm font-medium text-gray-700 mb-1">ระบบปฏิบัติการ (OS)</label>
+                                <input list="os-options" name="OS" value={formData.OS} onChange={handleChange} className="w-full p-2.5 border border-gray-300 rounded-lg outline-none bg-white" placeholder="เลือกหรือพิมพ์ OS" />
+                                <datalist id="os-options">{defaultOS.map(o => <option key={o} value={o} />)}</datalist>
+                            </div>
+                            <div className="md:col-span-2 mt-2">
+                                <label className="block text-sm font-medium text-gray-700 mb-2">พื้นที่จัดเก็บข้อมูล (Storage)</label>
+                                <div className="space-y-2">
+                                {formData.Storage.map((st, index) => (
+                                    <div key={index} className="flex space-x-2 items-center">
+                                    <select value={st.type} onChange={(e) => handleStorageChange(index, 'type', e.target.value)} className="w-1/3 p-2.5 border border-gray-300 rounded-lg bg-white"><option value="SSD">SSD</option><option value="HDD">HDD</option></select>
+                                    <input type="number" value={st.capacity} onChange={(e) => handleStorageChange(index, 'capacity', e.target.value)} placeholder="ความจุ (GB)" className="flex-1 p-2.5 border border-gray-300 rounded-lg" />
+                                    {index > 0 && (<button type="button" onClick={() => removeStorage(index)} className="p-2.5 text-red-500 hover:bg-red-50 rounded-lg"><Trash2 size={20}/></button>)}
+                                    </div>
+                                ))}
+                                </div>
+                                <button type="button" onClick={addStorage} className="text-sm text-blue-600 font-medium mt-2 flex items-center"><PlusCircle size={16} className="mr-1"/> เพิ่ม Storage</button>
+                            </div>
+                            </>
+                        )}
+
+                        {isNetworkGroup && (<div><label className="block text-sm font-medium text-gray-700 mb-1">จำนวน Port</label><input type="number" name="Port" value={formData.Port} onChange={handleChange} className="w-full p-2.5 border border-gray-300 rounded-lg" placeholder="เช่น 8, 16, 24" /></div>)}
+                        </div>
+                    </div>
+                    )}
+
+                    <div className="pt-6 mt-4 border-t flex justify-end">
+                        <button type="submit" disabled={isUploading} className="w-full md:w-auto bg-blue-600 text-white px-8 py-3 rounded-xl font-medium hover:bg-blue-700 shadow-md flex items-center justify-center disabled:opacity-50">
+                            <Save className="w-5 h-5 mr-2" /> 
+                            {initialData ? "อัปเดตข้อมูล" : "บันทึกข้อมูล"}
+                        </button>
+                    </div>
+                </form>
+                </div>
+            );
+        };
+
+        const EquipmentList = ({ equipments, onEdit, onDelete, onShowQR, onPrintSticker, departments, types, onViewDetail }) => {
+            const [filterDept, setFilterDept] = useState('');
+            const [filterType, setFilterType] = useState('');
+            const [filterStatus, setFilterStatus] = useState('');
+
+            const filteredData = equipments.filter(e => {
+                return (filterDept === '' || e.department === filterDept) && (filterType === '' || e.Type === filterType) && (filterStatus === '' || e.Status === filterStatus);
+            });
+
+            const getStatusBadge = (status) => {
+                switch(status) {
+                case 'พร้อมใช้งาน': return <span className="px-2.5 py-1 bg-green-100 text-green-700 rounded-full text-[10px] font-bold flex items-center w-max"><CheckCircle size={12} className="mr-1"/> พร้อมใช้งาน</span>;
+                case 'ส่งซ่อม': return <span className="px-2.5 py-1 bg-orange-100 text-orange-700 rounded-full text-[10px] font-bold flex items-center w-max"><Wrench size={12} className="mr-1"/> ส่งซ่อม</span>;
+                case 'แทงชำรุด': return <span className="px-2.5 py-1 bg-red-100 text-red-700 rounded-full text-[10px] font-bold flex items-center w-max"><XCircle size={12} className="mr-1"/> แทงชำรุด</span>;
+                default: return <span className="px-2.5 py-1 bg-gray-100 text-gray-700 rounded-full text-[10px] font-bold">{status}</span>;
+                }
+            };
+
+            return (
+                <div>
+                <div className="flex flex-col md:flex-row space-y-3 md:space-y-0 md:space-x-4 mb-6 bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    <div className="flex items-center text-gray-600 font-medium mr-2"><Filter size={18} className="mr-2"/> กรองข้อมูล:</div>
+                    <select value={filterDept} onChange={e => setFilterDept(e.target.value)} className="p-2 border border-gray-300 rounded-lg text-sm bg-white outline-none"><option value="">ทุกหน่วยงาน</option>{departments.map(d => <option key={d.dep_Id} value={d.dep_name}>{d.dep_name}</option>)}</select>
+                    <select value={filterType} onChange={e => setFilterType(e.target.value)} className="p-2 border border-gray-300 rounded-lg text-sm bg-white outline-none"><option value="">ทุกชนิดอุปกรณ์</option>{types.map(t => <option key={t.Type_id} value={t.Type_name}>{t.Type_name}</option>)}</select>
+                    <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)} className="p-2 border border-gray-300 rounded-lg text-sm bg-white outline-none"><option value="">ทุกสถานะ</option><option value="พร้อมใช้งาน">พร้อมใช้งาน</option><option value="ส่งซ่อม">ส่งซ่อม</option><option value="แทงชำรุด">แทงชำรุด</option></select>
+                </div>
+
+                <div className="overflow-x-auto rounded-xl border border-gray-200">
+                    <table className="w-full text-left border-collapse min-w-[800px]">
+                    <thead className="bg-gray-50 text-gray-600 text-xs uppercase tracking-wider border-b border-gray-200">
+                        <tr><th className="p-4 font-semibold w-16">รูป</th><th className="p-4 font-semibold">รหัสระบบ</th><th className="p-4 font-semibold">ชื่อ / ชนิด / เลขรพ.</th><th className="p-4 font-semibold">หน่วยงาน (สถานที่)</th><th className="p-4 font-semibold">สถานะ</th><th className="p-4 font-semibold text-center">จัดการ</th></tr>
+                    </thead>
+                    <tbody className="text-sm">
+                        {filteredData.length === 0 ? (<tr><td colSpan="6" className="p-12 text-center text-gray-500 bg-white">ยังไม่มีข้อมูลในระบบ</td></tr>) : filteredData.slice().reverse().map(eq => (
+                        <tr key={eq.Id} onClick={() => onViewDetail(eq)} className="hover:bg-blue-50/50 border-b border-gray-100 bg-white transition cursor-pointer group">
+                            <td className="p-4">
+                                {eq.Images ? (
+                                    <div className="w-12 h-12 rounded-lg border overflow-hidden shadow-sm"><img src={eq.Images} alt="eq" className="w-full h-full object-cover" /></div>
+                                ) : (
+                                    <div className="w-12 h-12 rounded-lg bg-gray-100 border border-dashed border-gray-300 flex items-center justify-center text-gray-400"><ImageIcon size={20} /></div>
+                                )}
+                            </td>
+                            <td className="p-4 font-bold text-blue-600 font-mono group-hover:underline">{eq.Id}</td>
+                            <td className="p-4">
+                                <div className="font-bold text-gray-800">{eq.name || '-'}</div>
+                                <div className="text-xs text-gray-500 mt-1">{eq.Type} • {eq.Id_equipment}</div>
+                            </td>
+                            <td className="p-4">
+                                <div className="text-gray-700 font-medium">{eq.department}</div>
+                                <div className="text-xs text-gray-400 mt-1">{eq.Location || '-'}</div>
+                            </td>
+                            <td className="p-4">{getStatusBadge(eq.Status)}</td>
+                            <td className="p-4 text-right" onClick={(e) => e.stopPropagation()}>
+                            <div className="flex justify-end space-x-2">
+                                <button onClick={() => onEdit(eq)} className="p-2 bg-yellow-50 text-yellow-600 rounded-lg hover:bg-yellow-100 shadow-sm" title="แก้ไขข้อมูล"><Edit size={16}/></button>
+                                <button onClick={() => onShowQR(eq)} className="p-2 bg-pink-50 text-pink-600 rounded-lg hover:bg-pink-100 shadow-sm" title="ดู QR Code"><QrCode size={16}/></button>
+                                <button onClick={() => onPrintSticker(eq)} className="p-2 bg-indigo-50 text-indigo-600 rounded-lg hover:bg-indigo-100 shadow-sm" title="พิมพ์สติกเกอร์"><Printer size={16}/></button>
+                                <button onClick={() => onDelete(eq.Id)} className="p-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 shadow-sm" title="ลบข้อมูล"><Trash2 size={16}/></button>
+                            </div>
+                            </td>
+                        </tr>
+                        ))}
+                    </tbody>
+                    </table>
+                </div>
+                </div>
+            );
+        };
+
+        const SoftwareManager = ({ softwares, setSoftwares, equipments, apiCall, notify, prefillAsset, setPrefillAsset }) => {
+            const [view, setView] = useState('list');
+            const [editingItem, setEditingItem] = useState(null);
+
+            useEffect(() => {
+                if(prefillAsset) {
+                    const existing = softwares.find(sw => sw.Computer_Name === prefillAsset);
+                    if(existing) {
+                        setEditingItem(existing);
+                    } else {
+                        setEditingItem({ id: generate5DigitId(softwares, 'id'), Computer_Name: prefillAsset, programs: [], customProgram: '' });
+                    }
+                    setView('form');
+                    setPrefillAsset(null);
+                }
+            }, [prefillAsset, softwares, setPrefillAsset]);
+
+            const handleSave = async (data) => {
+                if (softwares.find(sw => sw.id === data.id)) {
+                    const success = await apiCall('Softwares', 'update', data);
+                    if (success) {
+                        setSoftwares(softwares.map(s => s.id === data.id ? data : s));
+                        notify("อัปเดตข้อมูลซอฟต์แวร์สำเร็จ");
+                        setView('list');
+                        setEditingItem(null);
+                    }
+                } else {
+                    const success = await apiCall('Softwares', 'append', data);
+                    if (success) {
+                        setSoftwares([...softwares, data]);
+                        notify("บันทึกข้อมูลซอฟต์แวร์สำเร็จ");
+                        setView('list');
+                        setEditingItem(null);
+                    }
+                }
+            };
+
+            const handleEdit = (item) => {
+                setEditingItem(item);
+                setView('form');
+            }
+
+            const handleDelete = async (id) => {
+                if(confirm('ยืนยันการลบข้อมูลนี้?')) {
+                    const success = await apiCall('Softwares', 'delete', { id: id });
+                    if (success) {
+                        setSoftwares(softwares.filter(s => s.id !== id));
+                        notify("ลบข้อมูลสำเร็จ");
+                    }
+                }
+            };
+
+            return (
+                <div className="space-y-4 animate-in fade-in duration-300">
+                    <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 mb-2">
+                        <h3 className="text-lg font-bold text-gray-800">
+                            {view === 'list' ? 'รายการซอฟต์แวร์ประจำเครื่อง' : (editingItem && editingItem.Computer_Name ? `จัดการซอฟต์แวร์: ${editingItem.Computer_Name}` : 'แบบฟอร์มลงทะเบียนซอฟต์แวร์')}
+                        </h3>
+                        {view === 'list' ? (
+                            <button onClick={() => { setEditingItem(null); setView('form'); }} className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-sm hover:bg-blue-700 flex items-center justify-center gap-2 transition">
+                                <PlusCircle size={16} /> ลงทะเบียนซอฟต์แวร์ใหม่
+                            </button>
+                        ) : (
+                            <button onClick={() => { setView('list'); setEditingItem(null); }} className="bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-lg text-sm font-bold shadow-sm hover:bg-gray-50 flex items-center justify-center gap-2 transition">
+                                <ArrowLeft size={16} /> กลับหน้ารายการ
+                            </button>
+                        )}
+                    </div>
+                    {view === 'list' ? (
+                        <SoftwareList softwares={softwares} onEdit={handleEdit} onDelete={handleDelete} />
+                    ) : (
+                        <SoftwareForm initialData={editingItem} equipments={equipments} onSave={handleSave} currentSoftwares={softwares} />
+                    )}
+                </div>
+            );
+        };
+
+        const SoftwareForm = ({ initialData, equipments, onSave, currentSoftwares }) => {
+            const pcList = equipments.filter(eq => ["ชุดเครื่องคอมพิวเตอร์", "คอมพิวเตอร์แม่ข่าย", "เครื่องคอมพิวเตอร์", "เครื่องคอมพิวเตอร์พกพา"].some(t=>eq.Type.includes(t)));
+            
+            const [formData, setFormData] = useState(initialData || { id: generate5DigitId(currentSoftwares, 'id'), Computer_Name: '', programs: [], customProgram: '' });
+
+            useEffect(() => {
+                if (initialData) setFormData(initialData);
+            }, [initialData]);
+
+            const handleCheck = (prog) => {
+                let newProgs = [...formData.programs];
+                if (newProgs.includes(prog)) newProgs = newProgs.filter(p => p !== prog); else newProgs.push(prog);
+                setFormData({ ...formData, programs: newProgs });
+            };
+
+            const addCustomProgram = () => {
+                if (formData.customProgram.trim() && !formData.programs.includes(formData.customProgram.trim())) {
+                    setFormData({ ...formData, programs: [...formData.programs, formData.customProgram.trim()], customProgram: '' });
+                }
+            };
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if(!formData.Computer_Name) return alert('กรุณาเลือกเครื่องคอมพิวเตอร์');
+                onSave({ id: formData.id, Computer_Name: formData.Computer_Name, programs: formData.programs });
+            };
+
+            return (
+                <div className="max-w-3xl bg-white p-4 md:p-8 rounded-2xl shadow-sm border border-gray-100">
+                <form onSubmit={handleSubmit} className="space-y-6">
+                    <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">เลือกเครื่องคอมพิวเตอร์ <span className="text-red-500">*</span></label>
+                    <select value={formData.Computer_Name} onChange={(e) => setFormData({...formData, Computer_Name: e.target.value})} className="w-full p-3 border border-gray-300 rounded-xl outline-none bg-white" required disabled={initialData && initialData.Computer_Name !== ''}>
+                        <option value="">-- เลือกจากฐานข้อมูลครุภัณฑ์ --</option>
+                        {pcList.map(pc => <option key={pc.Id} value={pc.Id}>{pc.Id} - {pc.name || pc.Type} ({pc.department})</option>)}
+                    </select>
+                    {pcList.length === 0 && <p className="text-sm text-red-500 mt-2 flex items-center"><XCircle size={14} className="mr-1"/> ไม่มีข้อมูลคอมพิวเตอร์ในระบบ กรุณาลงทะเบียนครุภัณฑ์ก่อน</p>}
+                    </div>
+
+                    <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-3">โปรแกรมหลัก (Checklist)</label>
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4 bg-slate-50 p-5 rounded-xl border border-slate-100">
+                        {defaultSoftware.map(prog => (
+                        <label key={prog} className="flex items-center space-x-3 cursor-pointer p-2 rounded-lg hover:bg-slate-100">
+                            <input type="checkbox" checked={formData.programs.includes(prog)} onChange={() => handleCheck(prog)} className="w-5 h-5 text-blue-600 rounded border-gray-300" />
+                            <span className="text-gray-700 font-medium">{prog}</span>
+                        </label>
+                        ))}
+                    </div>
+                    </div>
+
+                    <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">เพิ่มโปรแกรมอื่นๆ</label>
+                    <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
+                        <input type="text" value={formData.customProgram || ''} onChange={e => setFormData({...formData, customProgram: e.target.value})} onKeyDown={e => e.key === 'Enter' ? (e.preventDefault(), addCustomProgram()) : null} placeholder="พิมพ์ชื่อโปรแกรม..." className="flex-1 p-3 border border-gray-300 rounded-xl outline-none" />
+                        <button type="button" onClick={addCustomProgram} className="bg-slate-800 text-white px-6 py-3 rounded-xl hover:bg-slate-700 font-medium">เพิ่ม</button>
+                    </div>
+                    {formData.programs.filter(p => !defaultSoftware.includes(p)).length > 0 && (
+                        <div className="mt-4 flex flex-wrap gap-2">
+                        {formData.programs.filter(p => !defaultSoftware.includes(p)).map(prog => (
+                            <span key={prog} className="bg-blue-100 text-blue-800 px-4 py-1.5 rounded-full text-sm font-medium flex items-center">
+                            {prog} <button type="button" onClick={() => handleCheck(prog)} className="ml-2 text-blue-400 hover:text-red-500"><XCircle size={16}/></button>
+                            </span>
+                        ))}
+                        </div>
+                    )}
+                    </div>
+
+                    <div className="pt-6 mt-4 border-t flex justify-end">
+                    <button type="submit" className="w-full md:w-auto bg-blue-600 text-white px-8 py-3 rounded-xl font-medium hover:bg-blue-700 shadow-md flex items-center justify-center">
+                        <Save className="w-5 h-5 mr-2" /> 
+                        {initialData && initialData.Computer_Name ? "อัปเดตข้อมูลซอฟต์แวร์" : "บันทึกข้อมูลซอฟต์แวร์"}
+                    </button>
+                    </div>
+                </form>
+                </div>
+            );
+        };
+
+        const SoftwareList = ({ softwares, onEdit, onDelete }) => {
+            const [searchTerm, setSearchTerm] = useState('');
+            
+            const filteredSoftwares = softwares.filter(sw => 
+                sw.Computer_Name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                (Array.isArray(sw.programs) && sw.programs.some(p => p.toLowerCase().includes(searchTerm.toLowerCase())))
+            );
+
+            // นับจำนวนโปรแกรมจากรายการที่ค้นพบ
+            const programCounts = filteredSoftwares.reduce((acc, sw) => {
+                if (Array.isArray(sw.programs)) {
+                    sw.programs.forEach(p => {
+                        acc[p] = (acc[p] || 0) + 1;
+                    });
+                }
+                return acc;
+            }, {});
+
+            // เรียงลำดับจากมากไปน้อย
+            const sortedCounts = Object.entries(programCounts).sort((a, b) => b[1] - a[1]);
+
+            return (
+                <div className="space-y-4">
+                    {/* ส่วนสรุปตัวนับ */}
+                    {sortedCounts.length > 0 && (
+                        <div className="bg-white p-5 rounded-2xl shadow-sm border border-blue-100 animate-in fade-in">
+                            <h4 className="text-sm font-bold text-gray-700 mb-3 flex items-center"><AppWindow size={16} className="mr-2 text-blue-500"/> สรุปจำนวนเครื่องที่มีซอฟต์แวร์ {searchTerm ? '(จากผลการค้นหา)' : '(ทั้งหมด)'}</h4>
+                            <div className="flex flex-wrap gap-2">
+                                {sortedCounts.map(([prog, count]) => (
+                                    <div key={prog} className="bg-blue-50 border border-blue-200 text-blue-800 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 shadow-sm">
+                                        <span>{prog}</span>
+                                        <span className="bg-white text-blue-600 px-2.5 py-0.5 rounded-lg shadow-sm border border-blue-100">{count} เครื่อง</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                        <div className="mb-5">
+                            <div className="relative">
+                                <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
+                                <input 
+                                    type="text" 
+                                    placeholder="ค้นหาตามรหัสเครื่อง หรือ ชื่อโปรแกรม (เช่น LINE, Word)..." 
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                    className="w-full pl-11 pr-4 py-3 border border-gray-300 rounded-xl outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50 transition"
+                                />
+                            </div>
+                        </div>
+                        <div className="overflow-x-auto rounded-xl border border-gray-200">
+                            <table className="w-full text-left border-collapse min-w-[600px]">
+                            <thead className="bg-gray-50 text-gray-600 text-xs uppercase tracking-wider border-b border-gray-200">
+                                <tr><th className="p-4 font-semibold">รหัสอ้างอิงระบบเครื่อง</th><th className="p-4 font-semibold">รายการโปรแกรมที่ติดตั้ง</th><th className="p-4 font-semibold text-center w-24">จัดการ</th></tr>
+                            </thead>
+                            <tbody className="text-sm">
+                                {filteredSoftwares.length === 0 ? (<tr><td colSpan="3" className="p-12 text-center text-gray-500 bg-white font-medium">ไม่พบข้อมูลที่ค้นหา</td></tr>) : filteredSoftwares.map(sw => (
+                                <tr key={sw.id} className="border-b border-gray-100 hover:bg-blue-50/50 bg-white transition">
+                                    <td className="p-4 font-bold text-blue-700 text-base">{sw.Computer_Name}</td>
+                                    <td className="p-4"><div className="flex flex-wrap gap-2">{Array.isArray(sw.programs) && sw.programs.map((p, idx) => (<span key={idx} className="bg-white text-slate-700 px-3 py-1 rounded-lg text-xs font-semibold border border-slate-200 shadow-sm">{p}</span>))}</div></td>
+                                    <td className="p-4 flex justify-center space-x-2">
+                                        <button onClick={() => onEdit(sw)} className="p-2 bg-yellow-50 text-yellow-600 rounded-lg hover:bg-yellow-100 shadow-sm" title="แก้ไข"><Edit size={18}/></button>
+                                        <button onClick={() => onDelete(sw.id)} className="p-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 shadow-sm"><Trash2 size={18}/></button>
+                                    </td>
+                                </tr>
+                                ))}
+                            </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const SettingsView = ({ departments, setDepartments, types, setTypes, staffList, setStaffList, apiCall, notify }) => {
+            const [newDept, setNewDept] = useState('');
+            const [newType, setNewType] = useState('');
+            const [newStaff, setNewStaff] = useState({ name: '', role: '' });
+            
+            const addDept = async (e) => {
+                e.preventDefault();
+                if(newDept.trim()) {
+                    const newData = { dep_Id: generate5DigitId(departments, 'dep_Id'), dep_name: newDept.trim() };
+                    const success = await apiCall('Departments', 'append', newData);
+                    if(success) { setDepartments([...departments, newData]); setNewDept(''); notify("เพิ่มหน่วยงานสำเร็จ"); }
+                }
+            };
+
+            const removeDept = async (id) => {
+                if(confirm('ลบหน่วยงานนี้?')) {
+                    const success = await apiCall('Departments', 'delete', { dep_Id: id });
+                    if(success) { setDepartments(departments.filter(d => d.dep_Id !== id)); notify("ลบข้อมูลสำเร็จ"); }
+                }
+            };
+
+            const addType = async (e) => {
+                e.preventDefault();
+                if(newType.trim()) {
+                    const newData = { Type_id: generate5DigitId(types, 'Type_id'), Type_name: newType.trim() };
+                    const success = await apiCall('Types', 'append', newData);
+                    if(success) { setTypes([...types, newData]); setNewType(''); notify("เพิ่มชนิดอุปกรณ์สำเร็จ"); }
+                }
+            };
+
+            const removeType = async (id) => {
+                if(confirm('ลบชนิดอุปกรณ์นี้?')) {
+                    const success = await apiCall('Types', 'delete', { Type_id: id });
+                    if(success) { setTypes(types.filter(t => t.Type_id !== id)); notify("ลบข้อมูลสำเร็จ"); }
+                }
+            };
+
+            const addStaff = async (e) => {
+                e.preventDefault();
+                if(newStaff.name.trim() && newStaff.role.trim()) {
+                    const color = colorPalette[Math.floor(Math.random() * colorPalette.length)];
+                    const newData = { 
+                        Staff_ID: generate5DigitId(staffList, 'Staff_ID'), 
+                        Name: newStaff.name.trim(), 
+                        Role: newStaff.role.trim(), 
+                        Avatar_Color: color 
+                    };
+                    const success = await apiCall('Staff', 'append', newData);
+                    if(success) { setStaffList([...staffList, newData]); setNewStaff({name:'', role:''}); notify("เพิ่มพนักงานไอทีสำเร็จ"); }
+                }
+            };
+
+            const removeStaff = async (id) => {
+                if(confirm('ลบรายชื่อพนักงานนี้?')) {
+                    const success = await apiCall('Staff', 'delete', { Staff_ID: id });
+                    if(success) { setStaffList(staffList.filter(s => s.Staff_ID !== id)); notify("ลบข้อมูลสำเร็จ"); }
+                }
+            };
+
+            return (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col h-[400px]">
+                    <h3 className="text-lg font-bold mb-4 flex items-center text-gray-800"><Search className="mr-2 text-blue-500" size={20}/> ตั้งค่าหน่วยงาน (Departments)</h3>
+                    <form onSubmit={addDept} className="flex space-x-2 mb-4">
+                    <input type="text" value={newDept} onChange={e => setNewDept(e.target.value)} placeholder="เพิ่มชื่อหน่วยงานใหม่..." className="flex-1 p-2.5 border border-gray-300 rounded-xl outline-none" required />
+                    <button type="submit" className="bg-blue-600 text-white px-4 py-2.5 rounded-xl hover:bg-blue-700"><PlusCircle size={20}/></button>
+                    </form>
+                    <div className="border border-gray-200 rounded-xl flex-1 overflow-y-auto bg-slate-50">
+                    <table className="w-full text-left text-sm">
+                        <thead className="bg-white sticky top-0 shadow-sm"><tr><th className="p-3 border-b text-gray-500 font-semibold">รหัส</th><th className="p-3 border-b text-gray-500 font-semibold">ชื่อหน่วยงาน</th><th className="p-3 border-b w-12"></th></tr></thead>
+                        <tbody>
+                        {departments.length === 0 && <tr><td colSpan="3" className="p-4 text-center text-gray-500">ไม่มีข้อมูล</td></tr>}
+                        {departments.map(d => (
+                            <tr key={d.dep_Id} className="border-b last:border-0 hover:bg-blue-50/50 bg-white"><td className="p-3 text-gray-400 font-mono text-xs">{d.dep_Id}</td><td className="p-3 font-medium text-gray-700">{d.dep_name}</td><td className="p-3 text-right"><button onClick={() => removeDept(d.dep_Id)} className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg"><Trash2 size={16}/></button></td></tr>
+                        ))}
+                        </tbody>
+                    </table>
+                    </div>
+                </div>
+
+                <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col h-[400px]">
+                    <h3 className="text-lg font-bold mb-4 flex items-center text-gray-800"><Monitor className="mr-2 text-blue-500" size={20}/> ชนิดอุปกรณ์ (Types)</h3>
+                    <form onSubmit={addType} className="flex space-x-2 mb-4">
+                    <input type="text" value={newType} onChange={e => setNewType(e.target.value)} placeholder="เพิ่มชนิดอุปกรณ์ใหม่..." className="flex-1 p-2.5 border border-gray-300 rounded-xl outline-none" required />
+                    <button type="submit" className="bg-blue-600 text-white px-4 py-2.5 rounded-xl hover:bg-blue-700"><PlusCircle size={20}/></button>
+                    </form>
+                    <div className="border border-gray-200 rounded-xl flex-1 overflow-y-auto bg-slate-50">
+                    <table className="w-full text-left text-sm">
+                        <thead className="bg-white sticky top-0 shadow-sm"><tr><th className="p-3 border-b text-gray-500 font-semibold">รหัส</th><th className="p-3 border-b text-gray-500 font-semibold">ชนิดอุปกรณ์</th><th className="p-3 border-b w-12"></th></tr></thead>
+                        <tbody>
+                        {types.length === 0 && <tr><td colSpan="3" className="p-4 text-center text-gray-500">ไม่มีข้อมูล</td></tr>}
+                        {types.map(t => (
+                            <tr key={t.Type_id} className="border-b last:border-0 hover:bg-blue-50/50 bg-white"><td className="p-3 text-gray-400 font-mono text-xs">{t.Type_id}</td><td className="p-3 font-medium text-gray-700">{t.Type_name}</td><td className="p-3 text-right"><button onClick={() => removeType(t.Type_id)} className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg"><Trash2 size={16}/></button></td></tr>
+                        ))}
+                        </tbody>
+                    </table>
+                    </div>
+                </div>
+
+                <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col h-[400px] md:col-span-2">
+                    <h3 className="text-lg font-bold mb-4 flex items-center text-gray-800"><Users className="mr-2 text-indigo-500" size={20}/> จัดการรายชื่อพนักงาน IT (Staff)</h3>
+                    <form onSubmit={addStaff} className="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-2 mb-4">
+                        <input type="text" value={newStaff.name} onChange={e => setNewStaff({...newStaff, name: e.target.value})} placeholder="ชื่อ-สกุล (เช่น ศราวุฒิ)..." className="flex-1 p-2.5 border border-gray-300 rounded-xl outline-none" required />
+                        <input type="text" value={newStaff.role} onChange={e => setNewStaff({...newStaff, role: e.target.value})} placeholder="หน้าที่ (เช่น Network/HW)..." className="flex-1 p-2.5 border border-gray-300 rounded-xl outline-none" required />
+                        <button type="submit" className="bg-indigo-600 text-white px-6 py-2.5 rounded-xl hover:bg-indigo-700 flex items-center justify-center shrink-0"><PlusCircle size={20} className="mr-2"/> เพิ่มพนักงาน</button>
+                    </form>
+                    <div className="border border-gray-200 rounded-xl flex-1 overflow-y-auto bg-slate-50">
+                    <table className="w-full text-left text-sm min-w-[500px]">
+                        <thead className="bg-white sticky top-0 shadow-sm"><tr><th className="p-3 border-b text-gray-500 font-semibold">รหัสพนักงาน</th><th className="p-3 border-b text-gray-500 font-semibold">ชื่อ-สกุล</th><th className="p-3 border-b text-gray-500 font-semibold">ตำแหน่ง / หน้าที่</th><th className="p-3 border-b w-12"></th></tr></thead>
+                        <tbody>
+                        {staffList.length === 0 && <tr><td colSpan="4" className="p-4 text-center text-gray-500">ไม่มีข้อมูลพนักงาน (โปรดเพิ่มข้อมูล)</td></tr>}
+                        {staffList.map(s => (
+                            <tr key={s.Staff_ID} className="border-b last:border-0 hover:bg-indigo-50/50 bg-white">
+                                <td className="p-3 text-gray-400 font-mono text-xs">{s.Staff_ID}</td>
+                                <td className="p-3 font-medium text-gray-700 flex items-center gap-2">
+                                    <div className={`w-6 h-6 rounded-full text-white flex items-center justify-center text-[10px] shrink-0 ${s.Avatar_Color || 'bg-slate-500'}`}>{s.Name.charAt(0)}</div>
+                                    {s.Name}
+                                </td>
+                                <td className="p-3 text-gray-600">{s.Role}</td>
+                                <td className="p-3 text-right"><button onClick={() => removeStaff(s.Staff_ID)} className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg"><Trash2 size={16}/></button></td>
+                            </tr>
+                        ))}
+                        </tbody>
+                    </table>
+                    </div>
+                </div>
+
+                </div>
+            );
+        };
+
+        function RepairForm({ notify, apiCall, tickets, setTickets, departments, equipments = [], prefillAsset, setPrefillAsset }) {
+            const [description, setDescription] = useState('');
+            const [aiAdviceModal, setAiAdviceModal] = useState({ isOpen: false, text: '', isError: false });
+            const [aiAdviceInlineError, setAiAdviceInlineError] = useState(null);
+            const [isAnalyzingAdvice, setIsAnalyzingAdvice] = useState(false);
+
+            const [urgency, setUrgency] = useState("ทั่วไป");
+            const [urgencyReason, setUrgencyReason] = useState("");
+            const [isAnalyzingUrgency, setIsAnalyzingUrgency] = useState(false);
+            
+            const [selectedDevice, setSelectedDevice] = useState('Hardware');
+            const [assetId, setAssetId] = useState('');
+            const [filteredEqs, setFilteredEqs] = useState([]);
+            const [showEqSuggestions, setShowEqSuggestions] = useState(false);
+            const [showScanner, setShowScanner] = useState(false);
+
+            useEffect(() => {
+                if(prefillAsset) {
+                    setAssetId(prefillAsset);
+                    setPrefillAsset(null); 
+                }
+            }, [prefillAsset, setPrefillAsset]);
+
+            const handleAssetIdChange = (e) => {
+                const val = e.target.value;
+                setAssetId(val);
+                if (val.trim() === '') {
+                    setShowEqSuggestions(false);
+                } else {
+                    const matches = equipments.filter(eq => 
+                        (eq.Id_equipment && eq.Id_equipment.toLowerCase().includes(val.toLowerCase())) ||
+                        (eq.name && eq.name.toLowerCase().includes(val.toLowerCase())) ||
+                        (eq.Id && eq.Id.toLowerCase().includes(val.toLowerCase()))
+                    ).slice(0, 5); 
+                    setFilteredEqs(matches);
+                    setShowEqSuggestions(true);
+                }
+            };
+
+            const selectEquipment = (eq) => {
+                setAssetId(eq.Id_equipment || eq.Id);
+                setShowEqSuggestions(false);
+            };
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                const form = e.target;
+                const ticketData = {
+                    Ticket_ID: generateTicketId(tickets),
+                    Type: "แจ้งซ่อม",
+                    Requester: form.requester.value,
+                    Department: form.department.value,
+                    Asset_ID: assetId || "-",
+                    Device_Type: selectedDevice,
+                    Description: description,
+                    Urgency: urgency,
+                    Status: "Pending",
+                    Assignee: "-",
+                    Device_Status: "-",
+                    Repair: "-",
+                    Reason: "-",
+                    Buy: "[]",
+                    Cost: 0,
+                    Estimate: "-",
+                    Created_At: new Date().toLocaleString('th-TH'),
+                    Finished_At: "-"
+                };
+
+                const success = await apiCall('Tickets', 'append', ticketData);
+                if(success) {
+                    setTickets([...tickets, ticketData]);
+                    notify(`ส่งเรื่องแจ้งซ่อมสำเร็จ (Ticket ID: ${ticketData.Ticket_ID})`);
+                    form.reset();
+                    setDescription('');
+                    setAssetId('');
+                    setUrgency('ทั่วไป');
+                    setUrgencyReason('');
+                }
+            };
+
+            const handleScanQR = (scannedText) => {
+                setAssetId(scannedText);
+                setShowScanner(false);
+                setShowEqSuggestions(false);
+            };
+
+            const handleGetAdvice = async () => {
+                if (!description.trim()) return alert("กรุณาระบุรายละเอียดปัญหาก่อนขอคำแนะนำ");
+                setIsAnalyzingAdvice(true); 
+                setAiAdviceInlineError(null);
+                
+                try {
+                    const response = await apiCall('Tickets', 'getAIAdvice', {
+                        description: description,
+                        deviceType: selectedDevice
+                    });
+                    
+                    if (response && response.text) {
+                        if(response.text.includes("ขัดข้อง") || response.text.includes("กำลังปรับปรุง") || response.text.includes("Error")) {
+                            setAiAdviceInlineError(response.text);
+                        } else {
+                            setAiAdviceModal({ isOpen: true, text: response.text, isError: false });
+                        }
+                    } else {
+                        setAiAdviceInlineError("ไม่สามารถเชื่อมต่อ AI ได้ในขณะนี้ แนะนำให้กดส่งเรื่องแจ้งซ่อมเพื่อให้ช่างตรวจสอบครับ");
+                    }
+                } catch (error) {
+                    setAiAdviceInlineError("ระบบ AI เกิดข้อผิดพลาดในการเชื่อมต่อ แนะนำให้ส่งเรื่องแจ้งซ่อมได้เลยครับ");
+                } finally {
+                    setIsAnalyzingAdvice(false);
+                }
+            };
+
+            const handleGetUrgencyAI = async () => {
+                if (!description.trim()) return alert("กรุณาระบุรายละเอียดปัญหาก่อนให้ AI ประเมินความเร่งด่วน");
+                setIsAnalyzingUrgency(true);
+                setUrgencyReason("");
+                
+                try {
+                    const response = await apiCall('Tickets', 'getAIUrgency', { description: description });
+                    
+                    if (response && response.data && response.status === 'success') {
+                        let level = response.data.level;
+                        if(level.includes("วิกฤต")) setUrgency("วิกฤต");
+                        else if(level.includes("เร่งด่วน")) setUrgency("เร่งด่วน");
+                        else setUrgency("ทั่วไป");
+
+                        setUrgencyReason(response.data.reason);
+                    } else {
+                        setUrgencyReason("AI ไม่สามารถประเมินได้ในขณะนี้ กรุณาเลือกด้วยตนเอง");
+                    }
+                } catch (error) {
+                    setUrgencyReason("เกิดข้อผิดพลาดในการเชื่อมต่อ AI");
+                } finally {
+                    setIsAnalyzingUrgency(false);
+                }
+            };
+
+            return (
+                <div className="max-w-3xl bg-white p-4 md:p-8 rounded-2xl shadow-sm border border-slate-200 overflow-hidden animate-in fade-in duration-300">
+                <div className="bg-blue-600 px-4 md:px-8 py-5 text-white flex items-center gap-3 -mx-4 -mt-4 md:-mx-8 md:-mt-8 mb-6"><Wrench className="w-6 h-6 text-blue-200" /><h2 className="text-xl font-bold">แจ้งปัญหา / ส่งซ่อม IT</h2></div>
+                <form onSubmit={handleSubmit} className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-1.5"><label className="text-sm font-bold text-slate-700">ชื่อผู้แจ้ง <span className="text-red-500">*</span></label><input type="text" name="requester" className="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-blue-500" required /></div>
+                    <div className="space-y-1.5">
+                        <label className="text-sm font-bold text-slate-700">หน่วยงาน <span className="text-red-500">*</span></label>
+                        <select name="department" className="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm outline-none bg-white" required>
+                            <option value="">-- เลือกหน่วยงาน --</option>
+                            {departments.map(d => <option key={d.dep_Id} value={d.dep_name}>{d.dep_name}</option>)}
+                        </select>
+                    </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                        <label className="text-sm font-bold text-slate-700">รหัสระบบครุภัณฑ์ (Asset ID)</label>
+                        <div className="flex gap-2 relative">
+                            <div className="relative flex-1">
+                                <input type="text" name="asset_id" value={assetId} onChange={handleAssetIdChange} onFocus={() => {if(assetId) setShowEqSuggestions(true)}} onBlur={() => setTimeout(() => setShowEqSuggestions(false), 200)} className="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm outline-none font-mono text-blue-700 focus:border-blue-500" placeholder="ระบุเลขระบบ (COM-0001) หรือสแกน QR" />
+                                {showEqSuggestions && filteredEqs.length > 0 && (
+                                    <div className="absolute z-10 w-full bg-white border border-slate-200 shadow-lg rounded-xl mt-1 max-h-48 overflow-y-auto">
+                                        {filteredEqs.map(eq => (
+                                            <div key={eq.Id} className="p-3 hover:bg-blue-50 cursor-pointer text-sm border-b last:border-0 transition" onClick={() => selectEquipment(eq)}>
+                                                <div className="font-bold text-blue-700">{eq.Id_equipment || eq.Id}</div>
+                                                <div className="text-xs text-slate-500">{eq.name || eq.Type} - {eq.department}</div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                            <button type="button" onClick={() => setShowScanner(true)} className="bg-slate-50 p-2.5 rounded-xl border border-slate-300 text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition shrink-0" title="สแกน QR Code">
+                                <QrCode size={22} />
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="space-y-2">
+                    <label className="text-sm font-bold text-slate-700">ประเภทอุปกรณ์ <span className="text-red-500">*</span></label>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        {[{ id: 'Hardware', icon: <Monitor size={20}/>, label: 'คอมพิวเตอร์ / จอ' }, { id: 'Software', icon: <AppWindow size={20}/>, label: 'โปรแกรม / ระบบ' }, { id: 'Printer', icon: <Printer size={20}/>, label: 'ปริ้นเตอร์' }, { id: 'Network', icon: <Wifi size={20}/>, label: 'อินเทอร์เน็ต / เครือข่าย' }].map((item) => (
+                        <label key={item.id} className={`border-2 rounded-xl p-3 flex flex-col items-center justify-center gap-2 cursor-pointer transition-all ${selectedDevice === item.id ? 'bg-blue-50 border-blue-500 text-blue-700 shadow-sm' : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'}`} onClick={() => setSelectedDevice(item.id)}>
+                            <div className={selectedDevice === item.id ? 'text-blue-600' : 'text-slate-400'}>{item.icon}</div><span className="text-xs font-bold text-center">{item.label}</span>
+                        </label>
+                        ))}
+                    </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                        <label className="text-sm font-bold text-slate-700">รายละเอียดปัญหา <span className="text-red-500">*</span></label>
+                        <textarea rows="4" className="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm outline-none resize-none focus:border-blue-500" placeholder="ระบุอาการที่พบ หรือข้อความ Error" required value={description} onChange={(e) => setDescription(e.target.value)}></textarea>
+                        
+                        {/* Error ธรรมดา กรณี AI Advice เสีย */}
+                        {aiAdviceInlineError && (
+                            <div className="mt-2 text-sm text-orange-700 bg-orange-50 border border-orange-200 p-3 rounded-xl flex items-center gap-2">
+                                <AlertTriangle size={16} className="shrink-0"/> {aiAdviceInlineError}
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="space-y-2 border-t pt-4">
+                        <div className="flex justify-between items-center mb-1">
+                            <label className="text-sm font-bold text-slate-700">ระดับความเร่งด่วน <span className="text-red-500">*</span></label>
+                            <button type="button" onClick={handleGetUrgencyAI} disabled={isAnalyzingUrgency} className="text-xs flex items-center gap-1 bg-purple-50 text-purple-700 hover:bg-purple-100 px-3 py-1.5 rounded-full font-bold transition">
+                                {isAnalyzingUrgency ? <Loader2 size={12} className="animate-spin" /> : <BrainCircuit size={14} />} ให้ AI ช่วยประเมิน
+                            </button>
+                        </div>
+                        
+                        {urgencyReason && (
+                            <div className="mb-3 bg-purple-50 border border-purple-100 p-3 rounded-xl flex gap-3 text-sm text-purple-900 animate-in fade-in">
+                                <Sparkles className="w-4 h-4 mt-0.5 shrink-0" />
+                                <div><span className="font-bold">AI วิเคราะห์แล้ว:</span> {urgencyReason}</div>
+                            </div>
+                        )}
+
+                        <div className="flex flex-col gap-3">
+                            <label className={`border-2 rounded-xl p-3 flex items-center gap-3 cursor-pointer transition ${urgency === 'ทั่วไป' ? 'bg-blue-50 border-blue-500' : 'hover:bg-slate-50 border-slate-200'}`}>
+                                <input type="radio" name="urgency" value="ทั่วไป" checked={urgency === 'ทั่วไป'} onChange={(e)=>setUrgency(e.target.value)} className="w-4 h-4 shrink-0" />
+                                <div><span className="text-sm font-bold text-slate-700">ทั่วไป</span> <span className="text-xs text-slate-500 ml-2 block sm:inline">(สามารถใช้งานได้ พอมีทางเลี่ยงอื่นได้)</span></div>
+                            </label>
+                            <label className={`border-2 rounded-xl p-3 flex items-center gap-3 cursor-pointer transition ${urgency === 'เร่งด่วน' ? 'bg-orange-50 border-orange-500' : 'hover:bg-slate-50 border-slate-200'}`}>
+                                <input type="radio" name="urgency" value="เร่งด่วน" checked={urgency === 'เร่งด่วน'} onChange={(e)=>setUrgency(e.target.value)} className="w-4 h-4 shrink-0" />
+                                <div><span className="text-sm font-bold text-orange-600">เร่งด่วน</span> <span className="text-xs text-orange-500/80 ml-2 block sm:inline">(กระทบคนกลุ่มใหญ่ ต้องแก้ภายใน 1-8 ชั่วโมง)</span></div>
+                            </label>
+                            <label className={`border-2 rounded-xl p-3 flex items-center gap-3 cursor-pointer transition ${urgency === 'วิกฤต' ? 'bg-rose-50 border-rose-500' : 'hover:bg-slate-50 border-slate-200'}`}>
+                                <input type="radio" name="urgency" value="วิกฤต" checked={urgency === 'วิกฤต'} onChange={(e)=>setUrgency(e.target.value)} className="w-4 h-4 shrink-0" />
+                                <div><span className="text-sm font-bold text-rose-600 flex items-center gap-1 inline-flex"><Zap size={14}/> วิกฤต</span> <span className="text-xs text-rose-500/80 ml-2 block sm:inline">(ระบบหลักทำงานไม่ได้ ล่มทั้ง รพ. ต้องแก้ไขทันที)</span></div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div className="pt-4 border-t flex flex-col sm:flex-row gap-3">
+                        <button type="button" onClick={handleGetAdvice} disabled={isAnalyzingAdvice} className="w-full sm:w-auto bg-indigo-50 text-indigo-600 border border-indigo-200 rounded-xl text-sm font-bold py-3 px-4 hover:bg-indigo-100 flex items-center justify-center gap-2 transition shrink-0">
+                            {isAnalyzingAdvice ? <Loader2 className="animate-spin" size={18} /> : <Sparkles size={18} />} 
+                            <span className="hidden sm:inline">{isAnalyzingAdvice ? "กำลังวิเคราะห์..." : "ขอวิธีแก้ปัญหาเบื้องต้น"}</span>
+                            <span className="sm:hidden">{isAnalyzingAdvice ? "กำลังวิเคราะห์..." : "ขอคำแนะนำ AI"}</span>
+                        </button>
+                        <button type="submit" className="w-full sm:flex-1 bg-blue-600 text-white rounded-xl text-sm font-bold py-3 hover:bg-blue-700 flex items-center justify-center gap-2 transition shadow-md">
+                            <Send className="w-5 h-5" /> ส่งเรื่องแจ้งซ่อมให้ช่าง
+                        </button>
+                    </div>
+                </form>
+
+                {showScanner && <QRScannerModal onScan={handleScanQR} onClose={() => setShowScanner(false)} />}
+                
+                {/* Modal สรุปคำแนะนำจาก AI (เด่นชัด) */}
+                {aiAdviceModal.isOpen && (
+                    <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-[100] backdrop-blur-sm p-4 animate-in fade-in">
+                        <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden flex flex-col">
+                            <div className="hd-grad p-6 flex justify-between items-center text-white">
+                                <div className="flex items-center gap-3">
+                                    <div className="bg-white/20 p-2.5 rounded-full"><Bot size={28}/></div>
+                                    <div>
+                                        <h3 className="text-xl font-bold">AI วิเคราะห์วิธีแก้ปัญหา</h3>
+                                        <p className="text-xs text-indigo-100 opacity-80 mt-0.5">กรุณาลองทำตามคำแนะนำเบื้องต้นด้านล่างนี้</p>
+                                    </div>
+                                </div>
+                                <button onClick={() => setAiAdviceModal({isOpen: false, text: ''})} className="text-white hover:text-indigo-200 transition"><X size={24}/></button>
+                            </div>
+                            <div className="p-6 md:p-8 bg-indigo-50/30 overflow-y-auto max-h-[60vh] custom-scrollbar">
+                                <div className="text-gray-700 whitespace-pre-line leading-relaxed">
+                                    {aiAdviceModal.text}
+                                </div>
+                            </div>
+                            <div className="p-6 bg-white border-t border-gray-100 flex gap-3">
+                            <button onClick={() => setAiAdviceModal({isOpen: false, text: ''})} className="w-full py-3.5 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition">
+                                ปิดหน้าต่าง
+                            </button>
+                            <button onClick={() => { setAiAdviceModal({isOpen: false, text: ''}); document.querySelector('form').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); }} className="w-full py-3.5 bg-purple-600 text-white font-bold rounded-xl hover:bg-purple-700 shadow-md transition flex justify-center items-center gap-2">
+                                <Send size={18}/> ทราบและดำเนินการซ่อมต่อ
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+            </div>
+        );
+    }
+
+    function DataQueryForm({ notify, apiCall, tickets, setTickets, departments }) {
+        const handleSubmit = async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const ticketData = {
+                Ticket_ID: generateTicketId(tickets),
+                Type: "ขอข้อมูล/รายงาน",
+                Requester: form.requester.value,
+                Department: form.department.value,
+                Asset_ID: "-",
+                Device_Type: "Data",
+                Description: `เรื่อง: ${form.topic.value}\nเงื่อนไข: ${form.criteria.value}`,
+                Urgency: "ทั่วไป",
+                Status: "Pending",
+                Assignee: "-",
+                Device_Status: "-", Repair: "-", Reason: "-", Buy: "[]", Cost: 0, Estimate: "-", Finished_At: "-",
+                Created_At: new Date().toLocaleString('th-TH')
+            };
+
+            const success = await apiCall('Tickets', 'append', ticketData);
+            if(success) {
+                setTickets([...tickets, ticketData]);
+                notify(`ส่งคำร้องขอข้อมูลสำเร็จ (Ticket ID: ${ticketData.Ticket_ID})`);
+                form.reset();
+            }
+        };
+
+        return (
+            <div className="max-w-3xl bg-white p-4 md:p-8 rounded-2xl shadow-sm border border-slate-200 overflow-hidden animate-in fade-in duration-300">
+            <div className="hd-grad px-4 md:px-8 py-5 text-white flex items-center gap-3 -mx-4 -mt-4 md:-mx-8 md:-mt-8 mb-6"><Database className="w-6 h-6 text-purple-200 shrink-0" /><h2 className="text-xl font-bold">แบบฟอร์มขอข้อมูล / รายงาน (Data Query)</h2></div>
+            <form onSubmit={handleSubmit} className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-1.5"><label className="text-sm font-bold text-slate-700">ชื่อผู้ขอข้อมูล <span className="text-red-500">*</span></label><input type="text" name="requester" className="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-purple-500" required /></div>
+                <div className="space-y-1.5">
+                    <label className="text-sm font-bold text-slate-700">หน่วยงาน <span className="text-red-500">*</span></label>
+                    <select name="department" className="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm outline-none bg-white" required>
+                        <option value="">-- เลือกหน่วยงาน --</option>
+                        {departments.map(d => <option key={d.dep_Id} value={d.dep_name}>{d.dep_name}</option>)}
+                    </select>
+                </div>
+                </div>
+                <div className="space-y-1.5"><label className="text-sm font-bold text-slate-700">หัวข้อรายงานที่ต้องการ <span className="text-red-500">*</span></label><input type="text" name="topic" className="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-purple-500" required /></div>
+                <div className="space-y-1.5"><label className="text-sm font-bold text-slate-700">รายละเอียดเงื่อนไข (Criteria) <span className="text-red-500">*</span></label><textarea name="criteria" rows="4" className="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm outline-none focus:border-purple-500 resize-none" placeholder="ระบุเงื่อนไข เช่น ช่วงเวลา, ฟิลด์ที่ต้องการ" required></textarea></div>
+                <div className="pt-4 border-t"><button type="submit" className="w-full bg-purple-600 text-white rounded-xl text-sm font-bold py-3 hover:bg-purple-700 flex items-center justify-center gap-2"><Send className="w-5 h-5" /> ส่งคำขอข้อมูล</button></div>
+            </form>
+            </div>
+        );
+    }
+
+    function TicketTracker({ tickets, departments }) {
+        const [filterDept, setFilterDept] = useState('');
+        const [hasSearched, setHasSearched] = useState(false);
+
+        const handleSearch = () => {
+            setHasSearched(true);
+        };
+
+        const filteredTickets = tickets.filter(t => filterDept === '' || t.Department === filterDept);
+
+        const pending = filteredTickets.filter(t => t.Status === 'Pending');
+        const inProgress = filteredTickets.filter(t => t.Status === 'In Progress');
+        const completed = filteredTickets.filter(t => t.Status === 'Completed');
+
+        return (
+            <div className="space-y-6 animate-in fade-in duration-300">
+                <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-4">
+                    <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2"><LayoutList className="text-blue-600"/> กระดานติดตามสถานะงาน</h2>
+                    <div className="flex gap-2 w-full sm:w-auto">
+                        <select value={filterDept} onChange={e => { setFilterDept(e.target.value); setHasSearched(false); }} className="p-2.5 border border-slate-300 rounded-xl text-sm outline-none focus:border-blue-500 flex-1 sm:w-64 bg-slate-50 cursor-pointer">
+                            <option value="">-- ดูทุกหน่วยงาน --</option>
+                            {departments.map(d => <option key={d.dep_Id} value={d.dep_name}>{d.dep_name}</option>)}
+                        </select>
+                        <button onClick={handleSearch} className="bg-blue-600 text-white px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-blue-700 transition shadow-sm whitespace-nowrap">
+                            ค้นหา
+                        </button>
+                    </div>
+                </div>
+
+                {hasSearched ? (
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-in fade-in">
+                        <TicketColumn title="รอดำเนินการ (Pending)" tickets={pending} bgColor="bg-red-50" borderColor="border-red-200" titleColor="text-red-800" icon={<AlertTriangle size={18}/>} />
+                        <TicketColumn title="กำลังดำเนินการ (In Progress)" tickets={inProgress} bgColor="bg-blue-50" borderColor="border-blue-200" titleColor="text-blue-800" icon={<RefreshCw size={18} className="animate-spin-slow"/>} />
+                        <TicketColumn title="เสร็จสิ้น (Completed)" tickets={completed} bgColor="bg-emerald-50" borderColor="border-emerald-200" titleColor="text-emerald-800" icon={<CheckCircle size={18}/>} />
+                    </div>
+                ) : (
+                    <div className="bg-white p-12 rounded-2xl border border-slate-200 text-center flex flex-col items-center justify-center">
+                        <Search className="w-12 h-12 text-slate-300 mb-4" />
+                        <p className="text-slate-500 font-medium">กรุณาเลือกหน่วยงานและกดปุ่ม "ค้นหา" เพื่อติดตามสถานะงานซ่อม</p>
+                    </div>
+                )}
+            </div>
+        );
+    }
+
+    function TicketColumn({ title, tickets, bgColor, borderColor, titleColor, icon }) {
+        return (
+            <div className={`rounded-2xl border ${borderColor} flex flex-col h-full overflow-hidden bg-white shadow-sm`}>
+                <div className={`p-4 ${bgColor} border-b ${borderColor} flex justify-between items-center`}>
+                    <h3 className={`font-bold flex items-center gap-2 ${titleColor}`}>{icon} {title}</h3>
+                    <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold bg-white shadow-sm ${titleColor}`}>{tickets.length}</span>
+                </div>
+                <div className="p-4 flex-1 overflow-y-auto space-y-3 bg-slate-50/50 max-h-[600px] custom-scrollbar">
+                    {tickets.length === 0 ? (
+                        <div className="text-center text-slate-400 py-8 text-sm">ไม่มีข้อมูล</div>
+                    ) : (
+                        tickets.slice().reverse().map(t => (
+                            <div key={t.Ticket_ID} className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition relative">
+                                <div className="flex justify-between items-start mb-2">
+                                    <span className="text-[10px] font-mono text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">{t.Ticket_ID}</span>
+                                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${t.Urgency === 'วิกฤต' ? 'bg-rose-100 text-rose-600' : t.Urgency === 'เร่งด่วน' ? 'bg-orange-100 text-orange-600' : 'bg-slate-100 text-slate-600'}`}>{t.Urgency}</span>
+                                </div>
+                                <h4 className="font-bold text-sm text-slate-800 mb-1">{t.Device_Type !== 'Data' ? 'แจ้งซ่อม' : 'ขอข้อมูล/รายงาน'}</h4>
+                                <p className="text-xs text-slate-600 line-clamp-2 mb-3">{(t.Description || '').split('\n')[0]}</p>
+                                <div className="flex justify-between items-end border-t border-slate-100 pt-2 mt-2">
+                                    <div>
+                                        <p className="text-[10px] text-slate-500 font-medium">{t.Requester}</p>
+                                        <p className="text-[10px] text-slate-400 truncate w-32">{t.Department}</p>
+                                    </div>
+                                    <div className="text-right">
+                                        <p className="text-[10px] text-slate-400 flex items-center gap-1 justify-end"><Clock size={10}/> {t.Created_At?.split(' ')[0]}</p>
+                                        <p className="text-[10px] font-bold text-indigo-600 mt-0.5 whitespace-nowrap">ช่าง: {t.Assignee !== '-' ? t.Assignee : 'รอรับงาน'}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        ))
+                    )}
+                </div>
+            </div>
+        );
+    }
+
+    const TicketUpdateModal = ({ ticket, onClose, onSave }) => {
+        const [status, setStatus] = useState(ticket.Status || 'Pending');
+        const [deviceStatus, setDeviceStatus] = useState((ticket.Device_Status && ticket.Device_Status !== "-") ? ticket.Device_Status : "พร้อมใช้งาน");
+        const [repair, setRepair] = useState((ticket.Repair && ticket.Repair !== "-") ? ticket.Repair : "");
+        const [reason, setReason] = useState((ticket.Reason && ticket.Reason !== "-") ? ticket.Reason : "");
+        const [estimate, setEstimate] = useState((ticket.Estimate && ticket.Estimate !== "-") ? ticket.Estimate : "");
+        
+        let initialBuyItems = [];
+        if (typeof ticket.Buy === 'string') {
+            initialBuyItems = safeJsonParse(ticket.Buy, []);
+        } else if (Array.isArray(ticket.Buy)) {
+            initialBuyItems = ticket.Buy;
+        }
+        const [buyItems, setBuyItems] = useState(initialBuyItems);
+
+        const handleAddBuyItem = () => setBuyItems([...buyItems, { item: '', price: 0 }]);
+        const handleBuyChange = (index, field, value) => {
+            const newItems = [...buyItems];
+            newItems[index][field] = value;
+            setBuyItems(newItems);
+        };
+        const handleRemoveBuyItem = (index) => setBuyItems(buyItems.filter((_, i) => i !== index));
+
+        const totalCost = buyItems.reduce((sum, current) => sum + Number(current.price || 0), 0);
+
+        const handleSave = () => {
+            const updatedTicket = {
+                ...ticket,
+                Status: status,
+                Device_Status: deviceStatus,
+                Repair: repair || "-",
+                Reason: reason || "-",
+                Buy: JSON.stringify(buyItems),
+                Cost: totalCost,
+                Estimate: estimate || "-",
+                Finished_At: status === "Completed" ? new Date().toLocaleString('th-TH') : ticket.Finished_At
+            };
+            onSave(updatedTicket);
+        };
+
+        return (
+            <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[100] backdrop-blur-sm p-4">
+                <div className="bg-white rounded-2xl shadow-2xl flex flex-col w-full max-w-2xl max-h-[90vh]">
+                    <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50 rounded-t-2xl">
+                        <div>
+                            <h3 className="text-xl font-bold text-slate-800 flex items-center gap-2"><Edit className="text-blue-600"/> อัปเดตใบงาน {ticket.Ticket_ID}</h3>
+                            <p className="text-sm text-slate-500 mt-1">{(ticket.Description || '').split('\n')[0]}</p>
+                        </div>
+                        <button onClick={onClose} className="p-2 bg-white rounded-lg border hover:bg-slate-100 transition"><X size={20}/></button>
+                    </div>
+
+                    <div className="p-6 overflow-y-auto space-y-6 flex-1 custom-scrollbar">
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-1.5">
+                                <label className="text-sm font-bold text-slate-700">สถานะงาน (Job Status)</label>
+                                <select value={status} onChange={e=>setStatus(e.target.value)} className="w-full border rounded-lg p-2.5 outline-none bg-white">
+                                    <option value="Pending">รอรับเรื่อง (Pending)</option>
+                                    <option value="In Progress">กำลังดำเนินการ (In Progress)</option>
+                                    <option value="Completed">เสร็จสิ้น (Completed)</option>
+                                </select>
+                            </div>
+                            <div className="space-y-1.5">
+                                <label className="text-sm font-bold text-slate-700">สถานะอุปกรณ์ปัจจุบัน</label>
+                                <select value={deviceStatus} onChange={e=>setDeviceStatus(e.target.value)} className="w-full border rounded-lg p-2.5 outline-none bg-white">
+                                    <option value="พร้อมใช้งาน">พร้อมใช้งาน</option>
+                                    <option value="ส่งซ่อม">ส่งซ่อม</option>
+                                    <option value="แทงชำรุด">แทงชำรุด</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div className="space-y-1.5 border-t pt-4">
+                            <label className="text-sm font-bold text-slate-700">การดำเนินการของช่าง (Repair Detail)</label>
+                            <select value={repair} onChange={e=>setRepair(e.target.value)} className="w-full border rounded-lg p-2.5 outline-none bg-white">
+                                <option value="">-- เลือกการดำเนินการ --</option>
+                                <option value="ซ่อมได้ไม่เสียค่าใช้จ่าย">ซ่อมได้ไม่เสียค่าใช้จ่าย</option>
+                                <option value="ซ่อมไม่ได้แจ้งชำรุด">ซ่อมไม่ได้แจ้งชำรุด</option>
+                                <option value="ซ่อมได้/ใช้งบวัสดุซื้อดังนี้">ซ่อมได้ / ใช้งบวัสดุซื้อ</option>
+                                <option value="เห็นควรจ้างซ่อม/จัดทำเนื่องจาก">เห็นควรจ้างซ่อม / จัดทำเนื่องจาก</option>
+                                <option value="กรณีส่งซ่อมแล้วแจ้งบริษัท/ร้าน">กรณีส่งซ่อมแล้วแจ้งบริษัท/ร้าน</option>
+                            </select>
+                        </div>
+
+                        {repair === 'เห็นควรจ้างซ่อม/จัดทำเนื่องจาก' && (
+                            <div className="space-y-1.5 animate-in fade-in">
+                                <label className="text-sm font-bold text-slate-700">เหตุผลที่เห็นควรจ้างซ่อม</label>
+                                <textarea value={reason} onChange={e=>setReason(e.target.value)} className="w-full border rounded-lg p-2.5 outline-none resize-none" rows="3"></textarea>
+                            </div>
+                        )}
+
+                        {repair === 'กรณีส่งซ่อมแล้วแจ้งบริษัท/ร้าน' && (
+                            <div className="space-y-1.5 animate-in fade-in">
+                                <label className="text-sm font-bold text-slate-700">วันที่แจ้งบริษัท / คาดการณ์แล้วเสร็จ</label>
+                                <input type="date" value={estimate} onChange={e=>setEstimate(e.target.value)} className="w-full border rounded-lg p-2.5 outline-none" />
+                            </div>
+                        )}
+
+                        {repair === 'ซ่อมได้/ใช้งบวัสดุซื้อดังนี้' && (
+                            <div className="space-y-3 animate-in fade-in bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <label className="text-sm font-bold text-slate-700 flex justify-between items-center">
+                                    รายการขอซื้ออะไหล่/วัสดุ
+                                    <span className="text-xs text-blue-600 bg-blue-100 px-2 py-1 rounded">รวม: {totalCost} ฿</span>
+                                </label>
+                                {buyItems.map((b, i) => (
+                                    <div key={i} className="flex gap-2 items-center">
+                                        <input type="text" placeholder="ชื่ออุปกรณ์" value={b.item} onChange={e=>handleBuyChange(i, 'item', e.target.value)} className="flex-1 border rounded p-2 text-sm" />
+                                        <input type="number" placeholder="ราคา" value={b.price} onChange={e=>handleBuyChange(i, 'price', e.target.value)} className="w-24 border rounded p-2 text-sm" />
+                                        <button onClick={()=>handleRemoveBuyItem(i)} className="p-2 text-red-500 hover:bg-red-50 rounded"><Trash2 size={16}/></button>
+                                    </div>
+                                ))}
+                                <button onClick={handleAddBuyItem} className="text-xs text-blue-600 font-bold flex items-center mt-2"><PlusCircle size={14} className="mr-1"/> เพิ่มรายการอะไหล่</button>
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="p-6 border-t border-slate-100 flex gap-3 bg-slate-50 rounded-b-2xl">
+                        <button onClick={onClose} className="px-6 py-2.5 border bg-white rounded-xl font-bold text-slate-600 hover:bg-slate-100 transition">ยกเลิก</button>
+                        <button onClick={handleSave} className="flex-1 px-6 py-2.5 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 flex items-center justify-center shadow-sm transition"><Save size={18} className="mr-2"/> บันทึกการอัปเดต</button>
+                    </div>
+                </div>
+            </div>
+        )
+    }
+
+    function StaffWorkload({ notify, apiCall, tickets, setTickets, staffList, equipments }) {
+        const unassignedTickets = tickets.filter(t => t.Assignee === "-" || !t.Assignee);
+        const activeTickets = tickets.filter(t => t.Assignee !== "-" && t.Status !== "Completed");
+        const completedTickets = tickets.filter(t => t.Status === "Completed");
+
+        const [selectedTicketForUpdate, setSelectedTicketForUpdate] = useState(null);
+        const [editingUrgencyId, setEditingUrgencyId] = useState(null);
+
+        const staffWorkloads = staffList.map(staff => {
+            const myActive = tickets.filter(t => t.Assignee === staff.Name && t.Status === "In Progress").length;
+            const myQueue = tickets.filter(t => t.Assignee === staff.Name && t.Status === "Pending").length;
+            const myCompleted = tickets.filter(t => t.Assignee === staff.Name && t.Status === "Completed").length;
+            return {
+                ...staff,
+                activeJobs: myActive,
+                queue: myQueue,
+                completed: myCompleted,
+                status: (myActive + myQueue) > 0 ? "Busy" : "Available"
+            };
+        });
+
+        const handleAssign = async (staffName, ticket) => {
+            const newStatus = ticket.Assignee === "-" ? "Pending" : ticket.Status;
+            const updatedTicket = { ...ticket, Assignee: staffName, Status: newStatus };
+            const success = await apiCall('Tickets', 'update', updatedTicket);
+            if(success) {
+                setTickets(tickets.map(t => t.Ticket_ID === ticket.Ticket_ID ? updatedTicket : t));
+                notify(`มอบหมายงาน ${ticket.Ticket_ID} ให้คุณ ${staffName} เรียบร้อย`);
+            }
+        };
+
+        const handleUrgencyChange = async (ticket, newUrgency) => {
+            if (ticket.Urgency === newUrgency) {
+                setEditingUrgencyId(null);
+                return;
+            }
+            const updatedTicket = { ...ticket, Urgency: newUrgency };
+            const success = await apiCall('Tickets', 'update', updatedTicket);
+            if(success) {
+                setTickets(tickets.map(t => t.Ticket_ID === ticket.Ticket_ID ? updatedTicket : t));
+                notify(`ปรับความเร่งด่วนของใบงาน ${ticket.Ticket_ID} เป็น "${newUrgency}" เรียบร้อย`);
+            }
+            setEditingUrgencyId(null);
+        };
+
+        const handleSaveUpdate = async (updatedTicket) => {
+            const success = await apiCall('Tickets', 'update', updatedTicket);
+            if(success) {
+                setTickets(tickets.map(t => t.Ticket_ID === updatedTicket.Ticket_ID ? updatedTicket : t));
+                notify(`อัปเดตใบงาน ${updatedTicket.Ticket_ID} เรียบร้อย`);
+                
+                if (updatedTicket.Asset_ID && updatedTicket.Asset_ID !== "-") {
+                    const eqToUpdate = equipments.find(e => e.Id === updatedTicket.Asset_ID || e.Id_equipment === updatedTicket.Asset_ID);
+                    if (eqToUpdate && eqToUpdate.Status !== updatedTicket.Device_Status) {
+                        await apiCall('Equipments', 'update', { ...eqToUpdate, Status: updatedTicket.Device_Status });
+                    }
+                }
+                setSelectedTicketForUpdate(null);
+            }
+        };
+
+        const generateRepairDoc = (ticket) => {
+            const eq = equipments.find(e => e.Id === ticket.Asset_ID || e.Id_equipment === ticket.Asset_ID) || {};
+            
+            const pastTickets = tickets.filter(t => 
+                (t.Asset_ID === ticket.Asset_ID) && 
+                (t.Ticket_ID !== ticket.Ticket_ID) && 
+                (t.Status === 'Completed') &&
+                t.Created_At && ticket.Created_At &&
+                (new Date(t.Created_At.split(' ')[0].split('/').reverse().join('-')) < new Date(ticket.Created_At.split(' ')[0].split('/').reverse().join('-')))
+            ).sort((a,b) => new Date(b.Created_At.split(' ')[0].split('/').reverse().join('-')) - new Date(a.Created_At.split(' ')[0].split('/').reverse().join('-')));
+            
+            const lastTicket = pastTickets.length > 0 ? pastTickets[0] : null;
+            const lastDate = lastTicket && lastTicket.Finished_At && lastTicket.Finished_At !== '-' ? lastTicket.Finished_At.split(' ')[0] : '-';
+            const lastReason = lastTicket ? (lastTicket.Description || '-') : '-';
+
+            let buyItemsStr = "-";
+            if(ticket.Buy && ticket.Buy !== "-" && ticket.Buy !== "[]") {
+                try {
+                    const parsed = JSON.parse(ticket.Buy);
+                    if(Array.isArray(parsed) && parsed.length > 0) {
+                        buyItemsStr = parsed.map(item => `${item.item} (${item.price} บ.)`).join(', ');
+                    }
+                } catch(e){}
+            }
+
+            const printWindow = window.open('', '_blank');
+            if(!printWindow) {
+                alert("เบราว์เซอร์ของคุณบล็อกหน้าต่าง Pop-up กรุณาอนุญาต Pop-up เพื่อพิมพ์เอกสารครับ");
+                return;
+            }
+
+            const repairText = ticket.Repair && ticket.Repair !== '-' ? ticket.Repair : '';
+            const reasonText = ticket.Reason && ticket.Reason !== '-' ? ticket.Reason : '';
+            const estimateText = ticket.Estimate && ticket.Estimate !== '-' ? ticket.Estimate : '';
+            const assigneeText = ticket.Assignee && ticket.Assignee !== '-' ? ticket.Assignee : '...................................................';
+            const finishedAtText = ticket.Finished_At && ticket.Finished_At !== '-' ? ticket.Finished_At.split(' ')[0] : '......./......./.......';
+
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>ใบส่งซ่อมบำรุงพัสดุ/ครุภัณฑ์ - ${ticket.Ticket_ID}</title>
+                    <style>
+                        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap');
+                        @page { size: A4; margin: 1.5cm 2cm; }
+                        body { font-family: 'Sarabun', sans-serif; font-size: 11pt; color: #000; line-height: 1.4; } 
+                        .container { max-width: 100%; margin: auto; }
+                        .header { text-align: center; font-size: 14pt; font-weight: bold; margin-bottom: 10px; }
+                        .right-align { text-align: right; }
+                        .mt-2 { margin-top: 0.5rem; }
+                        .mt-4 { margin-top: 1rem; }
+                        .mt-8 { margin-top: 2rem; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 10px; font-size: 10pt; }
+                        th, td { border: 1px solid #000; padding: 6px 10px; text-align: left; vertical-align: top; }
+                        th { text-align: center; font-weight: bold; background: #f0f0f0; }
+                        .signature-box { display: flex; justify-content: space-between; margin-top: 20px; font-size: 10pt; }
+                        .sig-col { width: 48%; }
+                        .indent { padding-left: 2rem; }
+                        .bold { font-weight: bold; }
+                        .underline { text-decoration: underline; }
+                        .text-center { text-align: center; }
+                        .border-none { border: none; }
+                    </style>
+                </head>
+                <body>
+                    <div class="container">
+                        <div class="header">ใบส่งซ่อมบำรุงพัสดุ/ครุภัณฑ์</div>
+                        <div class="right-align">เลขที่ <span class="bold">${ticket.Ticket_ID}</span></div>
+                        <div class="right-align">วันที่ <span class="bold">${ticket.Created_At?.split(' ')[0] || '......./......./.......'}</span></div>
+                        
+                        <div class="mt-2"><span class="bold">ฝ่าย/กลุ่มงาน:</span> &nbsp;&nbsp;${ticket.Department}</div>
+                        <div><span class="bold">เรื่อง:</span> &nbsp;&nbsp;ขออนุมัติซ่อมบำรุงครุภัณฑ์</div>
+                        <div><span class="bold">เรียน:</span> &nbsp;&nbsp;ผู้อำนวยการโรงพยาบาลสวี</div>
+                        
+                        <div class="mt-4 indent">เนื่องด้วยฝ่าย/กลุ่มงาน <span class="bold">${ticket.Department}</span> มีความประสงค์ที่จะส่งซ่อมบำรุงดังนี้</div>
+                        
+                        <table>
+                            <tr>
+                                <th width="20%">รายการ</th>
+                                <th width="40%">เนื่องจาก</th>
+                                <th width="20%">หมายเลขครุภัณฑ์</th>
+                                <th width="20%">สถานที่ตั้ง</th>
+                            </tr>
+                            <tr>
+                                <td>${ticket.Device_Type}</td>
+                                <td>${(ticket.Description || '').split('\n')[0]}</td>
+                                <td>${ticket.Asset_ID}</td>
+                                <td>${eq.Location || '-'}</td>
+                            </tr>
+                        </table>
+                        
+                        <div class="indent">จึงเรียนมาเพื่อโปรดพิจารณาอนุมัติและดำเนินการต่อไป</div>
+                        
+                        <div class="right-align mt-4" style="padding-right: 2rem;">
+                            ลงชื่อ ........................................................... ผู้ส่งซ่อม<br>
+                            ( ${ticket.Requester} )<br>
+                            ${ticket.Created_At?.split(' ')[0] || '......./......./.......'}
+                        </div>
+
+                        <table style="margin-top: 20px;">
+                            <tr>
+                                <td colspan="2" class="bold" style="background: #f0f0f0;">บันทึกงานซ่อมบำรุง (สำหรับเจ้าหน้าที่)</td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">
+                                    <div style="min-height: 80px;">
+                                        <div><span class="bold">การดำเนินการ:</span> &nbsp;&nbsp;${repairText}</div>
+                                        ${ticket.Repair === 'เห็นควรจ้างซ่อม/จัดทำเนื่องจาก' ? `<div><span class="bold">เหตุผล:</span> &nbsp;&nbsp;${reasonText}</div>` : ''}
+                                        ${ticket.Repair === 'ซ่อมได้/ใช้งบวัสดุซื้อดังนี้' ? `
+                                            <div><span class="bold">รายการวัสดุ/อะไหล่:</span> &nbsp;&nbsp;${buyItemsStr}</div>
+                                            <div><span class="bold">รวมเป็นเงิน:</span> &nbsp;&nbsp;<span class="bold">${ticket.Cost}</span> บาท</div>
+                                        ` : ''}
+                                        <div class="mt-2"><span class="bold">เวลาที่คาดว่าจะซ่อมเสร็จ:</span> &nbsp;&nbsp;${estimateText}</div>
+                                        <div class="mt-4 right-align" style="padding-right: 2rem;">
+                                            ลงชื่อ ........................................................... ช่างผู้ดำเนินการ<br>
+                                            ( ${assigneeText} )<br>
+                                            ${finishedAtText}
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td width="50%" style="vertical-align: top; text-align: center; padding: 20px 10px; border-right: 1px solid #000;">
+                                    เรียน ผู้อำนวยการโรงพยาบาลสวี<br>เพื่อโปรดพิจารณา<br>
+                                    (&nbsp;&nbsp;) ควรอนุมัติ/จัดซื้อวัสดุมาซ่อม/จัดทำอื่นๆ<br>
+                                    ...................................................<br><br><br>
+                                    ลงชื่อ...................................................<br>
+                                    หัวหน้ากลุ่มงานบริหารทั่วไป<br>
+                                    ......./......./.......
+                                </td>
+                                <td width="50%" style="vertical-align: top; text-align: center; padding: 20px 10px;">
+                                    <span class="bold">ความเห็น ผู้อำนวยการโรงพยาบาลสวี</span><br>
+                                    (&nbsp;&nbsp;) ทราบ<br>
+                                    (&nbsp;&nbsp;) อนุมัติให้ดำเนินการตามเสนอ<br>
+                                    (&nbsp;&nbsp;) อื่นๆ..........................................<br><br><br>
+                                    ลงชื่อ...................................................<br>
+                                    ผู้อำนวยการโรงพยาบาลสวี<br>
+                                    ......./......./.......
+                                </td>
+                            </tr>
+                        </table>
+
+                        <table style="margin-top: 20px;">
+                            <tr>
+                                <td class="bold" style="background: #f0f0f0;">บันทึกประวัติการซ่อมครุภัณฑ์</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div style="min-height: 40px;">
+                                        <div><span class="bold">ครั้งสุดท้ายเมื่อ:</span> &nbsp;&nbsp;${lastDate}</div>
+                                        <div><span class="bold">เนื่องจาก:</span> &nbsp;&nbsp;${lastReason}</div>
+                                    </div>
+                                    <div class="mt-2 right-align" style="padding-right: 2rem;">
+                                        ลงชื่อ ........................................................... <br>
+                                        ( ${assigneeText} )<br>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                    <script>
+                        window.onload = function() {
+                            setTimeout(function() {
+                                window.print();
+                            }, 800);
+                        };
+                    <\/script>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+        };
+
+        if(staffList.length === 0) {
+            return (
+                <div className="flex flex-col items-center justify-center h-64 bg-white rounded-2xl shadow-sm border border-slate-200">
+                    <Users className="w-12 h-12 text-slate-300 mb-4" />
+                    <h3 className="text-lg font-bold text-slate-700">ยังไม่มีรายชื่อพนักงานในระบบ</h3>
+                    <p className="text-slate-500 text-sm mt-2">โปรดไปที่เมนู "ตั้งค่า" เพื่อเพิ่มรายชื่อทีม IT ก่อนใช้งานกระดานรับงานครับ</p>
+                </div>
+            );
+        }
+
+        return (
+            <div className="space-y-8 max-w-5xl">
+            <div className="flex items-center gap-3"><Users className="text-blue-600 w-7 h-7" /><h2 className="text-2xl font-bold text-slate-800">Admin Dashboard: IT Team Workload</h2></div>
+            
+            <div className="bg-white rounded-2xl shadow-sm border border-orange-200 overflow-hidden">
+                <div className="px-6 py-4 bg-orange-50 border-b border-orange-100 flex justify-between items-center"><div className="flex items-center gap-3"><AlertTriangle className="text-orange-600" /><h3 className="font-bold text-orange-800">งานใหม่รอจ่าย (Unassigned)</h3></div><span className="bg-white px-3 py-1 rounded-full text-xs font-bold text-orange-600 border border-orange-200">{unassignedTickets.length} Waiting</span></div>
+                <div className="overflow-x-auto">
+                    <table className="w-full text-sm text-left"><thead className="bg-white text-slate-500 border-b border-orange-100"><tr><th className="px-6 py-3">ID / เรื่อง</th><th className="px-6 py-3">อุปกรณ์ที่แจ้ง / อาการ</th><th className="px-6 py-3">ผู้แจ้ง</th><th className="px-6 py-3 text-right">การจัดการ</th></tr></thead>
+                    <tbody className="divide-y divide-orange-50">
+                        {unassignedTickets.length === 0 ? (<tr><td colSpan="4" className="text-center py-6 text-gray-500">ไม่มีงานใหม่รอจ่าย</td></tr>) : unassignedTickets.map(ticket => (
+                        <tr key={ticket.Ticket_ID} className={`${ticket.Urgency === 'วิกฤต' ? 'animate-blink-red border-b border-red-200' : 'hover:bg-orange-50/50 bg-white border-b border-orange-50'}`}>
+                        <td className="px-6 py-4">
+                            <div className="font-mono text-slate-500 text-xs mb-1">{ticket.Ticket_ID}</div>
+                            <div className="font-bold text-slate-800">{ticket.Device_Type === 'Data' ? 'ขอข้อมูล/รายงาน' : 'แจ้งซ่อม'}</div>
+                            {editingUrgencyId === ticket.Ticket_ID ? (
+                                <select
+                                    autoFocus
+                                    defaultValue={ticket.Urgency}
+                                    onBlur={(e) => {
+                                        if (e.target.value !== ticket.Urgency) {
+                                            handleUrgencyChange(ticket, e.target.value);
+                                        } else {
+                                            setEditingUrgencyId(null);
+                                        }
+                                    }}
+                                    onChange={(e) => handleUrgencyChange(ticket, e.target.value)}
+                                    className="mt-1 text-[10px] font-bold border border-blue-400 rounded outline-none p-0.5 bg-white text-blue-700"
+                                >
+                                    <option value="ทั่วไป">ทั่วไป</option>
+                                    <option value="เร่งด่วน">เร่งด่วน</option>
+                                    <option value="วิกฤต">วิกฤต</option>
+                                </select>
+                            ) : (
+                                <span 
+                                    onClick={() => setEditingUrgencyId(ticket.Ticket_ID)}
+                                    className={`cursor-pointer text-[10px] font-bold px-1.5 py-0.5 rounded mt-1 inline-flex items-center gap-1 hover:ring-2 hover:ring-offset-1 transition ${ticket.Urgency === 'วิกฤต' ? 'bg-rose-100 text-rose-600 hover:ring-rose-300' : ticket.Urgency === 'เร่งด่วน' ? 'bg-orange-100 text-orange-600 hover:ring-orange-300' : 'bg-slate-100 text-slate-600 hover:ring-slate-300'}`}
+                                    title="คลิกเพื่อแก้ไขความเร่งด่วน"
+                                >
+                                    {ticket.Urgency} <Edit size={10} />
+                                </span>
+                            )}
+                        </td>
+                        <td className="px-6 py-4"><div className="font-bold text-blue-700 font-mono text-xs">{ticket.Asset_ID}</div><div className="text-xs text-slate-600 line-clamp-2 mt-1">{(ticket.Description || '').split('\n')[0]}</div></td>
+                        <td className="px-6 py-4"><span className="text-slate-800 font-medium">{ticket.Requester}</span><div className="text-xs text-gray-500">{ticket.Department}</div></td>
+                        <td className="px-6 py-4 text-right">
+                            <div className="flex justify-end gap-2 flex-wrap w-48 ml-auto">
+                                {ticket.Device_Type !== "Data" && (
+                                    <button onClick={() => generateRepairDoc(ticket)} className="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center hover:bg-blue-100 shadow-sm transition" title="พิมพ์ใบส่งซ่อม"><FileText size={14}/></button>
+                                )}
+                                {staffWorkloads.map(s => (
+                                    <button key={s.Staff_ID} title={`จ่ายให้ ${s.Name}`} onClick={()=>handleAssign(s.Name, ticket)} className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-xs shadow-sm hover:scale-110 transition ${s.Avatar_Color}`}>
+                                        {s.Name.charAt(0)}
+                                    </button>
+                                ))}
+                            </div>
+                        </td>
+                        </tr>
+                    ))}</tbody></table>
+                </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {staffWorkloads.map(staff => (
+                <div key={staff.Staff_ID} className="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 relative overflow-hidden">
+                    <div className="flex items-center gap-4 mb-4 z-10 relative">
+                        <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-white text-lg font-bold shadow-sm ${staff.Avatar_Color}`}>{staff.Name.charAt(0)}</div>
+                        <div><h3 className="font-bold text-slate-800">{staff.Name}</h3><p className="text-xs text-slate-500">{staff.Role}</p></div>
+                    </div>
+                    <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 z-10 relative">
+                        <div className="flex justify-between text-sm mb-2"><span className="text-slate-600">กำลังทำ: <b className="text-blue-600">{staff.activeJobs}</b></span><span className="text-slate-600">รอดำเนินการ: <b className="text-orange-500">{staff.queue}</b></span></div>
+                        <div className="w-full bg-slate-200 rounded-full h-2 mb-3"><div className="bg-blue-500 h-full rounded-full transition-all duration-500" style={{width: `${Math.min((staff.activeJobs+staff.queue)*20, 100)}%`}}></div></div>
+                        <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-xs font-semibold text-emerald-600"><span className="flex items-center gap-1"><CheckSquare size={14}/> งานที่ทำเสร็จแล้ว</span><span>{staff.completed} งาน</span></div>
+                    </div>
+                </div>
+                ))}
+            </div>
+
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div className="px-6 py-4 bg-slate-50 border-b border-slate-200 flex justify-between items-center"><h3 className="font-bold text-slate-800">งานที่กำลังดำเนินการ (Active Jobs)</h3></div>
+                <div className="overflow-x-auto">
+                    <table className="w-full text-sm text-left"><thead className="bg-white text-slate-500 border-b border-slate-200"><tr><th className="px-6 py-3">ID / สถานะปัจจุบัน</th><th className="px-6 py-3">เรื่อง / อุปกรณ์</th><th className="px-6 py-3">ผู้รับผิดชอบ</th><th className="px-6 py-3 text-center">การจัดการ</th></tr></thead>
+                    <tbody className="divide-y divide-slate-100">
+                        {activeTickets.length === 0 ? (<tr><td colSpan="4" className="text-center py-6 text-gray-500">ไม่มีงานที่กำลังดำเนินการ</td></tr>) : activeTickets.map(ticket => (
+                        <tr key={ticket.Ticket_ID} className="hover:bg-slate-50">
+                        <td className="px-6 py-4">
+                            <div className="font-mono text-slate-500 text-xs mb-1">{ticket.Ticket_ID}</div>
+                            <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${ticket.Status === 'Pending' ? 'bg-orange-100 text-orange-700' : 'bg-blue-100 text-blue-700'}`}>{ticket.Status}</span>
+                        </td>
+                        <td className="px-6 py-4"><div className="font-bold text-slate-800">{ticket.Device_Type === 'Data' ? 'ขอข้อมูล/รายงาน' : 'แจ้งซ่อม'} <span className="text-blue-600 font-mono text-xs ml-1">[{ticket.Asset_ID}]</span></div><div className="text-xs text-slate-500 mt-1">{ticket.Requester} ({ticket.Department})</div></td>
+                        <td className="px-6 py-4 text-slate-800 font-medium flex items-center gap-2"><div className={`w-5 h-5 rounded-full flex items-center justify-center text-white text-[10px] ${staffList.find(s => s.Name === ticket.Assignee)?.Avatar_Color || 'bg-gray-400'}`}>{ticket.Assignee.charAt(0)}</div>{ticket.Assignee}</td>
+                        <td className="px-6 py-4">
+                            <div className="flex flex-col items-center gap-2">
+                                <div className="flex justify-center gap-2">
+                                    <button onClick={() => setSelectedTicketForUpdate(ticket)} className="bg-white border border-slate-300 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-slate-50 shadow-sm transition flex items-center gap-1.5"><Edit size={14}/> จัดการงาน</button>
+                                    {ticket.Device_Type !== "Data" && (
+                                        <button onClick={() => generateRepairDoc(ticket)} className="bg-blue-50 text-blue-600 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-100 shadow-sm transition flex items-center gap-1" title="พิมพ์ใบส่งซ่อม"><FileText size={14}/> พิมพ์</button>
+                                    )}
+                                </div>
+                                <div className="flex items-center gap-1 mt-1 bg-slate-100 px-2 py-1 rounded-full">
+                                    <span className="text-[10px] text-slate-500 mr-1">ส่งต่อให้:</span>
+                                    {staffWorkloads.filter(s => s.Name !== ticket.Assignee).map(s => (
+                                        <button key={s.Staff_ID} title={`เปลี่ยนเป็น ${s.Name}`} onClick={()=>handleAssign(s.Name, ticket)} className={`w-5 h-5 rounded-full flex items-center justify-center text-white text-[9px] shadow-sm hover:scale-110 transition ${s.Avatar_Color}`}>
+                                            {s.Name.charAt(0)}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </td>
+                        </tr>
+                    ))}</tbody></table>
+                </div>
+            </div>
+
+            <div className="bg-white rounded-2xl shadow-sm border border-emerald-200 overflow-hidden opacity-80 hover:opacity-100 transition-opacity">
+                <div className="px-6 py-4 bg-emerald-50 border-b border-emerald-100 flex items-center gap-2"><ShieldCheck className="text-emerald-600 w-5 h-5"/><h3 className="font-bold text-emerald-800">ประวัติงานที่เสร็จสิ้นแล้ว (Completed Jobs)</h3></div>
+                <div className="overflow-x-auto max-h-64 overflow-y-auto custom-scrollbar">
+                    <table className="w-full text-sm text-left"><thead className="bg-white text-slate-500 border-b border-emerald-100 sticky top-0 shadow-sm"><tr><th className="px-6 py-3">ID</th><th className="px-6 py-3">เรื่อง</th><th className="px-6 py-3">ผู้รับผิดชอบ</th><th className="px-6 py-3">การจัดการ</th></tr></thead>
+                    <tbody className="divide-y divide-emerald-50">
+                        {completedTickets.length === 0 ? (<tr><td colSpan="4" className="text-center py-6 text-gray-500">ยังไม่มีประวัติงานที่เสร็จสิ้น</td></tr>) : completedTickets.slice().reverse().map(ticket => (
+                        <tr key={ticket.Ticket_ID} className="hover:bg-emerald-50/50">
+                        <td className="px-6 py-3 font-mono text-slate-500 text-xs">{ticket.Ticket_ID}</td>
+                        <td className="px-6 py-3"><div className="font-bold text-slate-700">{ticket.Device_Type === 'Data' ? 'ขอข้อมูล/รายงาน' : 'แจ้งซ่อม'}</div><div className="text-xs text-slate-400">{ticket.Requester}</div></td>
+                        <td className="px-6 py-3 text-slate-600 text-sm">{ticket.Assignee}</td>
+                        <td className="px-6 py-3 flex gap-2 items-center">
+                            <div><div className="text-xs font-bold text-emerald-700 mb-0.5">{ticket.Repair}</div><div className="text-[10px] text-slate-400">ปิดงาน: {ticket.Finished_At?.split(' ')[0] || '-'}</div></div>
+                            {ticket.Device_Type !== "Data" && (
+                                <button onClick={() => generateRepairDoc(ticket)} className="p-2 ml-auto bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 shadow-sm" title="สร้างเอกสารใบส่งซ่อม"><FileText size={16}/></button>
+                            )}
+                        </td>
+                        </tr>
+                    ))}</tbody></table>
+                </div>
+            </div>
+
+            {/* Modal สำหรับการอัปเดตงาน */}
+            {selectedTicketForUpdate && <TicketUpdateModal ticket={selectedTicketForUpdate} onClose={() => setSelectedTicketForUpdate(null)} onSave={handleSaveUpdate} />}
+
+            </div>
+        );
+    }
+
+    const root = createRoot(document.getElementById('root'));
+    root.render(<App />);
+    </script>
 </body>
 </html>
