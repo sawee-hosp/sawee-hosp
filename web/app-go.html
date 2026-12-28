@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>โรงพยาบาลสวี</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;font-family:Sarabun,system-ui,sans-serif;background:#eef4fb;color:#0b2a5b}
+.box{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+.card{background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(11,42,91,.12);padding:28px 26px;max-width:420px;text-align:center}
+.card img{height:72px;margin-bottom:6px}
+h1{font-size:20px;margin:6px 0 8px}
+p{margin:0 0 16px;color:#4a5f80;line-height:1.6}
+.spin{width:34px;height:34px;border:4px solid #d7e4f5;border-top-color:#1565c0;border-radius:50%;margin:8px auto 12px;animation:r 1s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+a.b{display:inline-block;margin:4px;padding:9px 16px;border-radius:10px;text-decoration:none;font-weight:600;border:1px solid #c9d8ee;color:#0b2a5b}
+a.b.p{background:#1565c0;border-color:#1565c0;color:#fff}
+</style>
+</head>
+<body>
+<div class="box"><div class="card" id="c">
+  <div class="spin"></div><h1>กำลังเปิด…</h1>
+</div></div>
+<script>
+/* เปิดหน้า App ลอย (floatapp) เฉพาะเมื่อใช้งานจากเครือข่ายโรงพยาบาล  ?to=install | app */
+const ALLOW = ['61.19.40.38'];
+const DEST = {
+  install: 'https://sawee-hosp.github.io/sawee-mr/floatapp/install/',
+  app:     'https://sawee-hosp.github.io/sawee-mr/floatapp/'
+};
+const to = new URLSearchParams(location.search).get('to') === 'app' ? 'app' : 'install';
+const HOME = 'https://saweehospital.moph.go.th/s111/';
+function deny() {
+  document.getElementById('c').innerHTML =
+    '<img src="https://sawee-hosp.github.io/sawee-mr/floatapp/logo-sawee.png" alt="">' +
+    '<h1>ใช้งานได้เฉพาะภายในหน่วยงาน</h1>' +
+    '<p>กรุณาเปิดจากเครื่องคอมพิวเตอร์ของโรงพยาบาล</p>' +
+    '<a class="b p" href="' + location.href + '">ลองอีกครั้ง</a><a class="b" href="' + HOME + '">กลับหน้าหลัก</a>';
+}
+(async () => {
+  try {
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), 6000);
+    const r = await fetch('https://api.ipify.org?format=json', {cache: 'no-store', signal: ac.signal});
+    clearTimeout(t);
+    const ip = (await r.json()).ip;
+    if (ALLOW.includes(ip)) location.replace(DEST[to]); else deny();
+  } catch (e) { deny(); }
+})();
+</script>
+</body>
+</html>
