@@ -4,12 +4,21 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="google" content="notranslate">
 <meta name="robots" content="noindex">
 <title>ระบบเก็บตัวชี้วัด · รพ.สวี</title>
-<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="sawee-favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=Trirong:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sawee-header.css?v=1">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#132238;font:16px/1.6 Sarabun,Tahoma,sans-serif}
 .w{max-width:860px;margin:0 auto;padding:22px 16px 40px}
-h1{font-size:24px;margin:0 0 2px;color:#0d47a1}.sub{color:#5b6b82;font-size:14px;margin-bottom:18px}
+.w{max-width:1000px}
+a.c{position:relative}.del{position:absolute;top:6px;right:8px;border:0;background:none;color:#94a3b8;font-size:16px;padding:2px 6px;cursor:pointer}.del:hover{color:#d61f45}
+a.add{border:2px dashed #b9c7da;background:transparent;justify-content:center;color:#1565c0;font-weight:600}
+dialog{border:0;border-radius:16px;padding:20px;width:min(420px,92vw);box-shadow:0 10px 40px rgba(0,0,0,.25)}
+dialog h3{margin:0 0 10px}dialog label{display:block;font-size:13px;color:#475569;margin-top:8px}
+dialog input,dialog select{width:100%;font:inherit;padding:8px 10px;border:1px solid #cbd5e1;border-radius:9px}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}.acts .g{background:#e2e8f0;color:#334155}
+.note{font-size:12px;color:#64748b;margin-top:6px}
 .st{display:flex;align-items:center;gap:10px;justify-content:center;padding:40px 10px;color:#5b6b82}
 .sp{width:22px;height:22px;border:3px solid #cbd5e1;border-top-color:#1565c0;border-radius:50%;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
 .warn{background:#fff;border:1px solid #f0c36d;border-left:6px solid #e0a100;border-radius:14px;padding:22px;text-align:center}
@@ -23,11 +32,20 @@ a.c:hover{border-color:#1565c0;box-shadow:0 4px 14px rgba(21,101,192,.15);transf
 .c b{display:block;font-size:16px}.c small{color:#64748b;font-size:13px;line-height:1.4;display:block}
 </style>
 </head>
-<body><div class="w">
-<h1>ระบบเก็บตัวชี้วัด</h1>
-<div class="sub">โรงพยาบาลสวี · ใช้งานผ่านเครือข่ายภายในโรงพยาบาล</div>
+<body>
+<header class="sh"><div class="sh-in"><div class="sh-t"><h1>ติดตามตัวชี้วัด (KPI)</h1><p>โรงพยาบาลสวี · ใช้งานผ่านเครือข่ายภายในโรงพยาบาล</p></div><div class="sh-act"></div></div></header>
+<div class="w">
 <div id="out"><div class="st"><div class="sp"></div>กำลังตรวจสอบ…</div></div>
 </div>
+<dialog id="dlg"><h3>เพิ่มลิงก์ใหม่</h3>
+<label>ชื่อเมนู *</label><input id="ft" placeholder="เช่น ตัวชี้วัด IPD">
+<label>ลิงก์ *</label><input id="fu" placeholder="http://192.168.40.90/...">
+<label>คำอธิบาย</label><input id="fd">
+<label>หมวด</label><select id="fg"></select><input id="fng" placeholder="หรือพิมพ์หมวดใหม่" style="margin-top:6px">
+<label>ไอคอน (อีโมจิ)</label><input id="fi" placeholder="🔗" maxlength="4">
+<div class="note">ลิงก์ที่เพิ่มเองจะจำไว้ในเครื่องนี้เท่านั้น</div>
+<div class="acts"><button class="g" onclick="dlg.close()">ยกเลิก</button><button onclick="saveX()">บันทึก</button></div></dialog>
+<script src="sawee-staff.js"></script>
 <script>
 const HOSP_IP=['61.19.40.38'];
 const S='http://192.168.40.90/stroke/';
@@ -41,8 +59,21 @@ const MENU=[
  ]],
 ];
 function warn(){document.getElementById('out').innerHTML='<div class="warn"><h2>⚠️ ใช้งานได้เฉพาะในเครือข่าย รพ.สวี</h2><p>กรุณาเปิดหน้านี้จากเครื่องคอมพิวเตอร์ของโรงพยาบาล</p><button onclick="check()">↻ ลองอีกครั้ง</button></div>';}
-function menu(){document.getElementById('out').innerHTML=MENU.map(([g,it])=>'<div class="grp">'+g+'</div><div class="grid">'+
- it.map(([i,bg,t,d,u])=>'<a class="c" href="'+u+'" target="_blank" rel="noopener"><div class="ic" style="background:'+bg+'">'+i+'</div><div><b>'+t+'</b><small>'+d+'</small></div></a>').join('')+'</div>').join('');}
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function getX(){try{return JSON.parse(localStorage.getItem('kpi_links')||'[]')}catch(e){return[]}}
+function setX(a){localStorage.setItem('kpi_links',JSON.stringify(a))}
+function card(i,bg,t,d,u,k){return '<a class="c" href="'+esc(u)+'" target="_blank" rel="noopener"><div class="ic" style="background:'+bg+'">'+esc(i)+'</div><div><b>'+esc(t)+'</b><small>'+esc(d)+'</small></div>'+(k!=null?'<button class="del" title="ลบลิงก์นี้" onclick="event.preventDefault();delX('+k+')">✕</button>':'')+'</a>';}
+function menu(){
+ const X=getX(), groups=MENU.map(([g,it])=>[g,it.map(a=>card(...a))]);
+ X.forEach((x,k)=>{let gr=groups.find(g=>g[0]===x.g);if(!gr){gr=[x.g,[]];groups.push(gr);}gr[1].push(card(x.i||'🔗','#eef2f7',x.t,x.d||'',x.u,k));});
+ document.getElementById('out').innerHTML=groups.map(([g,c])=>'<div class="grp">'+esc(g)+'</div><div class="grid">'+c.join('')+'</div>').join('')+
+  '<div class="grp">&nbsp;</div><div class="grid"><a class="c add" href="#" onclick="event.preventDefault();addDlg()">＋ เพิ่มลิงก์ใหม่</a></div>';}
+function addDlg(){const d=document.getElementById('dlg'),gs=[...new Set(MENU.map(m=>m[0]).concat(getX().map(x=>x.g)))];
+ document.getElementById('fg').innerHTML=gs.map(g=>'<option>'+esc(g)+'</option>').join('');d.showModal();}
+function saveX(){const v=id=>document.getElementById(id).value.trim();
+ const t=v('ft'),u=v('fu'),g=v('fng')||v('fg');if(!t||!/^https?:\/\//i.test(u)){alert('กรุณาใส่ชื่อ และลิงก์ที่ขึ้นต้นด้วย http:// หรือ https://');return;}
+ const X=getX();X.push({t,u,g,d:v('fd'),i:v('fi')||'🔗'});setX(X);document.getElementById('dlg').close();document.querySelectorAll('#dlg input').forEach(i=>i.value='');menu();}
+function delX(k){if(!confirm('ลบลิงก์นี้?'))return;const X=getX();X.splice(k,1);setX(X);menu();}
 async function check(){
  document.getElementById('out').innerHTML='<div class="st"><div class="sp"></div>กำลังตรวจสอบ…</div>';
  try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),5000);
