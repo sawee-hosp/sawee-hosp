@@ -157,6 +157,18 @@ function render(j) {
   requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('#chart .bar').forEach(b => b.style.height = b.dataset.h + '%')));
 
   const DAY14 = (j.days || []).map(d => ({d, n: d.clinics.reduce((a, c) => a + (+c.booked || 0), 0)}));
+  /* เส้นบาง: ผู้ป่วยที่ยังไม่จบการรักษา ณ แต่ละชั่วโมง (ช่อง waiting ของ hours) */
+  { const ch = $('chart'), pts = [], n = cols.length; ch.style.position = 'relative';
+    const vals = cols.map(h => hours[h] && hours[h].waiting !== '' && hours[h].waiting != null ? +hours[h].waiting : null);
+    const mxI = Math.max(1, ...vals.filter(v => v != null));
+    vals.forEach((v, i) => { if (v != null) pts.push([(i + .5) / n * 100, 82 - v / mxI * 70, v]); });
+    ch.querySelectorAll('.inl,.inl-lbl').forEach(e => e.remove());
+    if (pts.length) { const pk = pts.reduce((a, b) => b[2] > a[2] ? b : a);
+      ch.insertAdjacentHTML('beforeend', `<svg class="inl" viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible" aria-hidden="true">
+        <polyline points="${pts.map(p => p[0] + ',' + p[1]).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/></svg>
+        <span class="inl-lbl" style="position:absolute;left:${pk[0]}%;top:${pk[1]}%;transform:translate(-50%,-140%);font-size:9.5px;font-weight:800;color:var(--ink);white-space:nowrap;pointer-events:none">${pk[2]} คน</span>`);
+      const sp = ch.parentNode.querySelector('h3 span');
+      if (sp) sp.innerHTML = 'แท่ง: มาเปิด visit/ชม. · <span style="display:inline-block;width:12px;height:0;border-top:1.5px solid var(--ink);vertical-align:middle"></span> ยังไม่จบการรักษา'; } }
   const top = Math.max(1, ...DAY14.map(x => x.n));
   $('days').innerHTML = DAY14.map(({d, n}, i) => { const dt = new Date(d.date + 'T00:00:00'), r = n / top;
     const cs = getComputedStyle(document.documentElement), hue = cs.getPropertyValue('--hue').trim() || 40, hs = +cs.getPropertyValue('--hsat') || 70, hd = +cs.getPropertyValue('--hdrop') || 50, bg = d.holiday || !n ? 'var(--pale)' : `hsl(${hue},${hs + r * 25}%,${92 - r * hd}%)`, fg = r > .45 ? '#fff' : 'var(--acc)';
