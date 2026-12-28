@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>คลินิกที่เปิดวันนี้ · โรงพยาบาลสวี</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{background:transparent}
+body{font:14px/1.45 Sarabun,system-ui,sans-serif;color:#13263f}
+.w{background:#fff}
+.r{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid #e8edf4;color:#13263f;text-decoration:none}
+.r:last-child{border-bottom:0}
+.r:hover{background:#f6f8fb}
+.r svg{width:20px;height:20px;flex:none;color:#1857a3}
+.r b{display:block;font-size:14px;font-weight:700;line-height:1.3}
+.r small{display:block;font-size:11.5px;color:#64748b;line-height:1.3}
+.r .t{flex:1;min-width:0}
+.r .ch{color:#94a3b8;font-size:16px}
+.ft{padding:7px 4px 2px;font-size:12px;text-align:right}
+.ft a{color:#1857a3;font-weight:700;text-decoration:none}
+
+.hd{display:flex;align-items:baseline;justify-content:space-between;padding:2px 4px 6px;border-bottom:1px solid #e8edf4}
+.hd b{font-size:14px;color:#0b2a5b}.hd small{font-size:11.5px;color:#64748b}
+.li{display:flex;justify-content:space-between;gap:8px;padding:6px 4px;border-bottom:1px solid #f0f3f7;font-size:13.5px}
+.li span:last-child{color:#64748b;font-size:12px;white-space:nowrap}
+.li.wk span:first-child::after{content:' *';color:#e0a100}
+.no{padding:14px 4px;color:#64748b;font-size:13px}
+.nx{padding:7px 4px 0;font-size:12px;color:#475569}
+</style></head><body>
+<div class="w" id="w"><div class="no">กำลังโหลด…</div></div>
+<script>
+const H = '08:00–16:00';
+const DEF = [
+  ['ตรวจโรคทั่วไป', [H, H, H, H, H]],
+  ['โรคเบาหวาน', [H, '', '', '', H]],
+  ['NCDs Remission', [H, '', '', '', H]],
+  ['โรคความดัน', ['', H, '', H, ''], 'วันอื่นมีนัดบ้าง โดยเฉพาะวันพุธ'],
+  ['อายุรกรรม', ['', H, '', H, '']],
+  ['Asthma', ['', H, '', '', '']],
+  ['COPD', ['', H, '', '', '']],
+  ['จิตเวช', ['', H, '', '', ''], 'วันพุธมีนัดบ้าง'],
+  ['สุขภาพเด็กดี', ['', H, '', '', '']],
+  ['โรคไขมันในเลือดสูง', ['', '', H, '', ''], 'วันอื่นมีนัดบ้าง'],
+  ['Warfarin Clinic', ['', '', H, '', ''], 'เฉพาะพุธที่ 1 และ 3 ของเดือน', [1, 3]],
+  ['CKD clinic', ['', '', H, '', ''], 'เฉพาะพุธที่ 2 และ 4 ของเดือน', [2, 4]],
+  ['ARV', ['', '', '', H, ''], 'เฉพาะพฤหัสบดีที่ 2, 3 และ 4 ของเดือน', [2, 3, 4]],
+  ['ฝากครรภ์', ['', '', '', H, '']],
+  ['TB', ['', '', '', H, '']],
+  ['ผู้สูงอายุ', ['', '', '', H, '']],
+  ['Clinic ฟ้าใส', []], ['คลินิกวางแผนครอบครัว', []], ['ห้องตรวจสุขภาพเด็กดี', []], ['Palliative Care', []],
+  ['Stroke Clinic', []], ['ทันตกรรม', []],
+  ['กายภาพบำบัด', []], ['แพทย์แผนไทย', []]
+].map(([name, days, note, weeks]) => ({name, days: [0, 1, 2, 3, 4].map(i => (days && days[i]) || ''), note: note || '', weeks: weeks || null}));
+
+const API='https://script.google.com/macros/s/AKfycbxiWhyIpHCDJEpqmBheRkdirF6KvMUs72AVNfEDQ8u03Q2m-1FBoILkYF-LsQIkeMTTEA/exec';
+const DFULL=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'],MON=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bkk=()=>new Date(Date.now()+(new Date().getTimezoneOffset()+420)*60000);
+const wom=d=>Math.ceil(d.getDate()/7);
+const openOn=(c,d)=>{const i=d.getDay()-1;return i>=0&&i<5&&!!c.days[i]&&(!c.weeks||c.weeks.includes(wom(d)))};
+const tTxt=t=>String(t||H).replace(/:/g,'.')+' น.';
+let L=DEF;
+function fromServer(arr){const x=(arr||[]).filter(r=>r.order!==''&&r.order!=null&&!r.hidden).sort((a,b)=>a.order-b.order);
+  if(x.length)L=x.map(r=>{const t=String(r.time||'').trim()||H;return{name:r.name,days:[0,1,2,3,4].map(i=>String(r.days||'')[i]==='1'?t:''),weeks:r.weeks?String(r.weeks).split(',').map(Number).filter(Boolean):null}})}
+function draw(){
+  const d=bkk(),today=L.filter(c=>openOn(c,d));
+  let nx=new Date(d),n=0;do{nx.setDate(nx.getDate()+1);n++}while((nx.getDay()===0||nx.getDay()===6)&&n<7);
+  const tm=L.filter(c=>openOn(c,nx));
+  const wk=d.getDay()>=1&&d.getDay()<=5;
+  document.getElementById('w').innerHTML=`<div class="hd"><b>วัน${DFULL[d.getDay()]}ที่ ${d.getDate()} ${MON[d.getMonth()]}</b><small>${wk?'เปิด '+today.length+' คลินิก · 08.00–16.00 น.':'วันหยุด'}</small></div>`+
+   (today.length?today.map(c=>`<div class="li${c.weeks?' wk':''}"><span>${esc(c.name)}</span><span>${c.days[d.getDay()-1]!==H?esc(tTxt(c.days[d.getDay()-1])):''}</span></div>`).join(''):`<div class="no">วันนี้ไม่มีคลินิกนัด · ห้องฉุกเฉินเปิด 24 ชั่วโมง</div>`)+
+   `<div class="nx">วัน${DFULL[nx.getDay()]}: ${tm.length?esc(tm.map(c=>c.name).join(', ')):'ไม่มีคลินิกนัด'}</div>`+
+   `<div class="ft"><a href="https://saweehospital.moph.go.th/s111/index.php/patients/services" target="_top">ตารางคลินิกทั้งหมด ›</a></div>`;
+}
+try{fromServer(Object.values(JSON.parse(localStorage.getItem('sv_clinics')||'{}')))}catch(e){}
+draw();
+fetch(API+'?action=clinics',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.ok&&j.clinics){fromServer(j.clinics);draw()}}).catch(()=>{});
+setInterval(draw,600000);
+</script>
+</body></html>
