@@ -24,6 +24,9 @@ body{font:14px/1.45 Sarabun,system-ui,sans-serif;color:#13263f}
 .li.wk span:first-child::after{content:' *';color:#e0a100}
 .no{padding:14px 4px;color:#64748b;font-size:13px}
 .nx{padding:7px 4px 0;font-size:12px;color:#475569}
+html,body{height:100%}.w{height:100%;display:flex;flex-direction:column}
+.ls{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}
+.ls::-webkit-scrollbar{width:6px}.ls::-webkit-scrollbar-thumb{background:#cbd5e1}
 </style></head><body>
 <div class="w" id="w"><div class="no">กำลังโหลด…</div></div>
 <script>
@@ -66,7 +69,7 @@ function draw(){
   const tm=L.filter(c=>openOn(c,nx));
   const wk=d.getDay()>=1&&d.getDay()<=5;
   document.getElementById('w').innerHTML=`<div class="hd"><b>วัน${DFULL[d.getDay()]}ที่ ${d.getDate()} ${MON[d.getMonth()]}</b><small>${wk?'เปิด '+today.length+' คลินิก · 08.00–16.00 น.':'วันหยุด'}</small></div>`+
-   (today.length?today.map(c=>`<div class="li${c.weeks?' wk':''}"><span>${esc(c.name)}</span><span>${c.days[d.getDay()-1]!==H?esc(tTxt(c.days[d.getDay()-1])):''}</span></div>`).join(''):`<div class="no">วันนี้ไม่มีคลินิกนัด · ห้องฉุกเฉินเปิด 24 ชั่วโมง</div>`)+
+   '<div class="ls">'+(today.length?today.map(c=>`<div class="li${c.weeks?' wk':''}"><span>${esc(c.name)}</span><span>${c.days[d.getDay()-1]!==H?esc(tTxt(c.days[d.getDay()-1])):''}</span></div>`).join(''):`<div class="no">วันนี้ไม่มีคลินิกนัด · ห้องฉุกเฉินเปิด 24 ชั่วโมง</div>`)+'</div>'+
    `<div class="nx">วัน${DFULL[nx.getDay()]}: ${tm.length?esc(tm.map(c=>c.name).join(', ')):'ไม่มีคลินิกนัด'}</div>`+
    `<div class="ft"><a href="https://saweehospital.moph.go.th/s111/index.php/patients/services" target="_top">ตารางคลินิกทั้งหมด ›</a></div>`;
 }
