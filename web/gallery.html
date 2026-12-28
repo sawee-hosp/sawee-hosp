@@ -55,6 +55,20 @@ select{font:inherit;border:1px solid #d9e2ef;border-radius:12px;padding:9px 10px
 .lb .c{position:absolute;bottom:14px;color:#cbd6e6;font-size:14px}
 .sk{background:linear-gradient(90deg,#e3eaf4,#f2f6fb,#e3eaf4);background-size:200% 100%;animation:sk 1.2s infinite}
 @keyframes sk{to{background-position:-200% 0}}
+/* โหลดทีละส่วน: กรอบรูปแสดง skeleton จนกว่ารูปจะมา แล้วค่อยเฟดเข้า */
+.ph{position:relative;background:linear-gradient(90deg,#e3eaf4,#f2f6fb,#e3eaf4);background-size:200% 100%;animation:sk 1.2s infinite;overflow:hidden}
+.ph.ok{animation:none;background:#dde6f2}
+.ph::after{content:'';position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:3px solid rgba(24,87,163,.18);border-top-color:#1857a3;border-radius:50%;animation:spin .8s linear infinite}
+.ph.ok::after{display:none}
+.ph img{opacity:0;transition:opacity .45s}.ph.ok img{opacity:1}
+.card .ph{aspect-ratio:4/3}.card .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.pg .ph{break-inside:avoid;margin-bottom:10px;border-radius:10px;min-height:140px}.pg .ph.ok{min-height:0}
+.pg .ph img{width:100%;display:block;cursor:zoom-in;margin:0;min-height:0;border-radius:0}
+.loadbar{display:flex;align-items:center;justify-content:center;gap:10px;padding:18px;color:var(--mute);font-size:14px;font-weight:600}
+.loadbar .sp{width:22px;height:22px;border:3px solid #cfdbeb;border-top-color:var(--sky);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lb .ld{position:absolute;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none}.lb.wait .ld{display:flex}
+.lb .ld .sp{width:42px;height:42px;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
 @media(max-width:600px){h1{font-size:22px}.hero{height:220px}.hero .cap b{font-size:17px}.lb .p,.lb .n{display:none}.pg{columns:2}}
 </style><link rel="stylesheet" href="sawee-header.css?v=1">
 </head><body>
@@ -68,6 +82,7 @@ select{font:inherit;border:1px solid #d9e2ef;border-radius:12px;padding:9px 10px
    <div class="chips" id="chips"></div>
   </div>
   <div class="grid" id="grid"></div>
+  <div class="loadbar" id="gMore" style="display:none"><span class="sp"></span><span>กำลังโหลดอัลบั้มเพิ่ม…</span></div>
  </section>
  <section class="ab" id="ab">
   <div class="abh"><button class="back" id="back">‹ ทั้งหมด</button><h2 id="abt"></h2>
@@ -77,26 +92,36 @@ select{font:inherit;border:1px solid #d9e2ef;border-radius:12px;padding:9px 10px
     <button id="shCp" style="background:#5a6b85">คัดลอกลิงก์</button>
    </div></div>
   <div class="pg" id="pg"></div>
-  <button class="more" id="moreB" style="display:none"></button>
+  <div class="loadbar" id="moreB" style="display:none"><span class="sp"></span><span id="moreT">กำลังโหลดรูปเพิ่ม…</span></div>
  </section>
 </main>
-<div class="lb" id="lb"><img id="lbi" alt="" onerror="fb(this)"><button class="x" id="lx">×</button><button class="p" id="lp">‹</button><button class="n" id="ln">›</button><div class="c" id="lc"></div></div>
+<div class="lb" id="lb"><img id="lbi" alt="" onerror="fb(this)"><div class="ld"><span class="sp"></span></div><button class="x" id="lx">×</button><button class="p" id="lp">‹</button><button class="n" id="ln">›</button><div class="c" id="lc"></div></div>
 <script>
 const API='https://script.google.com/macros/s/AKfycbzOqtUGC_lQJIYAfYTWDOH12mnFPv6HGhkyH73FR_1sYKSrGHH9a-25KKzAEcjvqIur/exec';
 const TH=['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const th=(id,w)=>'https://lh3.googleusercontent.com/d/'+id+'=w'+w;
 const thAlt=(id,w)=>'https://drive.google.com/thumbnail?id='+id+'&sz=w'+w;
-function fb(img){if(!img.dataset.f){img.dataset.f=1;img.src=thAlt(img.dataset.id,img.dataset.w)}}
-const PAGE=60;let shown=0;
+function fb(img){if(!img.dataset.f){img.dataset.f=1;img.src=thAlt(img.dataset.id,img.dataset.w)}else if(img.parentNode&&img.parentNode.classList)img.parentNode.classList.add('ok')}
+const PAGE=24,GPAGE=12;let shown=0,gShown=0,GL=[];
+/* รูปในกรอบ skeleton: โหลดเสร็จแล้วเฟดเข้า */
+const ph=(id,w,cls,extra)=>'<div class="ph '+(cls||'')+'"><img loading="lazy" decoding="async" alt="" data-id="'+id+'" data-w="'+w+'" '+(extra||'')+' onload="this.parentNode.classList.add(\'ok\')" onerror="fb(this)" src="'+th(id,w)+'"></div>';
+const CK='sawee_gallery_v1';
 const $=id=>document.getElementById(id);
 let A=[],tag='',cur=null,li=0;
 const yearOf=a=>a.date?(+a.date.slice(0,4)+(+a.date.slice(0,4)<2400?543:0)):'';
 const fmt=a=>{if(!a.date)return'';const y=yearOf(a),m=+a.date.slice(5,7),d=+a.date.slice(8,10);return(d>1?d+' ':'')+TH[m]+' '+y};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
+function prep(j){A=j.albums||[];A.forEach(a=>{if(!a.photos.some(p=>p[1]))a.cover=a.photos[Math.floor(Math.random()*a.photos.length)][0]})}
 function load(){
-  $('grid').innerHTML=Array(6).fill('<div class="card"><div class="im sk"></div><div class="tx"><b class="sk" style="height:18px;border-radius:6px">&nbsp;</b></div></div>').join('');
-  fetch(API).then(r=>r.json()).then(j=>{A=j.albums||[];A.forEach(a=>{if(!a.photos.some(p=>p[1]))a.cover=a.photos[Math.floor(Math.random()*a.photos.length)][0]});init()}).catch(()=>{$('grid').innerHTML='<div class="empty">ยังโหลดอัลบั้มไม่ได้ ลองใหม่อีกครั้ง</div>'});
+  /* 1) แสดงจากข้อมูลที่เคยโหลดไว้ในเครื่องทันที (ถ้ามี) แล้วค่อยอัปเดตเบื้องหลัง */
+  let had=false;try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&c.albums&&c.albums.length){prep(c);init();had=true}}catch(e){}
+  if(!had)$('grid').innerHTML='<div class="loadbar" style="grid-column:1/-1"><span class="sp"></span><span>กำลังโหลดรายการอัลบั้ม… อาจใช้เวลาสักครู่</span></div>'+Array(6).fill('<div class="card"><div class="im sk"></div><div class="tx"><b class="sk" style="height:18px;border-radius:6px">&nbsp;</b></div></div>').join('');
+  fetch(API).then(r=>r.json()).then(j=>{
+    const fresh=JSON.stringify(j.albums||[]),old=had?JSON.stringify(JSON.parse(localStorage.getItem(CK)).albums):'';
+    try{localStorage.setItem(CK,JSON.stringify({albums:j.albums||[],t:Date.now()}))}catch(e){}
+    if(!had||fresh!==old){prep(j);if(!cur)$('hero').querySelectorAll('.sl').forEach(e=>e.remove());init()}
+  }).catch(()=>{if(!had)$('grid').innerHTML='<div class="empty">ยังโหลดอัลบั้มไม่ได้ ลองใหม่อีกครั้ง</div>'});
 }
 function init(){
   const ys=[...new Set(A.map(yearOf).filter(Boolean))].sort((a,b)=>b-a);
@@ -105,11 +130,14 @@ function init(){
   $('chips').innerHTML=['',...Object.keys(tc)].map(t=>'<button class="chip'+(t===tag?' on':'')+'" data-t="'+esc(t)+'">'+(t?esc(t)+' '+tc[t]:'ทั้งหมด '+A.length)+'</button>').join('');
   hero();render();route();
 }
+function card(a){return '<div class="card" data-id="'+a.id+'">'+ph(a.cover,600)+'<div class="tx"><b>'+esc(a.title)+'</b><small>'+fmt(a)+' · '+a.photos.length+' รูป</small><div>'+a.tags.map(t=>'<span class="tg">#'+esc(t)+'</span>').join('')+'</div></div></div>'}
 function render(){
   const q=$('q').value.trim().toLowerCase(),y=$('yr').value;
-  const L=A.filter(a=>(!tag||a.tags.includes(tag))&&(!y||String(yearOf(a))===y)&&(!q||(a.title+' '+a.tags.join(' ')+' '+fmt(a)).toLowerCase().includes(q)));
-  $('grid').innerHTML=L.length?L.map(a=>'<div class="card" data-id="'+a.id+'"><img class="im" loading="lazy" alt="" data-id="'+a.cover+'" data-w="600" onerror="fb(this)" src="'+th(a.cover,600)+'"><div class="tx"><b>'+esc(a.title)+'</b><small>'+fmt(a)+' · '+a.photos.length+' รูป</small><div>'+a.tags.map(t=>'<span class="tg">#'+esc(t)+'</span>').join('')+'</div></div></div>').join(''):'<div class="empty">ไม่พบอัลบั้มที่ค้นหา</div>';
+  GL=A.filter(a=>(!tag||a.tags.includes(tag))&&(!y||String(yearOf(a))===y)&&(!q||(a.title+' '+a.tags.join(' ')+' '+fmt(a)).toLowerCase().includes(q)));
+  gShown=0;$('grid').innerHTML=GL.length?'':'<div class="empty">ไม่พบอัลบั้มที่ค้นหา</div>';gMore();
 }
+/* แสดงอัลบั้มทีละ GPAGE เมื่อเลื่อนลงใกล้ท้าย */
+function gMore(){const n=Math.min(GL.length,gShown+GPAGE);$('grid').insertAdjacentHTML('beforeend',GL.slice(gShown,n).map(card).join(''));gShown=n;$('gMore').style.display=gShown<GL.length?'':'none';if(gShown<GL.length)requestAnimationFrame(()=>{const r=$('gMore').getBoundingClientRect();if(!cur&&r.top<innerHeight+500)gMore()})}
 let hs=[],hi=0,ht;
 function hero(){
   const rnd=arr=>arr[Math.floor(Math.random()*arr.length)];
@@ -118,18 +146,19 @@ function hero(){
   const pool=A.filter(a=>!a.photos.some(p=>p[1])).sort(()=>Math.random()-.5);
   for(const a of pool){if(hs.length>=8)break;hs.push({id:rnd(a.photos)[0],a})}
   if(!hs.length){$('hero').style.display='none';return}
-  $('hero').insertAdjacentHTML('afterbegin',hs.map(h=>'<img class="sl" alt="" data-id="'+h.id+'" data-w="1400" onerror="fb(this)" src="'+th(h.id,1400)+'">').join(''));
+  $('hero').insertAdjacentHTML('afterbegin',hs.map(h=>'<img class="sl" alt="" data-id="'+h.id+'" data-w="1400" onerror="fb(this)" data-src="'+th(h.id,1400)+'">').join(''));
   $('dots').innerHTML=hs.map(()=>'<i></i>').join('');show(0);clearInterval(ht);ht=setInterval(()=>show(hi+1),6000);
 }
-function show(i){hi=(i+hs.length)%hs.length;document.querySelectorAll('.sl').forEach((e,k)=>e.classList.toggle('on',k===hi));document.querySelectorAll('.dots i').forEach((e,k)=>e.classList.toggle('on',k===hi));const a=hs[hi].a;$('cap').innerHTML='<small>'+(hs[hi].a.photos.some(p=>p[0]===hs[hi].id&&p[1])?'รูปเด่น':'ภาพกิจกรรม')+'</small><b>'+esc(a.title)+'</b><span style="font-size:13px;opacity:.85">'+fmt(a)+'</span>';$('cap').dataset.id=a.id}
+function show(i){hi=(i+hs.length)%hs.length;document.querySelectorAll('.sl').forEach((e,k)=>{if((k===hi||k===(hi+1)%hs.length)&&e.dataset.src&&!e.src)e.src=e.dataset.src});document.querySelectorAll('.sl').forEach((e,k)=>e.classList.toggle('on',k===hi));document.querySelectorAll('.dots i').forEach((e,k)=>e.classList.toggle('on',k===hi));const a=hs[hi].a;$('cap').innerHTML='<small>'+(hs[hi].a.photos.some(p=>p[0]===hs[hi].id&&p[1])?'รูปเด่น':'ภาพกิจกรรม')+'</small><b>'+esc(a.title)+'</b><span style="font-size:13px;opacity:.85">'+fmt(a)+'</span>';$('cap').dataset.id=a.id}
 function open(id){cur=A.find(a=>a.id===id);if(!cur)return;$('list').style.display='none';$('ab').classList.add('on');$('abt').textContent=cur.title+' · '+fmt(cur);
   $('pg').innerHTML='';shown=0;more();
   const u=location.href.split('#')[0]+'#a='+id;$('shLine').href='https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(u);$('shFb').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(u);$('shCp').dataset.u=u;scrollTo(0,0)}
-function more(){const n=Math.min(cur.photos.length,shown+PAGE);$('pg').insertAdjacentHTML('beforeend',cur.photos.slice(shown,n).map((p,k)=>'<img loading="lazy" data-i="'+(shown+k)+'" data-id="'+p[0]+'" data-w="500" onerror="fb(this)" src="'+th(p[0],500)+'" alt="">').join(''));shown=n;$('moreB').style.display=shown<cur.photos.length?'':'none';$('moreB').textContent='ดูรูปเพิ่ม ('+(cur.photos.length-shown)+')'}
+function more(){const n=Math.min(cur.photos.length,shown+PAGE);$('pg').insertAdjacentHTML('beforeend',cur.photos.slice(shown,n).map((p,k)=>ph(p[0],500,'','data-i="'+(shown+k)+'"')).join(''));shown=n;$('moreB').style.display=shown<cur.photos.length?'':'none';$('moreT').textContent='กำลังโหลดรูปเพิ่ม… (เหลืออีก '+(cur.photos.length-shown)+' รูป)'}
 function close(){cur=null;$('ab').classList.remove('on');$('list').style.display='';history.replaceState(null,'',location.pathname)}
 function route(){const m=location.hash.match(/a=([\w-]+)/);m?open(m[1]):(cur&&close())}
-function lb(i){li=(i+cur.photos.length)%cur.photos.length;$('lbi').src=th(cur.photos[li][0],1600);$('lbi').dataset.id=cur.photos[li][0];$('lbi').dataset.w=1600;$('lbi').dataset.f='';$('lc').textContent=(li+1)+' / '+cur.photos.length;$('lb').classList.add('on')}
-$('moreB').onclick=more;
+function lb(i){li=(i+cur.photos.length)%cur.photos.length;$('lb').classList.add('wait');$('lbi').src=th(cur.photos[li][0],1600);$('lbi').dataset.id=cur.photos[li][0];$('lbi').dataset.w=1600;$('lbi').dataset.f='';$('lc').textContent=(li+1)+' / '+cur.photos.length;$('lb').classList.add('on')}
+$('lbi').addEventListener('load',()=>$('lb').classList.remove('wait'));
+new IntersectionObserver(e=>{if(e[0].isIntersecting&&!cur&&gShown<GL.length)gMore()},{rootMargin:'500px'}).observe($('gMore'));
 new IntersectionObserver(e=>{if(e[0].isIntersecting&&cur&&shown<cur.photos.length)more()},{rootMargin:'600px'}).observe($('moreB'));
 $('q').oninput=render;$('yr').onchange=render;
 $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;tag=b.dataset.t;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));render()};
