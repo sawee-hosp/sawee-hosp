@@ -117,10 +117,15 @@ function load(){
   /* 1) แสดงจากข้อมูลที่เคยโหลดไว้ในเครื่องทันที (ถ้ามี) แล้วค่อยอัปเดตเบื้องหลัง */
   let had=false;try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&c.albums&&c.albums.length){prep(c);init();had=true}}catch(e){}
   if(!had)$('grid').innerHTML='<div class="loadbar" style="grid-column:1/-1"><span class="sp"></span><span>กำลังโหลดรายการอัลบั้ม… อาจใช้เวลาสักครู่</span></div>'+Array(6).fill('<div class="card"><div class="im sk"></div><div class="tx"><b class="sk" style="height:18px;border-radius:6px">&nbsp;</b></div></div>').join('');
-  fetch(API).then(r=>r.json()).then(j=>{
-    const fresh=JSON.stringify(j.albums||[]),old=had?JSON.stringify(JSON.parse(localStorage.getItem(CK)).albums):'';
+  const apply=(j,force)=>{
+    const fresh=JSON.stringify(j.albums||[]);let old='';try{old=JSON.stringify((JSON.parse(localStorage.getItem(CK)||'{}').albums)||[])}catch(e){}
     try{localStorage.setItem(CK,JSON.stringify({albums:j.albums||[],t:Date.now()}))}catch(e){}
-    if(!had||fresh!==old){prep(j);if(!cur)$('hero').querySelectorAll('.sl').forEach(e=>e.remove());init()}
+    if(force||fresh!==old){prep(j);if(!cur)$('hero').querySelectorAll('.sl').forEach(e=>e.remove());init()}
+  };
+  fetch(API).then(r=>r.json()).then(j=>{
+    apply(j,!had);had=true;
+    /* รายการเก่ากว่า 1 นาที → ขอให้สร้างใหม่เบื้องหลัง (อัลบั้มที่เพิ่งเพิ่มใน Drive จะขึ้นภายในไม่กี่วินาที) */
+    if(!j.updated||Date.now()-Date.parse(j.updated)>60000)fetch(API+'?fresh=1').then(r=>r.json()).then(k=>{if(k&&k.albums)apply(k,false)}).catch(()=>{});
   }).catch(()=>{if(!had)$('grid').innerHTML='<div class="empty">ยังโหลดอัลบั้มไม่ได้ ลองใหม่อีกครั้ง</div>'});
 }
 function init(){
