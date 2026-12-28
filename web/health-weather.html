@@ -10,55 +10,40 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:transparent}
 body{font:14px/1.4 Sarabun,system-ui,sans-serif;color:#13263f}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-.w{max-width:420px;margin:0 auto;border-radius:16px;overflow:hidden;background:linear-gradient(150deg,#071c38,#0d3566 60%,#1857a3);border-bottom:3px solid #e6b54a;box-shadow:0 6px 18px rgba(7,28,56,.22)}
-.hd{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;color:#fff}
-.hd .ic{font-size:26px;line-height:1}
-.hd .t{flex:1}
-.hd b{display:block;font-size:15px;font-weight:800}
-.hd small{display:block;font-size:11.5px;color:#cfe0f5}
-.hd .tp{font:800 24px/1 Sarabun;white-space:nowrap}
-.hd .tp small{display:inline;font-size:13px;font-weight:600}
-.alert{margin:2px 10px 8px;border-radius:10px;padding:6px 9px;font-size:12.5px;font-weight:700;line-height:1.35;display:flex;gap:6px;align-items:flex-start}
-.alert.ok{background:rgba(255,255,255,.12);color:#dff0ff;font-weight:600}
-.g{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 10px}
-.k{background:#fff;border-radius:11px;padding:6px 8px 7px;display:flex;flex-direction:column;gap:1px;border-left:5px solid var(--c,#cbd5e1)}
-.k .l{font-size:11px;color:#5b6f8b;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.k .v{font:800 21px/1.1 Sarabun;color:#0f3a6b;font-variant-numeric:tabular-nums;white-space:nowrap}
-.k .v small{font-size:11px;font-weight:600;color:#5b6f8b;margin-left:2px}
-.k .s{font-size:11px;font-weight:800;color:var(--c,#5b6f8b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px 10px 0}
-.d{background:rgba(255,255,255,.1);border-radius:10px;padding:5px 4px;text-align:center;color:#fff;font-size:11.5px;line-height:1.3}
-.d b{display:block;font-size:12px}
-.d .e{font-size:20px;line-height:1.1}
-.d small{display:block;color:#cfe0f5;font-size:10.5px}
-.ft{padding:7px 10px 8px;font-size:10px;color:#a9c3e3;text-align:center;line-height:1.35}
-.ft a{color:#cfe0f5}
-.load{color:#cfe0f5;text-align:center;padding:30px 10px;font-size:13px}
-/* โหมดย่อ (ฝังในแถบข้าง): เน้นไอคอน สูงไม่เกิน ~290px */
-.k .i,.k .px{display:none}
-html.cmp .k .px{display:inline}
-html.cmp .hd{padding:8px 10px 4px}
-html.cmp .hd .ic{font-size:30px}
-html.cmp .hd b{font-size:13.5px}
-html.cmp .alert{margin:2px 8px 6px;padding:4px 7px;font-size:11.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-html.cmp .alert span:first-child{margin-right:4px}
-html.cmp .g{gap:5px;padding:0 8px}
-html.cmp .g{grid-template-columns:1fr 1fr!important}
-html.cmp .k{flex-direction:column;align-items:center;text-align:center;gap:0;padding:5px 3px 4px;border-left:0;border-top:4px solid var(--c,#cbd5e1);border-radius:10px}
-html.cmp .k .i{display:block;font-size:20px;line-height:1.1}
-html.cmp .k .tx{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
-html.cmp .k .l{display:none}
-html.cmp .k .v{font-size:16px;line-height:1.15}
-html.cmp .k .v small{display:none}
-html.cmp .k .s{font-size:10px;max-width:100%}
-html.cmp .hd .t b{display:none}
-html.cmp .hd .t small{font-size:10.5px}
-html.cmp .hd .tp{font-size:21px}
+.w{max-width:420px;margin:0 auto;background:#fff;border:1px solid #dfe6ef}
+.hd{display:flex;align-items:flex-end;gap:10px;padding:10px 12px 8px;border-bottom:1px solid #e8edf4}
+.hd .tp{font:700 30px/1 Sarabun;color:#0b2a5b;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hd .tp small{font-size:14px;font-weight:600;color:#5b6f8b;margin-left:1px}
+.hd .t{flex:1;padding-bottom:2px}
+.hd .t b{display:block;font-size:13.5px;font-weight:700;color:#13263f}
+.hd .t small{display:block;font-size:11.5px;color:#64748b}
+.alert{margin:8px 10px 0;padding:6px 9px;font-size:12.5px;line-height:1.4;border-left:3px solid var(--c,#94a3b8);background:#f6f8fb;color:#1f2f45}
+.alert.warn{font-weight:600}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:8px 10px 0;border-top:1px solid #e8edf4;border-left:1px solid #e8edf4}
+.k{padding:7px 8px 6px;border-right:1px solid #e8edf4;border-bottom:1px solid #e8edf4;box-shadow:inset 0 3px 0 var(--c,#cbd5e1)}
+.k .l{display:block;font-size:11px;color:#64748b;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.k .v{display:block;font:700 20px/1.15 Sarabun;color:#0b2a5b;font-variant-numeric:tabular-nums;white-space:nowrap}
+.k .v small{font-size:11px;font-weight:600;color:#64748b;margin-left:2px}
+.k .s{display:block;font-size:11px;font-weight:700;color:var(--c,#5b6f8b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc{display:grid;grid-template-columns:repeat(3,1fr);margin:8px 10px 0;border:1px solid #e8edf4}
+.d{padding:5px 4px;text-align:center;font-size:11.5px;line-height:1.35;color:#1f2f45}
+.d+.d{border-left:1px solid #e8edf4}
+.d b{display:block;font-size:12px;color:#0b2a5b}
+.d .e{font-size:11px;color:#64748b}
+.d small{display:block;color:#64748b;font-size:10.5px}
+.ft{padding:7px 10px 8px;font-size:10px;color:#8a99ad;text-align:center;line-height:1.35}
+.ft a{color:#5b6f8b}
+.load{color:#64748b;text-align:center;padding:30px 10px;font-size:13px}
+html.cmp .w{border:0;max-width:none}
+html.cmp .hd{padding:6px 2px 7px}
+html.cmp .hd .tp{font-size:26px}
+html.cmp .alert{margin:7px 0 0;font-size:11.5px;padding:5px 7px}
+html.cmp .g{margin:7px 0 0}
+html.cmp .k .v{font-size:17px}
+html.cmp .k .l{font-size:10.5px}
 html.cmp .fc{display:none}
-html.cmp .ft{padding:5px 8px 6px;font-size:9.5px}
+html.cmp .ft{padding:6px 0 2px;font-size:9.5px}
 html.cmp .ft .long{display:none}
-@media(max-width:200px){.g{grid-template-columns:1fr}.fc{grid-template-columns:repeat(3,1fr)}.hd .tp{font-size:20px}}
 </style>
 </head>
 <body>
@@ -92,9 +77,9 @@ function heatIndex(t, rh) {
   }
   return (hi - 32) * 5 / 9;
 }
-const WX = c => c === 0 ? ['☀️', 'ท้องฟ้าแจ่มใส'] : c <= 2 ? ['🌤️', 'มีเมฆบางส่วน'] : c === 3 ? ['☁️', 'มีเมฆมาก'] : c <= 48 ? ['🌫️', 'มีหมอก'] : c <= 57 ? ['🌦️', 'ฝนปรอย'] : c <= 67 ? ['🌧️', 'ฝนตก'] : c <= 77 ? ['🌨️', 'หิมะ'] : c <= 82 ? ['🌧️', 'ฝนตกเป็นช่วง'] : ['⛈️', 'พายุฝนฟ้าคะนอง'];
+const WX = c => c === 0 ? ['', 'ท้องฟ้าแจ่มใส'] : c <= 2 ? ['', 'มีเมฆบางส่วน'] : c === 3 ? ['', 'มีเมฆมาก'] : c <= 48 ? ['', 'มีหมอก'] : c <= 57 ? ['', 'ฝนปรอย'] : c <= 67 ? ['', 'ฝนตก'] : c <= 77 ? ['', 'หิมะ'] : c <= 82 ? ['', 'ฝนตกเป็นช่วง'] : ['', 'พายุฝนฟ้าคะนอง'];
 const r1 = v => Math.round(v * 10) / 10;
-const tile = (l, v, u, lv, ic) => `<div class="k" style="--c:${lv[1]}" title="${l}"><span class="i">${ic}</span><span class="tx"><span class="l">${l}</span><span class="v">${v}<small>${u}</small></span><span class="s"><span class="px">${ic === '😷' ? 'PM2.5 ' : ic === '🌡️' ? 'ร้อน ' : ic === '🔆' ? 'UV ' : ''}</span>${lv[0]}</span></span></div>`;
+const tile = (l, v, u, lv) => `<div class="k" style="--c:${lv[1]}" title="${l}"><span class="l">${l}</span><span class="v">${v}<small>${u}</small></span><span class="s">${lv[0]}</span></div>`;
 if (self !== top || /[?&](embed|compact)=1/.test(location.search)) document.documentElement.classList.add('cmp');
 
 async function load() {
@@ -116,19 +101,19 @@ async function load() {
     const pmL = pmV == null ? ['ไม่มีข้อมูล', '#94a3b8'] : pmLv(pmV), hiL = hiLv(hiMax), uvL = uvLv(uv), rnL = rnLv(rain);
     // คำแนะนำ: เลือกเรื่องที่สำคัญที่สุด
     const tips = [];
-    if (pmV != null && pmV > 37.5) tips.push(['😷', pmV > 75 ? 'ฝุ่นสูงมาก ทุกคนควรลดกิจกรรมกลางแจ้งและสวมหน้ากาก N95 · ผู้ป่วยโรคหัวใจ/ปอด หากมีอาการผิดปกติรีบพบแพทย์' : 'ฝุ่นเริ่มมีผลกระทบ ผู้ป่วยโรคหัวใจ ปอด หอบหืด เด็กและผู้สูงอายุ ควรสวมหน้ากากเมื่อออกนอกบ้าน', pmL[1]]);
-    if (hiMax >= 42) tips.push(['🥵', 'ความร้อนระดับอันตราย เสี่ยงโรคลมแดด งดกิจกรรมกลางแจ้งช่วงเที่ยง–บ่าย ดื่มน้ำบ่อย ๆ', hiL[1]]);
-    else if (hiMax >= 33) tips.push(['💧', 'อากาศร้อน ดื่มน้ำบ่อย ๆ หลีกเลี่ยงแดดจัดช่วง 11.00–15.00 น.', hiL[1]]);
-    if (uv >= 8) tips.push(['🧴', 'รังสี UV สูงมาก ใช้ร่ม หมวก หรือครีมกันแดดเมื่ออยู่กลางแจ้ง', uvL[1]]);
-    if (rain >= 60) tips.push(['☔', 'มีโอกาสฝนตก พกร่มเมื่อมาโรงพยาบาล และเทน้ำขังรอบบ้านป้องกันยุงลาย', rnL[1]]);
+    if (pmV != null && pmV > 37.5) tips.push([pmV > 75 ? 'ฝุ่นสูงมาก ทุกคนควรลดกิจกรรมกลางแจ้งและสวมหน้ากาก N95 · ผู้ป่วยโรคหัวใจ/ปอด หากมีอาการผิดปกติรีบพบแพทย์' : 'ฝุ่นเริ่มมีผลกระทบ ผู้ป่วยโรคหัวใจ ปอด หอบหืด เด็กและผู้สูงอายุ ควรสวมหน้ากากเมื่อออกนอกบ้าน', pmL[1]]);
+    if (hiMax >= 42) tips.push(['ความร้อนระดับอันตราย เสี่ยงโรคลมแดด งดกิจกรรมกลางแจ้งช่วงเที่ยง–บ่าย ดื่มน้ำบ่อย ๆ', hiL[1]]);
+    else if (hiMax >= 33) tips.push(['อากาศร้อน ดื่มน้ำบ่อย ๆ หลีกเลี่ยงแดดจัดช่วง 11.00–15.00 น.', hiL[1]]);
+    if (uv >= 8) tips.push(['รังสี UV สูงมาก ใช้ร่ม หมวก หรือครีมกันแดดเมื่ออยู่กลางแจ้ง', uvL[1]]);
+    if (rain >= 60) tips.push(['มีโอกาสฝนตก พกร่มเมื่อมาโรงพยาบาล และเทน้ำขังรอบบ้านป้องกันยุงลาย', rnL[1]]);
     const tip = tips[0];
     const wx = WX(c.weather_code), dt = new Date(c.time);
     const days = d.time.map((t, i) => { const x = new Date(t + 'T00:00'), e = WX(d.weather_code[i]);
-      return `<div class="d"><b>${i ? DS[x.getDay()] + ' ' + x.getDate() : 'วันนี้'}</b><div class="e" title="${e[1]}">${e[0]}</div>${Math.round(d.temperature_2m_min[i])}–${Math.round(d.temperature_2m_max[i])}°<small>ฝน ${d.precipitation_probability_max[i] ?? 0}%</small></div>`; }).join('');
+      return `<div class="d"><b>${i ? DS[x.getDay()] + ' ' + x.getDate() : 'วันนี้'}</b><div class="e">${e[1]}</div>${Math.round(d.temperature_2m_min[i])}–${Math.round(d.temperature_2m_max[i])}°<small>ฝน ${d.precipitation_probability_max[i] ?? 0}%</small></div>`; }).join('');
     $('w').innerHTML =
-      `<div class="hd"><span class="ic">${wx[0]}</span><div class="t"><b>อากาศกับสุขภาพ</b><small>อ.สวี · ${wx[1]} · ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')} น.</small></div><span class="tp">${Math.round(c.temperature_2m)}<small>°C</small></span></div>` +
-      (tip ? `<div class="alert" style="background:${tip[2]};color:#fff"><span>${tip[0]}</span><span>${tip[1]}</span></div>` : `<div class="alert ok"><span>✅</span><span>วันนี้ไม่มีค่าที่ต้องเตือนเป็นพิเศษ ดื่มน้ำให้เพียงพอ</span></div>`) +
-      `<div class="g">${tile('ฝุ่น PM2.5' + (pm24 != null ? ' (เฉลี่ย 24 ชม.)' : ''), pmV == null ? '–' : r1(pmV), 'มคก./ลบ.ม.', pmL, '😷')}${tile('ดัชนีความร้อนสูงสุด', Math.round(hiMax), '°C', hiL, '🌡️')}${tile('รังสี UV สูงสุด', r1(uv), '', uvL, '🔆')}${tile('โอกาสฝนตกวันนี้', rain, '%', rnL, '🌧️')}</div>` +
+      `<div class="hd"><span class="tp">${Math.round(c.temperature_2m)}<small>°C</small></span><div class="t"><b>${wx[1]}</b><small>อ.สวี · อัปเดต ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')} น.</small></div></div>` +
+      (tip ? `<div class="alert warn" style="--c:${tip[1]}">${tip[0]}</div>` : `<div class="alert" style="--c:#2e9d4f">วันนี้ไม่มีค่าที่ต้องเตือนเป็นพิเศษ ดื่มน้ำให้เพียงพอ</div>`) +
+      `<div class="g">${tile('PM2.5' + (pm24 != null ? ' เฉลี่ย 24 ชม.' : ''), pmV == null ? '–' : r1(pmV), 'µg/m³', pmL)}${tile('ดัชนีความร้อน', Math.round(hiMax), '°C', hiL)}${tile('รังสี UV', r1(uv), '', uvL)}${tile('โอกาสฝน', rain, '%', rnL)}</div>` +
       `<div class="fc">${days}</div>` +
       `<div class="ft">ข้อมูลพยากรณ์จาก <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> <span class="long">(แบบจำลอง ไม่ใช่สถานีตรวจวัด) · เกณฑ์ PM2.5 กรมควบคุมมลพิษ · ดัชนีความร้อน กรมควบคุมโรค</span></div>`;
   } catch (e) {
