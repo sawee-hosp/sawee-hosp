@@ -143,13 +143,13 @@ function render(j) {
   const came = num(L.appt_came), walk = num(L.walkin);
   const hs = (j.hours || []).filter(h => h.waiting !== '' && h.waiting != null), nowIn = L.date && hs.length ? +hs[hs.length - 1].waiting : null;
   const tot = walk != null ? came + walk : vis;
-  $('sVisit').textContent = tot == null ? '' : nowIn != null ? `มา ${fmt(tot)} · กลับแล้ว ${fmt(Math.max(0, tot - nowIn))} · รอทุกจุด ${fmt(nowIn)}` : `มา ${fmt(tot)} คน`;
+  $('sVisit').textContent = walk != null ? `มา ${fmt(came)} · Walk-in ${fmt(walk)}` : tot != null ? `มา ${fmt(tot)} คน` : '';
   $('vBeds').textContent = beds ? ` / ${beds} เตียง` : ' ราย';
   const st = $('stWait');
   if (wait == null) { st.textContent = ''; st.style.cssText = ''; }
   else { const [t, bg, c] = wait <= 15 ? ['คล่องตัว', '#dcfce7', '#166534'] : wait <= 35 ? ['ปานกลาง', '#fef3c7', '#92400e'] : ['หนาแน่น', '#fee2e2', '#991b1b'];
     st.textContent = t; st.style.background = bg; st.style.color = c; }
-  $('sPerDoc').textContent = '';
+  const seen = num(L.seen); $('sPerDoc').textContent = seen != null ? `ตรวจแล้ว ${fmt(seen)} คน` : '';
 
   const hours = {}; (j.hours || []).forEach(h => hours[h.h] = h);
   const cols = []; for (let h = OPEN_H; h < CLOSE_H; h++) cols.push(h);
