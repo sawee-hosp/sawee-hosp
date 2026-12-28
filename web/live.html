@@ -87,7 +87,7 @@ body{color:var(--ink);font:14px/1.45 Sarabun,system-ui,sans-serif}
   </div>
   <div class="info">
    <div class="i">ผู้ป่วยใน <b><span id="vIpd">–</span><small id="vBeds"></small></b></div>
-   <div class="i">รอพบแพทย์ <b id="bAvg"><span id="vAvg">–</span><small> นาที</small></b></div>
+   <div class="i">รอพบแพทย์ <b id="bAvg">~<span id="vAvg">–</span><small> นาที</small></b></div>
   </div>
   <div class="box"><h3>ความหนาแน่นรายชั่วโมง <span>ผู้รับบริการ (ครั้ง)</span></h3><div class="chart" id="chart"></div></div>
   <div class="strip"><h3>ผู้ป่วยนัด 14 วันข้างหน้า <span>ราย/วัน</span></h3><div class="days" id="days"></div></div>
@@ -138,8 +138,7 @@ function render(j) {
   const L = j.live || {}; LIVE = L.date ? L : null;
   const appt = num(L.appt_today), wait = num(L.waiting), doc = num(L.doctors), ipd = num(L.ipd), beds = num(L.ipd_beds), avg = num(L.avg_wait), vis = num(L.visits_today);
   countUp($('vAppt'), appt); countUp($('vWait'), wait); countUp($('vDoc'), doc); countUp($('vIpd'), ipd);
-  if (wait === 0) $('bAvg').innerHTML = 'ไม่มีคิวรอ'; else if (wait != null && wait <= 3) $('bAvg').innerHTML = 'รอไม่นาน';
-  else { $('bAvg').innerHTML = '~<span id="vAvg">–</span><small> นาที</small>'; countUp($('vAvg'), avg); }
+  countUp($('vAvg'), avg);
   // appt_came / walkin จะมีเมื่อ Apps Script ส่งต่อค่าใหม่ ถ้ายังไม่มี แสดงยอดผู้มารับบริการทั้งหมด
   const came = num(L.appt_came), walk = num(L.walkin);
   const hs = (j.hours || []).filter(h => h.waiting !== '' && h.waiting != null), nowIn = L.date && hs.length ? +hs[hs.length - 1].waiting : null;
