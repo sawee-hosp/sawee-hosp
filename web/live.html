@@ -54,7 +54,7 @@ body{color:var(--ink);font:14px/1.45 Sarabun,system-ui,sans-serif}
 .box h3{margin:0 0 3px;font-size:12px;color:var(--soft);font-weight:700;display:flex;justify-content:space-between}
 .box h3 span{font-weight:600;color:var(--mute)}
 .chart{height:100px;display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;align-items:end}
-.col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:1px}
+.col{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:1px}
 .col b{font-size:8.5px;color:var(--soft);font-variant-numeric:tabular-nums}
 .col .bar{width:100%;max-width:26px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--bar1),var(--bar2));height:0;transition:height 1s cubic-bezier(.2,.8,.2,1)}
 .col.now .bar{background:linear-gradient(180deg,#5c9ce6,#1565c0)}
@@ -167,16 +167,14 @@ function render(j) {
     cols.forEach((h, i) => { const v = inV(h); if (v == null) return;
       const br = bars[i].getBoundingClientRect(); pts.push([br.left - cr.left + br.width / 2, base - v / max * 78, v]); });
     if (!pts.length) return;
-    const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#333', pk = pts.reduce((a, b) => b[2] > a[2] ? b : a), line = pts.map(p => p[0] + ',' + p[1]).join(' ');
+    const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#333', cur = pts[pts.length - 1], line = pts.map(p => p[0] + ',' + p[1]).join(' ');
     const area = `${pts[0][0]},${base} ${line} ${pts[pts.length - 1][0]},${base}`;
-    ch.insertAdjacentHTML('beforeend', `<svg class="inl" width="${cr.width}" height="${cr.height}" style="position:absolute;inset:0;pointer-events:none;overflow:visible" aria-hidden="true">
+    ch.insertAdjacentHTML('beforeend', `<svg class="inl" width="${cr.width}" height="${cr.height}" style="position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:0" aria-hidden="true">
       <defs><linearGradient id="inG" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="${ink}" stop-opacity=".35"/><stop offset="1" stop-color="${ink}" stop-opacity="0"/></linearGradient></defs>
       <polygon points="${area}" fill="url(#inG)" style="fill:url(#inG)"/>
       <polyline points="${line}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>
-      ${pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="2" fill="var(--ink)"/>`).join('')}</svg>
-      <span class="inl-lbl" style="position:absolute;left:${pk[0]}px;top:${pk[1]}px;transform:translate(-50%,-150%);font-size:9.5px;font-weight:800;color:var(--ink);white-space:nowrap;pointer-events:none">${pk[2]} คน</span>`);
-    const sp = ch.parentNode.querySelector('h3 span');
-    if (sp) sp.innerHTML = 'แท่ง: มาเปิด visit/ชม. · <span style="display:inline-block;width:12px;height:0;border-top:1.5px solid var(--ink);vertical-align:middle"></span> ยังไม่จบการรักษา (สูงสุดของชม.)'; });
+</svg>
+      <span class="inl-lbl" style="position:absolute;left:${cur[0]}px;top:${cur[1]}px;transform:translate(-50%,-160%);z-index:2;font-size:9.5px;font-weight:800;color:var(--ink);white-space:nowrap;pointer-events:none">ยังอยู่: ${cur[2]}</span>`); });
   const top = Math.max(1, ...DAY14.map(x => x.n));
   $('days').innerHTML = DAY14.map(({d, n}, i) => { const dt = new Date(d.date + 'T00:00:00'), r = n / top;
     const cs = getComputedStyle(document.documentElement), hue = cs.getPropertyValue('--hue').trim() || 40, hs = +cs.getPropertyValue('--hsat') || 70, hd = +cs.getPropertyValue('--hdrop') || 50, bg = d.holiday || !n ? 'var(--pale)' : `hsl(${hue},${hs + r * 25}%,${92 - r * hd}%)`, fg = r > .45 ? '#fff' : 'var(--acc)';
