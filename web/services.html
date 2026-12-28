@@ -180,7 +180,9 @@ let CLINICS = [
   ['Stroke Clinic', []], ['ทันตกรรม', []],
   ['กายภาพบำบัด', []], ['แพทย์แผนไทย', []]
 ].map(([name, days, note, weeks]) => ({name, days: [0, 1, 2, 3, 4].map(i => (days && days[i]) || ''), note: note || '', weeks: weeks || null}));
+CLINICS.forEach(c => c.time = c.days.find(Boolean) || H);
 const DEFAULTS = CLINICS;
+const tTxt = t => String(t || H).replace(/:/g, '.').replace(/[-–]/, '–') + ' น.';
 
 const DN = ['จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์'], DFULL = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
 const MON = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
@@ -202,7 +204,7 @@ const setInfo = arr => { INFO = {}; (arr || []).forEach(x => INFO[x.name] = x); 
 /* ถ้าเจ้าหน้าที่เคยบันทึกรายชื่อคลินิก (มีลำดับในชีต) ใช้รายชื่อจากชีต ไม่งั้นใช้รายชื่อตั้งต้นในหน้า */
 function applyList() {
   const L = Object.values(INFO).filter(x => x.order !== '' && x.order != null && !x.hidden).sort((a, b) => a.order - b.order);
-  CLINICS = L.length ? L.map(x => ({ name: x.name, days: [0, 1, 2, 3, 4].map(i => String(x.days || '')[i] === '1' ? H : ''), note: x.note || '', weeks: x.weeks ? String(x.weeks).split(',').map(Number).filter(Boolean) : null })) : DEFAULTS;
+  CLINICS = L.length ? L.map(x => { const t = String(x.time || '').trim() || H; return { name: x.name, time: t, days: [0, 1, 2, 3, 4].map(i => String(x.days || '')[i] === '1' ? t : ''), note: x.note || '', weeks: x.weeks ? String(x.weeks).split(',').map(Number).filter(Boolean) : null }; }) : DEFAULTS;
 }
 applyList();
 fetch(API + '?action=clinics', { cache: 'no-store' }).then(r => r.json()).then(j => { if (j.ok && j.clinics) { setInfo(j.clinics); render(); } }).catch(() => {});
@@ -240,14 +242,14 @@ function render() {
     <td class="name">${esc(c.name)}${c.note ? `<small>${esc(c.note)}</small>` : ''}</td>${[0, 1, 2, 3, 4].map(i => `<td class="${i === todayIdx ? 'today' : ''} ${day >= 0 && i !== day ? 'dim' : ''}">${cell(c, i)}</td>`).join('')}</tr>`).join('')
     || '<tr><td colspan="6" class="empty">ไม่พบคลินิกที่ค้นหา</td></tr>';
   $('cards').innerHTML = rows.map((c, k) => { const f = INFO[c.name] || {}; return `<div class="c" data-n="${esc(c.name)}" style="animation-delay:${Math.min(k, 20) * 18}ms" tabindex="0">${VIEW === 'c' ? (f.img ? `<div class="ci" style="background-image:url('${esc(imgUrl(f.img, 600))}')"></div>` : '<div class="ci no"></div>') : ''}<div class="n">${esc(c.name)}${openOn(c, now) ? ' <span class="chip live">เปิดวันนี้</span>' : ''}</div>
-    <div class="dd">${DN.map((n, i) => `<span class="${c.days[i] ? 'y' : ''} ${i === todayIdx ? 't' : ''}">${n.slice(0, 2)}</span>`).join('')}</div>${c.note ? `<small>${esc(c.note)}</small>` : ''}${f.line || f.phone || f.location ? `<div class="tg">${f.line ? '<span class="ln">LINE OA</span>' : ''}${f.phone ? `<span>โทร ${esc(f.phone)}</span>` : ''}${f.location ? `<span>${esc(f.location)}</span>` : ''}</div>` : ''}</div>`; }).join('')
+    <div class="dd">${DN.map((n, i) => `<span class="${c.days[i] ? 'y' : ''} ${i === todayIdx ? 't' : ''}">${n.slice(0, 2)}</span>`).join('')}</div>${c.time && c.time !== H ? `<small>เวลา ${esc(tTxt(c.time))}</small>` : ''}${c.note ? `<small>${esc(c.note)}</small>` : ''}${f.line || f.phone || f.location ? `<div class="tg">${f.line ? '<span class="ln">LINE OA</span>' : ''}${f.phone ? `<span>โทร ${esc(f.phone)}</span>` : ''}${f.location ? `<span>${esc(f.location)}</span>` : ''}</div>` : ''}</div>`; }).join('')
     || '<div class="empty">ไม่พบคลินิกที่ค้นหา</div>';
 }
 function show(name) {
   const c = CLINICS.find(x => x.name === name); if (!c) return;
   selName = name; render();
   $('pT').textContent = c.name;
-  $('pS').textContent = has(c) ? 'เวลา 08.00–16.00 น.' : 'สอบถามวันให้บริการที่แผนกผู้ป่วยนอก';
+  $('pS').textContent = has(c) ? 'เวลา ' + tTxt(c.time) : 'สอบถามวันให้บริการที่แผนกผู้ป่วยนอก';
   const nx = nextOpen(c), t = bkk(); t.setHours(0, 0, 0, 0);
   const diff = nx ? Math.round((nx - t) / 864e5) : null;
   $('pB').innerHTML = `<div class="week">${DN.map((n, i) => `<div class="${c.days[i] ? 'y' : ''}">${n}<small>${c.days[i] ? 'เปิด' : '–'}</small></div>`).join('')}</div>
@@ -292,18 +294,18 @@ function editForm(name) {
   };
 }
 function manager() {
-  let L = CLINICS.map(c => ({ orig: c.name, name: c.name, days: c.days.map(d => d ? '1' : '0').join(''), note: c.note || '', weeks: (c.weeks || []).join(',') }));
+  let L = CLINICS.map(c => ({ orig: c.name, name: c.name, days: c.days.map(d => d ? '1' : '0').join(''), note: c.note || '', weeks: (c.weeks || []).join(','), time: c.time && c.time !== H ? c.time : '' }));
   document.querySelector('.box .pimg')?.remove(); $('pop').querySelector('.box').classList.add('big');
-  $('pT').textContent = 'จัดการคลินิก'; $('pS').textContent = 'เพิ่ม · เปลี่ยนชื่อ · ลบ · เรียงลำดับ · กำหนดวันเปิด (เวลา 08.00–16.00 น.)';
+  $('pT').textContent = 'จัดการคลินิก'; $('pS').textContent = 'เพิ่ม · เปลี่ยนชื่อ · ลบ · เรียงลำดับ · กำหนดวันและเวลาเปิด (เว้นช่องเวลาว่าง = 08.00–16.00 น.)';
   const draw = () => {
     $('pB').innerHTML = `<div class="ef"><div class="ml" id="ml">${L.map((c, k) => `<div class="mr" data-k="${k}">
       <div class="t"><input type="text" data-f="name" value="${esc(c.name)}" placeholder="ชื่อคลินิก"><button data-a="up" title="เลื่อนขึ้น">↑</button><button data-a="dn" title="เลื่อนลง">↓</button><button class="del" data-a="del" title="ลบคลินิกนี้">✕</button></div>
-      <div class="d">${DN.map((n, i) => `<label><input type="checkbox" data-day="${i}" ${c.days[i] === '1' ? 'checked' : ''}>${n}</label>`).join('')}</div>
+      <div class="d">${DN.map((n, i) => `<label><input type="checkbox" data-day="${i}" ${c.days[i] === '1' ? 'checked' : ''}>${n}</label>`).join('')}<input type="text" data-f="time" value="${esc(c.time)}" placeholder="เวลา เช่น 08:00–12:00" style="width:170px"></div>
       <div class="x"><input type="text" data-f="note" value="${esc(c.note)}" placeholder="หมายเหตุ เช่น วันอื่นมีนัดบ้าง"><input type="text" data-f="weeks" value="${esc(c.weeks)}" placeholder="เฉพาะสัปดาห์ที่ เช่น 1,3"></div></div>`).join('')}</div>
       <button class="mg" id="mAdd" style="justify-self:start">＋ เพิ่มคลินิก</button>
       <div class="m" id="mM"></div><div class="row"><button class="cx" id="mC">ยกเลิก</button><button class="sv" id="mS">บันทึก</button></div></div>`;
   };
-  const sync = () => $('ml').querySelectorAll('.mr').forEach(r => { const c = L[+r.dataset.k]; c.name = r.querySelector('[data-f=name]').value; c.note = r.querySelector('[data-f=note]').value; c.weeks = r.querySelector('[data-f=weeks]').value; c.days = [0, 1, 2, 3, 4].map(i => r.querySelector(`[data-day="${i}"]`).checked ? '1' : '0').join(''); });
+  const sync = () => $('ml').querySelectorAll('.mr').forEach(r => { const c = L[+r.dataset.k]; c.name = r.querySelector('[data-f=name]').value; c.note = r.querySelector('[data-f=note]').value; c.weeks = r.querySelector('[data-f=weeks]').value; c.time = r.querySelector('[data-f=time]').value.trim(); c.days = [0, 1, 2, 3, 4].map(i => r.querySelector(`[data-day="${i}"]`).checked ? '1' : '0').join(''); });
   draw();
   $('pB').onclick = async e => {
     const a = e.target.dataset.a, row = e.target.closest('.mr');
@@ -312,7 +314,7 @@ function manager() {
       if (a === 'dn' && k < L.length - 1) [L[k + 1], L[k]] = [L[k], L[k + 1]];
       if (a === 'del' && confirm('ลบ "' + L[k].name + '" ออกจากตาราง?\n(ข้อมูลรูป/LINE ของคลินิกนี้ยังเก็บไว้ในชีต)')) L.splice(k, 1);
       draw(); return; }
-    if (e.target.id === 'mAdd') { sync(); L.push({ orig: '', name: '', days: '00000', note: '', weeks: '' }); draw(); const ins = $('ml').querySelectorAll('[data-f=name]'); ins[ins.length - 1].focus(); return; }
+    if (e.target.id === 'mAdd') { sync(); L.push({ orig: '', name: '', days: '00000', note: '', weeks: '', time: '' }); draw(); const ins = $('ml').querySelectorAll('[data-f=name]'); ins[ins.length - 1].focus(); return; }
     if (e.target.id === 'mC') { $('pop').querySelector('.box').classList.remove('big'); hide(); return; }
     if (e.target.id === 'mS') { sync();
       const L2 = L.map(c => ({ ...c, name: c.name.trim() })).filter(c => c.name || c.orig);
