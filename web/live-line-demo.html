@@ -179,7 +179,7 @@ function drawInside(IN) {
 }
 async function load() {
   const V = [1,0,1,0,0,4,126,50,37,29,22,18,14,20,16,9,3,1,0,0,1,0,0,0];
-  let inside = 0; const IN = V.map((v, h) => { inside = Math.max(0, inside + v - [0,0,0,0,0,0,10,40,55,52,44,35,26,22,25,20,12,6,2,1,1,0,0,0][h]); return inside; });
+  let inside = 0; const IN = V.map((v, h) => { inside = Math.max(0, inside + v - [0,0,0,0,0,0,3,12,22,30,40,42,36,30,28,26,18,8,3,1,1,0,0,0][h]); return inside; });
   render({days: Array.from({length: 14}, (_, i) => ({date: iso(new Date(bkk().getTime() + i * 864e5)), clinics: []})), hours: V.map((v, h) => ({h, visits: v})), live: {}});
   drawInside(IN); return;
   try { const j = await (await fetch(API + '?action=public&days=14&t=' + Date.now())).json(); if (j.ok) render(j); else throw 0; }
