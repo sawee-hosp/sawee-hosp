@@ -55,6 +55,7 @@ main{padding:22px 0 36px}
   <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="ค้นหาคลินิก เช่น เบาหวาน, ฝากครรภ์" aria-label="ค้นหาคลินิก"></label>
   <div class="days" id="days" role="group" aria-label="เลือกวัน"></div>
   <div class="vw" id="vw" role="group" aria-label="รูปแบบการแสดง"><button data-v="t">ตาราง</button><button data-v="c">การ์ด</button></div>
+  <button class="mg" id="mgB" hidden>จัดการคลินิก</button>
  </div>
  <p class="sum" id="sum"></p>
 
@@ -136,6 +137,18 @@ body.vc .cards .c{align-content:start}
 .ef{display:grid;gap:8px}.ef label{font-size:13px;color:#475569;font-weight:600}.ef input,.ef textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit}
 .ef textarea{min-height:110px}.ef .pv{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#e8eef6}
 .ef .row{display:flex;gap:8px;justify-content:flex-end}.ef .row button{border:0;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer}
+.mg{border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:12px;padding:0 14px;min-height:42px;font-weight:700;cursor:pointer}
+.box.big{max-width:760px}
+.ml{display:grid;gap:8px;max-height:58vh;overflow:auto;padding-right:4px}
+.mr{border:1px solid var(--line);padding:8px 10px;display:grid;gap:6px;background:#fbfcfe}
+.mr .t{display:flex;gap:6px;align-items:center}.mr .t input{flex:1;font-weight:700}
+.mr input[type=text]{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;width:100%;box-sizing:border-box}
+.mr .t button{border:1px solid var(--line);background:#fff;border-radius:8px;width:34px;height:34px;cursor:pointer;font-weight:700;color:#475569}
+.mr .t button.del{color:#b91c1c}
+.mr .d{display:flex;gap:4px;flex-wrap:wrap;align-items:center;font-size:13px}
+.mr .d label{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line);border-radius:8px;padding:3px 8px;background:#fff;cursor:pointer}
+.mr .x{display:grid;grid-template-columns:2fr 1fr;gap:6px}
+@media(max-width:560px){.mr .x{grid-template-columns:1fr}}
 .ef .sv{background:var(--navy);color:#fff}.ef .cx{background:#eef2f7;color:#334155}.ef .m{font-size:13px;color:#b91c1c}
 </style>
 </main>
@@ -146,7 +159,7 @@ body.vc .cards .c{align-content:start}
 {
 // ข้อมูลจากตารางปฏิบัติงานคลินิก รพ.สวี — [ชื่อ, [จ,อ,พ,พฤ,ศ], หมายเหตุ, สัปดาห์ที่ของเดือน (ถ้าจำกัด)]
 const H = '08:00–16:00';
-const CLINICS = [
+let CLINICS = [
   ['ตรวจโรคทั่วไป', [H, H, H, H, H]],
   ['โรคเบาหวาน', [H, '', '', '', H]],
   ['NCDs Remission', [H, '', '', '', H]],
@@ -167,6 +180,7 @@ const CLINICS = [
   ['Stroke Clinic', []], ['ทันตกรรม', []],
   ['กายภาพบำบัด', []], ['แพทย์แผนไทย', []]
 ].map(([name, days, note, weeks]) => ({name, days: [0, 1, 2, 3, 4].map(i => (days && days[i]) || ''), note: note || '', weeks: weeks || null}));
+const DEFAULTS = CLINICS;
 
 const DN = ['จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์'], DFULL = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
 const MON = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
@@ -184,7 +198,13 @@ let day = -1, selName = '';
 const API = 'https://script.google.com/macros/s/AKfycbxiWhyIpHCDJEpqmBheRkdirF6KvMUs72AVNfEDQ8u03Q2m-1FBoILkYF-LsQIkeMTTEA/exec';
 let INFO = {};
 try { INFO = JSON.parse(localStorage.getItem('sv_clinics') || '{}'); } catch (e) {}
-const setInfo = arr => { INFO = {}; (arr || []).forEach(x => INFO[x.name] = x); try { localStorage.setItem('sv_clinics', JSON.stringify(INFO)); } catch (e) {} };
+const setInfo = arr => { INFO = {}; (arr || []).forEach(x => INFO[x.name] = x); try { localStorage.setItem('sv_clinics', JSON.stringify(INFO)); } catch (e) {} applyList(); };
+/* ถ้าเจ้าหน้าที่เคยบันทึกรายชื่อคลินิก (มีลำดับในชีต) ใช้รายชื่อจากชีต ไม่งั้นใช้รายชื่อตั้งต้นในหน้า */
+function applyList() {
+  const L = Object.values(INFO).filter(x => x.order !== '' && x.order != null && !x.hidden).sort((a, b) => a.order - b.order);
+  CLINICS = L.length ? L.map(x => ({ name: x.name, days: [0, 1, 2, 3, 4].map(i => String(x.days || '')[i] === '1' ? H : ''), note: x.note || '', weeks: x.weeks ? String(x.weeks).split(',').map(Number).filter(Boolean) : null })) : DEFAULTS;
+}
+applyList();
 fetch(API + '?action=clinics', { cache: 'no-store' }).then(r => r.json()).then(j => { if (j.ok && j.clinics) { setInfo(j.clinics); render(); } }).catch(() => {});
 const imgUrl = (id, w) => id ? (/^https?:/.test(id) ? id : 'https://lh3.googleusercontent.com/d/' + id + '=w' + (w || 800)) : '';
 const canEdit = () => window.SaweeStaff && SaweeStaff.user && (SaweeStaff.user.role === 'super' || SaweeStaff.user.role === 'dept' || SaweeStaff.has('dept'));
@@ -271,7 +291,45 @@ function editForm(name) {
     } catch (e) { $('eM').textContent = e.message; $('eS').disabled = false; $('eS').textContent = 'บันทึก'; }
   };
 }
-const hide = () => $('pop').classList.remove('show');
+function manager() {
+  let L = CLINICS.map(c => ({ orig: c.name, name: c.name, days: c.days.map(d => d ? '1' : '0').join(''), note: c.note || '', weeks: (c.weeks || []).join(',') }));
+  document.querySelector('.box .pimg')?.remove(); $('pop').querySelector('.box').classList.add('big');
+  $('pT').textContent = 'จัดการคลินิก'; $('pS').textContent = 'เพิ่ม · เปลี่ยนชื่อ · ลบ · เรียงลำดับ · กำหนดวันเปิด (เวลา 08.00–16.00 น.)';
+  const draw = () => {
+    $('pB').innerHTML = `<div class="ef"><div class="ml" id="ml">${L.map((c, k) => `<div class="mr" data-k="${k}">
+      <div class="t"><input type="text" data-f="name" value="${esc(c.name)}" placeholder="ชื่อคลินิก"><button data-a="up" title="เลื่อนขึ้น">↑</button><button data-a="dn" title="เลื่อนลง">↓</button><button class="del" data-a="del" title="ลบคลินิกนี้">✕</button></div>
+      <div class="d">${DN.map((n, i) => `<label><input type="checkbox" data-day="${i}" ${c.days[i] === '1' ? 'checked' : ''}>${n}</label>`).join('')}</div>
+      <div class="x"><input type="text" data-f="note" value="${esc(c.note)}" placeholder="หมายเหตุ เช่น วันอื่นมีนัดบ้าง"><input type="text" data-f="weeks" value="${esc(c.weeks)}" placeholder="เฉพาะสัปดาห์ที่ เช่น 1,3"></div></div>`).join('')}</div>
+      <button class="mg" id="mAdd" style="justify-self:start">＋ เพิ่มคลินิก</button>
+      <div class="m" id="mM"></div><div class="row"><button class="cx" id="mC">ยกเลิก</button><button class="sv" id="mS">บันทึก</button></div></div>`;
+  };
+  const sync = () => $('ml').querySelectorAll('.mr').forEach(r => { const c = L[+r.dataset.k]; c.name = r.querySelector('[data-f=name]').value; c.note = r.querySelector('[data-f=note]').value; c.weeks = r.querySelector('[data-f=weeks]').value; c.days = [0, 1, 2, 3, 4].map(i => r.querySelector(`[data-day="${i}"]`).checked ? '1' : '0').join(''); });
+  draw();
+  $('pB').onclick = async e => {
+    const a = e.target.dataset.a, row = e.target.closest('.mr');
+    if (a && row) { sync(); const k = +row.dataset.k;
+      if (a === 'up' && k > 0) [L[k - 1], L[k]] = [L[k], L[k - 1]];
+      if (a === 'dn' && k < L.length - 1) [L[k + 1], L[k]] = [L[k], L[k + 1]];
+      if (a === 'del' && confirm('ลบ "' + L[k].name + '" ออกจากตาราง?\n(ข้อมูลรูป/LINE ของคลินิกนี้ยังเก็บไว้ในชีต)')) L.splice(k, 1);
+      draw(); return; }
+    if (e.target.id === 'mAdd') { sync(); L.push({ orig: '', name: '', days: '00000', note: '', weeks: '' }); draw(); const ins = $('ml').querySelectorAll('[data-f=name]'); ins[ins.length - 1].focus(); return; }
+    if (e.target.id === 'mC') { $('pop').querySelector('.box').classList.remove('big'); hide(); return; }
+    if (e.target.id === 'mS') { sync();
+      const L2 = L.map(c => ({ ...c, name: c.name.trim() })).filter(c => c.name || c.orig);
+      if (L2.some(c => !c.name)) return $('mM').textContent = 'มีคลินิกที่ยังไม่มีชื่อ';
+      const seen = {}; for (const c of L2) { if (seen[c.name]) return $('mM').textContent = 'ชื่อคลินิกซ้ำ: ' + c.name; seen[c.name] = 1; }
+      e.target.disabled = true; e.target.textContent = 'กำลังบันทึก…'; $('mM').textContent = '';
+      try { const r = await SaweeStaff.api({ action: 'clinicSetList', list: L2 }); if (!r.ok) throw new Error(r.err || 'บันทึกไม่ได้');
+        setInfo(r.clinics); render(); $('pop').querySelector('.box').classList.remove('big'); hide();
+      } catch (er) { $('mM').textContent = er.message; e.target.disabled = false; e.target.textContent = 'บันทึก'; }
+    }
+  };
+  $('pop').classList.add('show');
+}
+$('mgB').onclick = manager;
+const paintMg = () => { $('mgB').hidden = !canEdit(); };
+window.addEventListener('sawee-staff', paintMg); setTimeout(paintMg, 300);
+const hide = () => { $('pop').classList.remove('show'); $('pB').onclick = null; $('pop').querySelector('.box').classList.remove('big'); };
 $('pop').addEventListener('click', e => { if (e.target.id === 'pop' || e.target.id === 'pX') hide(); });
 addEventListener('keydown', e => { if (e.key === 'Escape') hide(); if (e.key === 'Enter' && e.target.dataset && e.target.dataset.n) show(e.target.dataset.n); });
 document.addEventListener('click', e => { const r = e.target.closest('[data-n]'); if (r) show(r.dataset.n); });
