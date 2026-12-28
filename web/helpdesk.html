@@ -72,6 +72,18 @@
         // !! นำ URL ของ Web App ที่ Deploy ใหม่มาใส่ตรงนี้ !!
         const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxhmXHiFWbKcIbrQyNh800vbvoEcckcatqpywN1et4L14I7kXXT1Hel-U5kSLZaAS9_/exec';
 
+        // แนบ token เจ้าหน้าที่ (ระบบ login กลาง) ทุกครั้งที่เรียก Apps Script
+        const _fetch = window.fetch.bind(window);
+        window.fetch = (url, opt = {}) => {
+            const tok = window.SaweeStaff && SaweeStaff.token;
+            if (typeof url === 'string' && url.startsWith(SCRIPT_URL) && tok) {
+                if ((opt.method || 'GET').toUpperCase() === 'GET') url += (url.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(tok);
+                else if (typeof opt.body === 'string') { try { const b = JSON.parse(opt.body); b.token = tok; opt = { ...opt, body: JSON.stringify(b) }; } catch (e) {} }
+            }
+            return _fetch(url, opt);
+        };
+        const staffName = () => (window.SaweeStaff && SaweeStaff.user && (SaweeStaff.user.name || SaweeStaff.user.username)) || '';
+
         const defaultBrands = ["HP", "Dell", "Lenovo", "Asus", "Acer", "Apple", "Cisco", "TP-Link", "Epson", "Canon", "Brother", "APC", "Syndome", "Logitech", "Other"];
         const defaultCPUs = ["Intel Core i3", "Intel Core i5", "Intel Core i7", "Intel Core i9", "AMD Ryzen 3", "AMD Ryzen 5", "AMD Ryzen 7", "AMD Ryzen 9", "Apple M1", "Apple M2", "Other"];
         const defaultOS = ["Windows 7", "Windows 10 Pro", "Windows 11 Pro", "Windows 10 Home", "Windows 11 Home", "Winserver", "Windows Server 2019", "Windows Server 2022", "macOS", "Linux Ubuntu"];
@@ -166,114 +178,17 @@
             );
         };
 
-        // ส่ง prop role (general หรือ admin) เพื่อให้ Backend เช็คตัวแปร Password ได้ถูกจุด
-        const PinLogin = ({ role, onLogin, onCancel }) => {
-            const [pin, setPin] = useState(['', '', '', '', '']);
-            const [error, setError] = useState(false);
-            const [loading, setLoading] = useState(false);
-            const inputRefs = useRef([]);
-
-            useEffect(() => {
-                const storageKey = role === 'admin' ? 'sawee_admin_pin' : 'sawee_general_pin';
-                const savedPin = localStorage.getItem(storageKey);
-                if (savedPin && savedPin.length === 5) {
-                    verifyPin(savedPin, true);
-                } else {
-                    if (inputRefs.current[0]) {
-                        inputRefs.current[0].focus();
-                    }
-                }
-            }, [role]);
-
-            const handleChange = (index, value) => {
-                if (!/^[0-9]*$/.test(value)) return;
-                const newPin = [...pin];
-                newPin[index] = value;
-                setPin(newPin);
-                setError(false);
-
-                if (value !== '' && index < 4) {
-                    inputRefs.current[index + 1].focus();
-                }
-
-                if (newPin.every(p => p !== '')) {
-                    verifyPin(newPin.join(''), false);
-                }
-            };
-
-            const handleKeyDown = (index, e) => {
-                if (e.key === 'Backspace' && !pin[index] && index > 0) {
-                    inputRefs.current[index - 1].focus();
-                }
-            };
-
-            const verifyPin = async (fullPin, isAutoLogin = false) => {
-                setLoading(true);
-                try {
-                    const response = await fetch(SCRIPT_URL, {
-                        method: 'POST',
-                        body: JSON.stringify({ action: 'verifyPin', payload: { pin: fullPin, role: role } })
-                    });
-                    const result = await response.json();
-                    
-                    const storageKey = role === 'admin' ? 'sawee_admin_pin' : 'sawee_general_pin';
-                    if (result.status === 'success') {
-                        localStorage.setItem(storageKey, fullPin);
-                        onLogin();
-                    } else {
-                        localStorage.removeItem(storageKey);
-                        if (!isAutoLogin) {
-                            setError(true);
-                            setPin(['', '', '', '', '']);
-                            if (inputRefs.current[0]) inputRefs.current[0].focus();
-                        }
-                    }
-                } catch (err) {
-                    if (!isAutoLogin) alert("เกิดข้อผิดพลาดในการเชื่อมต่อระบบ");
-                } finally {
-                    setLoading(false);
-                }
-            };
-
-            return (
-                <div className={`flex h-full w-full items-center justify-center flex-col ${role==='admin' ? 'bg-black/60 fixed inset-0 z-[200] backdrop-blur-sm' : 'bg-gray-50'}`}>
-                    <div className="bg-white p-8 rounded-3xl shadow-lg flex flex-col items-center max-w-sm w-full mx-4 border border-gray-100 relative">
-                        {role === 'admin' && onCancel && (
-                            <button onClick={onCancel} className="absolute top-4 right-4 text-gray-400 hover:text-gray-700 bg-gray-100 p-1.5 rounded-full"><X size={18}/></button>
-                        )}
-                        <div className={`p-4 rounded-full mb-5 ${role === 'admin' ? 'bg-indigo-100 text-indigo-600' : 'bg-blue-100 text-blue-600'}`}>
-                            {role === 'admin' ? <Settings size={36} /> : <ShieldCheck size={36} />}
-                        </div>
-                        <h2 className="text-xl font-bold text-gray-800 mb-2">
-                            {role === 'admin' ? 'โหมดผู้ดูแลระบบ (Admin)' : 'ระบบ Helpdesk & IT'}
-                        </h2>
-                        <p className="text-sm text-gray-500 mb-8 text-center font-medium">
-                            {role === 'admin' ? 'กรุณาใส่รหัสสำหรับ Admin 5 หลัก' : 'กรุณาพิมพ์รหัสรพ. 5 ตัว เพื่อเข้าใช้งาน'}
-                        </p>
-                        
-                        <div className="flex gap-3 mb-6">
-                            {pin.map((digit, idx) => (
-                                <input
-                                    key={idx}
-                                    ref={el => inputRefs.current[idx] = el}
-                                    type="text"
-                                    inputMode="numeric"
-                                    maxLength={1}
-                                    value={digit}
-                                    onChange={(e) => handleChange(idx, e.target.value)}
-                                    onKeyDown={(e) => handleKeyDown(idx, e)}
-                                    className={`w-12 h-14 text-center text-2xl font-bold rounded-xl border-2 outline-none transition-all ${error ? 'border-red-500 bg-red-50 text-red-600' : 'border-gray-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 bg-white'}`}
-                                    disabled={loading}
-                                />
-                            ))}
-                        </div>
-                        
-                        {error && <p className="text-red-500 text-sm font-bold animate-bounce flex items-center bg-red-50 px-4 py-1.5 rounded-full"><XCircle size={16} className="mr-1"/> รหัสผิด! กรุณาลองใหม่</p>}
-                        {loading && <p className="text-blue-500 text-sm flex items-center font-bold"><Loader2 size={16} className="animate-spin mr-2"/> กำลังตรวจสอบ...</p>}
-                    </div>
+        const StaffGate = () => (
+            <div className="flex h-full w-full items-center justify-center flex-col bg-gray-50 p-4">
+                <div className="bg-white p-8 rounded-lg shadow-sm flex flex-col items-center max-w-sm w-full border border-gray-200">
+                    <div className="p-4 rounded-full mb-5 bg-blue-100 text-blue-700"><ShieldCheck size={36} /></div>
+                    <h2 className="text-xl font-bold text-gray-800 mb-2">ระบบแจ้งซ่อม / IT Helpdesk</h2>
+                    <p className="text-sm text-gray-500 mb-6 text-center">สำหรับเจ้าหน้าที่ รพ.สวี กรุณาเข้าสู่ระบบด้วยบัญชีเจ้าหน้าที่</p>
+                    <button onClick={() => window.SaweeStaff && SaweeStaff.open()} className="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 rounded-lg">เข้าสู่ระบบเจ้าหน้าที่</button>
+                    <p className="text-xs text-gray-400 mt-4 text-center">ยังไม่มีบัญชี? กดปุ่มด้านบนแล้วเลือกลงทะเบียน</p>
                 </div>
-            );
-        };
+            </div>
+        );
 
         function App() {
             const urlParams = new URLSearchParams(window.location.search);
@@ -281,6 +196,16 @@
 
             // ระดับสิทธิ์: 'none', 'general', 'admin'
             const [authLevel, setAuthLevel] = useState('none');
+            useEffect(() => {
+                const sync = () => {
+                    const S = window.SaweeStaff;
+                    setAuthLevel(!S || !S.user ? 'none' : (S.has('helpdesk') ? 'admin' : 'general'));
+                };
+                sync();
+                window.addEventListener('sawee-staff', sync);
+                const t = setInterval(sync, 1500);
+                return () => { window.removeEventListener('sawee-staff', sync); clearInterval(t); };
+            }, []);
             const [showAdminLogin, setShowAdminLogin] = useState(false);
             
             const isAdmin = authLevel === 'admin';
@@ -308,7 +233,7 @@
             // หากผ่าน URL ?action=admin ให้โชว์หน้าล็อกอินแอดมินรอเลยเมื่อเข้าระบบทั่วไปสำเร็จ
             useEffect(() => {
                 if (authLevel === 'general' && isUrlAdmin) {
-                    setShowAdminLogin(true);
+                    handleNotify('บัญชีนี้ยังไม่มีสิทธิ์ผู้ดูแลระบบแจ้งซ่อม');
                 }
             }, [authLevel, isUrlAdmin]);
 
@@ -487,7 +412,7 @@
 
             // แสดงหน้า Login ผู้ใช้ทั่วไป
             if (authLevel === 'none') {
-                return <PinLogin role="general" onLogin={() => setAuthLevel('general')} />;
+                return <StaffGate />;
             }
 
             if (isLoading) {
@@ -503,8 +428,7 @@
                 <div className="flex h-full bg-gray-100 font-sans relative overflow-hidden">
                 
                 {/* แสดงหน้า Login Admin (ทับแบบ Modal หากกดขอเข้าแอดมิน) */}
-                {showAdminLogin && (
-                    <PinLogin role="admin" onLogin={() => { setAuthLevel('admin'); setShowAdminLogin(false); }} onCancel={() => setShowAdminLogin(false)} />
+ />
                 )}
 
                 {isSyncing && (
@@ -553,12 +477,7 @@
                             <div className="my-4 border-t border-slate-700"></div>
                             <SidebarItem icon={<BookOpen size={20} />} label="คู่มือการใช้งานระบบ" active={activeTab === 'manual'} onClick={() => handleTabChange('manual')} />
 
-                            {!isAdmin && (
-                                <>
-                                    <div className="my-4 border-t border-slate-700"></div>
-                                    <SidebarItem icon={<Settings size={20} />} label="Admin Login" active={false} onClick={() => { setShowAdminLogin(true); setIsSidebarOpen(false); }} />
-                                </>
-                            )}
+
 
                             {isAdmin && (
                                 <>
@@ -605,15 +524,9 @@
                             </h2>
                         </div>
                         <div className="flex items-center">
-                            {isAdmin ? (
-                                <button onClick={() => { setAuthLevel('general'); setActiveTab('repair'); localStorage.removeItem('sawee_admin_pin'); }} className="text-sm font-semibold text-red-500 hover:bg-red-50 px-3 py-1.5 rounded-lg transition-colors mr-2">
-                                    ออกจาก Admin
-                                </button>
-                            ) : (
-                                <button onClick={() => { setAuthLevel('none'); localStorage.removeItem('sawee_general_pin'); }} className="text-sm font-semibold text-gray-500 hover:bg-gray-200 px-3 py-1.5 rounded-lg transition-colors mr-2">
-                                    Logout
-                                </button>
-                            )}
+                            <button onClick={() => window.SaweeStaff && SaweeStaff.open()} className="text-sm font-semibold text-gray-600 hover:bg-gray-200 px-3 py-1.5 rounded-lg transition-colors mr-2">
+                                {isAdmin ? 'ผู้ดูแล · ' : ''}{staffName().split(' ')[0] || 'บัญชี'}
+                            </button>
                             <button onClick={fetchAllData} className="flex items-center text-sm text-gray-500 hover:text-blue-600 bg-gray-100 hover:bg-blue-50 px-3 py-1.5 rounded-lg transition-colors shrink-0">
                                 <RefreshCw size={16} className="mr-2" /> <span className="hidden sm:inline">รีเฟรชข้อมูล</span>
                             </button>
@@ -1797,7 +1710,7 @@
                 <div className="bg-blue-600 px-4 md:px-8 py-5 text-white flex items-center gap-3 -mx-4 -mt-4 md:-mx-8 md:-mt-8 mb-6"><Wrench className="w-6 h-6 text-blue-200" /><h2 className="text-xl font-bold">แจ้งปัญหา / ส่งซ่อม IT</h2></div>
                 <form onSubmit={handleSubmit} className="space-y-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-1.5"><label className="text-sm font-bold text-slate-700">ชื่อผู้แจ้ง <span className="text-red-500">*</span></label><input type="text" name="requester" className="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-blue-500" required /></div>
+                    <div className="space-y-1.5"><label className="text-sm font-bold text-slate-700">ชื่อผู้แจ้ง <span className="text-red-500">*</span></label><input type="text" name="requester" defaultValue={staffName()} className="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-blue-500" required /></div>
                     <div className="space-y-1.5">
                         <label className="text-sm font-bold text-slate-700">หน่วยงาน <span className="text-red-500">*</span></label>
                         <select name="department" className="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm outline-none bg-white" required>
@@ -1963,7 +1876,7 @@
             <div className="hd-grad px-4 md:px-8 py-5 text-white flex items-center gap-3 -mx-4 -mt-4 md:-mx-8 md:-mt-8 mb-6"><Database className="w-6 h-6 text-purple-200 shrink-0" /><h2 className="text-xl font-bold">แบบฟอร์มขอข้อมูล / รายงาน (Data Query)</h2></div>
             <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-1.5"><label className="text-sm font-bold text-slate-700">ชื่อผู้ขอข้อมูล <span className="text-red-500">*</span></label><input type="text" name="requester" className="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-purple-500" required /></div>
+                <div className="space-y-1.5"><label className="text-sm font-bold text-slate-700">ชื่อผู้ขอข้อมูล <span className="text-red-500">*</span></label><input type="text" name="requester" defaultValue={staffName()} className="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-purple-500" required /></div>
                 <div className="space-y-1.5">
                     <label className="text-sm font-bold text-slate-700">หน่วยงาน <span className="text-red-500">*</span></label>
                     <select name="department" className="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm outline-none bg-white" required>
@@ -2573,5 +2486,6 @@
     const root = createRoot(document.getElementById('root'));
     root.render(<App />);
     </script>
+<script src="sawee-staff.js?v=4"></script>
 </body>
 </html>
