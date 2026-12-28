@@ -97,6 +97,7 @@
   const $ = id => document.getElementById(id);
   const msg = (id, t, ok) => { const m = $(id); if (m) { m.textContent = t || ''; m.className = 'ss-msg ' + (ok ? 'ok' : 'err'); } };
   async function busy(b, fn) { b.disabled = true; try { await fn(); } catch (e) { console.error(e); } b.disabled = false; }
+  const pwErr = p => !p ? 'กรุณาตั้งรหัสผ่าน' : /[\u0E00-\u0E7F]/.test(p) ? 'รหัสผ่านห้ามมีตัวอักษรภาษาไทย (กรุณาเปลี่ยนแป้นพิมพ์เป็นภาษาอังกฤษ)' : '';
   const enter = (ids, fn) => ids.forEach(i => $(i).addEventListener('keydown', e => { if (e.key === 'Enter') fn(); }));
 
   /* ---------------- เข้าสู่ระบบ ---------------- */
@@ -135,13 +136,13 @@
   }
   function resetForm(t) {
     view('ตั้งรหัสผ่านใหม่',
-      '<label>รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)</label><input id="ssP1" type="password" autocomplete="new-password">' +
+      '<label>รหัสผ่านใหม่ (ห้ามภาษาไทย)</label><input id="ssP1" type="password" autocomplete="new-password">' +
       '<label>ยืนยันรหัสผ่านใหม่</label><input id="ssP2" type="password" autocomplete="new-password">' +
       '<div class="ss-row"><button class="ss-b" id="ssGo">บันทึกรหัสผ่านใหม่</button></div><div class="ss-msg" id="ssM"></div>');
     $('ssP1').focus();
     const go = () => busy($('ssGo'), async () => {
       const a = $('ssP1').value, b = $('ssP2').value;
-      if (a.length < 8) return msg('ssM', 'รหัสผ่านอย่างน้อย 8 ตัว');
+      if (pwErr(a)) return msg('ssM', pwErr(a));
       if (a !== b) return msg('ssM', 'รหัสผ่านทั้งสองช่องไม่ตรงกัน');
       const r = await api({ action: 'resetDo', t, pw: a });
       if (!r.ok) return msg('ssM', r.err || 'ตั้งรหัสไม่ได้');
@@ -170,7 +171,7 @@
       '<label>ชื่อ-นามสกุล *</label><input id="ssN" autocomplete="name" placeholder="เช่น นางสาวสวี ใจดี">' +
       '<label>อีเมล * (ใช้เข้าสู่ระบบ)</label><input id="ssE" type="email" autocomplete="email">' +
       '<label>หน่วยงาน</label><select id="ssD"><option value="">— เลือกหน่วยงาน —</option>' + depts.map(d => '<option value="' + esc(d.id) + '">' + esc(d.name) + '</option>').join('') + '</select>' +
-      '<label>ตั้งรหัสผ่าน * (อย่างน้อย 8 ตัว)</label><input id="ssP1" type="password" autocomplete="new-password">' +
+      '<label>ตั้งรหัสผ่าน * (ห้ามภาษาไทย)</label><input id="ssP1" type="password" autocomplete="new-password">' +
       '<label>ยืนยันรหัสผ่าน *</label><input id="ssP2" type="password" autocomplete="new-password">' +
       '<div class="ss-row"><button class="ss-b" id="ssGo">บันทึกและเริ่มใช้งาน</button><button class="ss-b alt" id="ssCx">ยกเลิก</button></div><div class="ss-msg" id="ssM"></div>', false, true);
     $('ssN').focus();
@@ -179,7 +180,7 @@
       const n = $('ssN').value.trim(), e = $('ssE').value.trim(), p = $('ssP1').value;
       if (n.length < 4) return msg('ssM', 'กรุณากรอกชื่อ-นามสกุล');
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) return msg('ssM', 'กรุณากรอกอีเมลให้ถูกต้อง');
-      if (p.length < 8) return msg('ssM', 'รหัสผ่านอย่างน้อย 8 ตัว');
+      if (pwErr(p)) return msg('ssM', pwErr(p));
       if (p !== $('ssP2').value) return msg('ssM', 'ยืนยันรหัสผ่านไม่ตรงกัน');
       msg('ssM', 'กำลังบันทึก…', true);
       const r = await api({ action: 'join', ticket, username: uname || '', name: n, email: e, dept: $('ssD').value, password: p });
@@ -223,12 +224,12 @@
   function pw() {
     view('เปลี่ยนรหัสผ่าน',
       '<label>รหัสผ่านเดิม</label><input id="ssO" type="password" autocomplete="current-password">' +
-      '<label>รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)</label><input id="ssP1" type="password" autocomplete="new-password">' +
+      '<label>รหัสผ่านใหม่ (ห้ามภาษาไทย)</label><input id="ssP1" type="password" autocomplete="new-password">' +
       '<label>ยืนยันรหัสผ่านใหม่</label><input id="ssP2" type="password" autocomplete="new-password">' +
       '<div class="ss-row"><button class="ss-b" id="ssGo">บันทึก</button><button class="ss-b alt" id="ssBk">กลับ</button></div><div class="ss-msg" id="ssM"></div>');
     $('ssBk').onclick = () => menu();
     $('ssGo').onclick = () => busy($('ssGo'), async () => {
-      if ($('ssP1').value.length < 8) return msg('ssM', 'รหัสผ่านใหม่อย่างน้อย 8 ตัว');
+      if (pwErr($('ssP1').value)) return msg('ssM', pwErr($('ssP1').value));
       if ($('ssP1').value !== $('ssP2').value) return msg('ssM', 'ยืนยันรหัสผ่านไม่ตรงกัน');
       const r = await api({ action: 'password', old: $('ssO').value, pw: $('ssP1').value });
       if (!r.ok) return msg('ssM', r.err);
@@ -269,8 +270,8 @@
       };
       tr.querySelector('[data-sv]').onclick = e => busy(e.target, () => save());
       tr.querySelector('[data-rp]').onclick = e => {
-        const p = prompt('ตั้งรหัสผ่านใหม่ให้ ' + (u.name || u.username) + ' (อย่างน้อย 8 ตัว)\nแจ้งรหัสนี้ให้เจ้าของบัญชีโดยตรง แล้วให้เปลี่ยนเองภายหลัง');
-        if (p == null) return; if (p.length < 8) return msg('ssM', 'รหัสผ่านอย่างน้อย 8 ตัว');
+        const p = prompt('ตั้งรหัสผ่านใหม่ให้ ' + (u.name || u.username) + ' (ห้ามภาษาไทย)\nแจ้งรหัสนี้ให้เจ้าของบัญชีโดยตรง แล้วให้เปลี่ยนเองภายหลัง');
+        if (p == null) return; if (pwErr(p)) return msg('ssM', pwErr(p));
         busy(e.target, () => save({ password: p }));
       };
     });
@@ -278,7 +279,7 @@
   function code() {
     const jp = String(AD.joinPerms || '').split(',');
     $('ssA').innerHTML = '<div style="max-width:520px">' +
-      '<label>รหัสลงทะเบียนใหม่ (อย่างน้อย 8 ตัว)</label><div style="display:flex;gap:8px"><input id="ssC" autocomplete="off"><button class="ss-b alt" id="ssRnd" style="flex:none">สุ่ม</button></div>' +
+      '<label>รหัสลงทะเบียนใหม่ (ห้ามภาษาไทย)</label><div style="display:flex;gap:8px"><input id="ssC" autocomplete="off"><button class="ss-b alt" id="ssRnd" style="flex:none">สุ่ม</button></div>' +
       '<div class="ss-hint">เปลี่ยนแล้วรหัสเดิมใช้ลงทะเบียนไม่ได้ทันที (บัญชีที่ลงทะเบียนไปแล้วใช้งานได้ตามปกติ) · ระบบเก็บแบบเข้ารหัส จึงดูรหัสปัจจุบันย้อนหลังไม่ได้ ควรจดไว้</div>' +
       '<label style="margin-top:16px">สิทธิ์เริ่มต้นของผู้ลงทะเบียนใหม่</label><div class="ss-pc">' + AD.perms.map(p => '<label><input type="checkbox" data-p="' + p + '"' + (jp.indexOf(p) >= 0 ? ' checked' : '') + '>' + PN[p] + '</label>').join('') + '</div>' +
       '<div class="ss-hint">"หน้าหน่วยงาน" และ "เรื่องร้องเรียน" แก้ได้เฉพาะหน่วยงานที่ผู้ใช้เลือกตอนลงทะเบียน</div>' +
