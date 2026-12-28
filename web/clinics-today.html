@@ -68,7 +68,7 @@ function draw(){
   let nx=new Date(d),n=0;do{nx.setDate(nx.getDate()+1);n++}while((nx.getDay()===0||nx.getDay()===6)&&n<7);
   const tm=L.filter(c=>openOn(c,nx));
   const wk=d.getDay()>=1&&d.getDay()<=5;
-  document.getElementById('w').innerHTML=`<div class="hd"><b>วัน${DFULL[d.getDay()]}ที่ ${d.getDate()} ${MON[d.getMonth()]}</b><small>${wk?'เปิด '+today.length+' คลินิก · 08.00–16.00 น.':'วันหยุด'}</small></div>`+
+  document.getElementById('w').innerHTML=`<div class="hd"><b>วันนี้ ${d.getDate()} ${MON[d.getMonth()]}</b><small>${wk?'เปิด '+today.length+' คลินิก':'วันหยุด'}</small></div>`+
    '<div class="ls">'+(today.length?today.map(c=>`<div class="li${c.weeks?' wk':''}"><span>${esc(c.name)}</span><span>${c.days[d.getDay()-1]!==H?esc(tTxt(c.days[d.getDay()-1])):''}</span></div>`).join(''):`<div class="no">วันนี้ไม่มีคลินิกนัด · ห้องฉุกเฉินเปิด 24 ชั่วโมง</div>`)+'</div>'+
    `<div class="nx">วัน${DFULL[nx.getDay()]}: ${tm.length?esc(tm.map(c=>c.name).join(', ')):'ไม่มีคลินิกนัด'}</div>`+
    `<div class="ft"><a href="https://saweehospital.moph.go.th/s111/index.php/patients/services" target="_top">ตารางคลินิกทั้งหมด ›</a></div>`;
