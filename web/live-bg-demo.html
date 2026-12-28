@@ -25,7 +25,9 @@ body{color:var(--ink);font:14px/1.45 Sarabun,system-ui,sans-serif}
 .live-card{width:100%;max-width:760px;margin:0 auto;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;
  background:radial-gradient(circle at 92% 0%,rgba(255,255,255,.35),transparent 45%),linear-gradient(140deg,var(--g1) 0%,var(--g2) 55%,var(--g3) 100%);box-shadow:0 10px 26px var(--sh);transition:background .6s}
 .live-card{position:relative;isolation:isolate}
-.live-card::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:url(img/live-bg.jpg) left bottom/cover no-repeat;mix-blend-mode:luminosity;opacity:.28}
+.live-card::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:url(img/live-bg.jpg) left bottom/cover no-repeat;mix-blend-mode:luminosity;opacity:.42}
+.live-card .k,.live-card .box,.live-card .strip{background:rgba(255,255,255,.84)!important}
+.live-card .i{background:rgba(255,255,255,.8)!important}
 .live-card>*{position:relative;z-index:1}
 .head{display:flex;align-items:center;gap:8px;padding:10px 14px;color:#fff}
 .tag{display:inline-flex;align-items:center;gap:5px;font-weight:800;font-size:11.5px;border-radius:99px;padding:2px 9px;background:rgba(255,255,255,.22);white-space:nowrap}
