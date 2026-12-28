@@ -43,8 +43,8 @@ a.c:hover{border-color:#1565c0;box-shadow:0 4px 14px rgba(21,101,192,.15);transf
 <label>คำอธิบาย</label><input id="fd">
 <label>หมวด</label><select id="fg"></select><input id="fng" placeholder="หรือพิมพ์หมวดใหม่" style="margin-top:6px">
 <label>ไอคอน (อีโมจิ)</label><input id="fi" placeholder="🔗" maxlength="4">
-<div class="note">ลิงก์ที่เพิ่มเองจะจำไว้ในเครื่องนี้เท่านั้น</div>
-<div class="acts"><button class="g" onclick="dlg.close()">ยกเลิก</button><button onclick="saveX()">บันทึก</button></div></dialog>
+<div class="note">บันทึกลง Google Sheet — ทุกเครื่องเห็นเหมือนกัน</div>
+<div class="acts"><button class="g" onclick="dlg.close()">ยกเลิก</button><button id="bsave" onclick="saveX()">บันทึก</button></div></dialog>
 <script src="sawee-staff.js"></script>
 <script>
 const HOSP_IP=['61.19.40.38'];
@@ -53,6 +53,7 @@ const MENU=[
  ['Stroke',[
   ['🧠','#fde8ec','Stroke Situation Dashboard','สถานการณ์ผู้ป่วยโรคหลอดเลือดสมอง อ.สวี',S],
   ['📝','#e8f0fe','Sawee Stroke Registry','บันทึกและติดตามผู้ป่วย stroke',S+'register/'],
+  ['📊','#e7f6ee','Stroke Dashboard','สรุปภาพรวมจากทะเบียนผู้ป่วย stroke',S+'register/dashboard.html'],
  ]],
  ['ห้องฉุกเฉิน (ER)',[
   ['🚑','#fff1e0','ตัวชี้วัด ER','ตัวชี้วัดคุณภาพห้องฉุกเฉิน ดึงจาก HOSxP',S+'er/'],
@@ -60,25 +61,34 @@ const MENU=[
 ];
 function warn(){document.getElementById('out').innerHTML='<div class="warn"><h2>⚠️ ใช้งานได้เฉพาะในเครือข่าย รพ.สวี</h2><p>กรุณาเปิดหน้านี้จากเครื่องคอมพิวเตอร์ของโรงพยาบาล</p><button onclick="check()">↻ ลองอีกครั้ง</button></div>';}
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function getX(){try{return JSON.parse(localStorage.getItem('kpi_links')||'[]')}catch(e){return[]}}
-function setX(a){localStorage.setItem('kpi_links',JSON.stringify(a))}
-function card(i,bg,t,d,u,k){return '<a class="c" href="'+esc(u)+'" target="_blank" rel="noopener"><div class="ic" style="background:'+bg+'">'+esc(i)+'</div><div><b>'+esc(t)+'</b><small>'+esc(d)+'</small></div>'+(k!=null?'<button class="del" title="ลบลิงก์นี้" onclick="event.preventDefault();delX('+k+')">✕</button>':'')+'</a>';}
+const API='https://script.google.com/macros/s/AKfycbxiWhyIpHCDJEpqmBheRkdirF6KvMUs72AVNfEDQ8u03Q2m-1FBoILkYF-LsQIkeMTTEA/exec';
+let X=[];
+async function loadX(){try{const r=await (await fetch(API+'?action=kpiLinks',{cache:'no-store'})).json();if(r.ok&&r.links)X=r.links;}catch(e){}}
+function canDel(x){const u=window.SaweeStaff&&SaweeStaff.user;return u&&(u.role==='super'||u.username===x.by);}
+function card(i,bg,t,d,u,id){return '<a class="c" href="'+esc(u)+'" target="_blank" rel="noopener"><div class="ic" style="background:'+bg+'">'+esc(i)+'</div><div><b>'+esc(t)+'</b><small>'+esc(d)+'</small></div>'+(id?'<button class="del" title="ลบลิงก์นี้" onclick="event.preventDefault();delX(\''+esc(id)+'\')">✕</button>':'')+'</a>';}
 function menu(){
- const X=getX(), groups=MENU.map(([g,it])=>[g,it.map(a=>card(...a))]);
- X.forEach((x,k)=>{let gr=groups.find(g=>g[0]===x.g);if(!gr){gr=[x.g,[]];groups.push(gr);}gr[1].push(card(x.i||'🔗','#eef2f7',x.t,x.d||'',x.u,k));});
+ const groups=MENU.map(([g,it])=>[g,it.map(a=>card(...a))]);
+ X.forEach(x=>{let gr=groups.find(g=>g[0]===x.group);if(!gr){gr=[x.group,[]];groups.push(gr);}gr[1].push(card(x.icon||'🔗','#eef2f7',x.title,x.desc||'',x.url,canDel(x)?x.id:null));});
  document.getElementById('out').innerHTML=groups.map(([g,c])=>'<div class="grp">'+esc(g)+'</div><div class="grid">'+c.join('')+'</div>').join('')+
   '<div class="grp">&nbsp;</div><div class="grid"><a class="c add" href="#" onclick="event.preventDefault();addDlg()">＋ เพิ่มลิงก์ใหม่</a></div>';}
-function addDlg(){const d=document.getElementById('dlg'),gs=[...new Set(MENU.map(m=>m[0]).concat(getX().map(x=>x.g)))];
+function addDlg(){
+ if(!(window.SaweeStaff&&SaweeStaff.user)){alert('กรุณาเข้าสู่ระบบเจ้าหน้าที่ก่อน (ปุ่ม "เจ้าหน้าที่" มุมขวาบน)');window.SaweeStaff&&SaweeStaff.open();return;}
+ const d=document.getElementById('dlg'),gs=[...new Set(MENU.map(m=>m[0]).concat(X.map(x=>x.group)))];
  document.getElementById('fg').innerHTML=gs.map(g=>'<option>'+esc(g)+'</option>').join('');d.showModal();}
-function saveX(){const v=id=>document.getElementById(id).value.trim();
- const t=v('ft'),u=v('fu'),g=v('fng')||v('fg');if(!t||!/^https?:\/\//i.test(u)){alert('กรุณาใส่ชื่อ และลิงก์ที่ขึ้นต้นด้วย http:// หรือ https://');return;}
- const X=getX();X.push({t,u,g,d:v('fd'),i:v('fi')||'🔗'});setX(X);document.getElementById('dlg').close();document.querySelectorAll('#dlg input').forEach(i=>i.value='');menu();}
-function delX(k){if(!confirm('ลบลิงก์นี้?'))return;const X=getX();X.splice(k,1);setX(X);menu();}
+async function saveX(){const v=id=>document.getElementById(id).value.trim();
+ const link={title:v('ft'),url:v('fu'),group:v('fng')||v('fg'),desc:v('fd'),icon:v('fi')||'🔗'};
+ if(!link.title||!/^https?:\/\//i.test(link.url)){alert('กรุณาใส่ชื่อ และลิงก์ที่ขึ้นต้นด้วย http:// หรือ https://');return;}
+ const btn=document.getElementById('bsave');btn.disabled=true;btn.textContent='กำลังบันทึก…';
+ try{const r=await SaweeStaff.api({action:'kpiSave',link});if(!r.ok)throw new Error(r.err||'บันทึกไม่ได้');X=r.links;
+  document.getElementById('dlg').close();document.querySelectorAll('#dlg input').forEach(i=>i.value='');menu();}
+ catch(e){alert(e.message);}finally{btn.disabled=false;btn.textContent='บันทึก';}}
+async function delX(id){if(!confirm('ลบลิงก์นี้? (ทุกเครื่องจะไม่เห็นอีก)'))return;
+ try{const r=await SaweeStaff.api({action:'kpiDel',id});if(!r.ok)throw new Error(r.err);X=r.links;menu();}catch(e){alert(e.message);}}
 async function check(){
  document.getElementById('out').innerHTML='<div class="st"><div class="sp"></div>กำลังตรวจสอบ…</div>';
  try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),5000);
   const j=await (await fetch('https://api.ipify.org?format=json',{cache:'no-store',signal:ac.signal})).json();clearTimeout(t);
-  HOSP_IP.includes(j.ip)?menu():warn();}catch(e){warn();}
+  if(HOSP_IP.includes(j.ip)){await loadX();menu();}else warn();}catch(e){warn();}
 }
 check();
 </script>
