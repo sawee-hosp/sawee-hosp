@@ -28,7 +28,7 @@ textarea{height:70px;resize:none}
 .st button.on{color:#f5b301}
 </style></head><body>
 <div class="w" id="f">
- <div class="st"><span id="stL">ให้คะแนนบริการ</span><div class="s" id="st" role="radiogroup" aria-label="ให้คะแนน 1 ถึง 5 ดาว"><button data-v="1" aria-label="1 ดาว">★</button><button data-v="2" aria-label="2 ดาว">★</button><button data-v="3" aria-label="3 ดาว">★</button><button data-v="4" aria-label="4 ดาว">★</button><button data-v="5" aria-label="5 ดาว">★</button></div></div>
+ <div class="st"><span id="stL">ให้ดาว</span><div class="s" id="st" role="radiogroup" aria-label="ให้คะแนน 1 ถึง 5 ดาว"><button data-v="1" aria-label="1 ดาว">★</button><button data-v="2" aria-label="2 ดาว">★</button><button data-v="3" aria-label="3 ดาว">★</button><button data-v="4" aria-label="4 ดาว">★</button><button data-v="5" aria-label="5 ดาว">★</button></div></div>
  <div class="ty" id="ty"><button data-t="complaint" class="on">ร้องเรียน</button><button data-t="praise">ชื่นชม</button><button data-t="suggest">เสนอแนะ</button></div>
  <select id="dept" aria-label="หน่วยงาน"><option value="">กำลังโหลด…</option></select>
  <textarea id="detail" maxlength="1000" placeholder="รายละเอียด" aria-label="รายละเอียด"></textarea>
@@ -45,7 +45,7 @@ textarea{height:70px;resize:none}
 <script>
 const API='https://script.google.com/macros/s/AKfycbxiWhyIpHCDJEpqmBheRkdirF6KvMUs72AVNfEDQ8u03Q2m-1FBoILkYF-LsQIkeMTTEA/exec';
 const $=id=>document.getElementById(id);let type='complaint',rating=0;
-const SL=['ให้คะแนนบริการ','ควรปรับปรุงมาก','ควรปรับปรุง','พอใช้','ดี','ดีมาก'];
+const SL=['ให้ดาว','ควรปรับปรุงมาก','ควรปรับปรุง','พอใช้','ดี','ดีมาก'];
 const paintSt=v=>{[...$('st').children].forEach(b=>b.classList.toggle('on',+b.dataset.v<=v));$('stL').textContent=SL[v]};
 $('st').onclick=e=>{const b=e.target.closest('button');if(!b)return;rating=+b.dataset.v;paintSt(rating);
   if(!$('detail').value.trim()){const t=rating>=4?'praise':rating<=2?'complaint':'suggest';type=t;[...$('ty').children].forEach(x=>x.classList.toggle('on',x.dataset.t===t))}};
