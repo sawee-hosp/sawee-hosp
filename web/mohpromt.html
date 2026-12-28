@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เลื่อนนัดผ่านหมอพร้อม · โรงพยาบาลสวี</title>
+<link rel="icon" href="sawee-favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=Trirong:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sawee-header.css?v=1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.7 Sarabun,sans-serif;color:#1d2b3a;background:#f5f8fc}
+.wrap{max-width:920px;margin:0 auto;padding:20px 16px 48px}
+.box{background:#fff;border:1px solid #e3e9f2;padding:20px 22px;margin-bottom:14px}
+h2{font:700 21px/1.35 Trirong,serif;color:#0b2a5b;margin:0 0 10px}
+h3{font-size:17px;margin:0 0 4px;color:#0b2a5b}
+.lead{font-size:17px}
+.steps{counter-reset:s;display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.steps li{counter-increment:s;display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start}
+.steps li::before{content:counter(s);width:40px;height:40px;display:grid;place-items:center;background:#0b2a5b;color:#fff;font-weight:700;font-size:18px}
+.steps p{margin:0;color:#3b4a5e}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:720px){.two{grid-template-columns:1fr}}
+.add{display:flex;gap:16px;align-items:center;border-left:4px solid #06c755;background:#f3fbf5;padding:14px 16px}
+.add .qr{width:132px;height:132px;flex:none;background:#fff;padding:6px;border:1px solid #d6ead9}
+.add .qr img,.add .qr canvas{width:100%!important;height:100%!important}
+.btn{display:inline-block;background:#06c755;color:#fff;text-decoration:none;font-weight:700;padding:10px 18px;margin-top:8px}
+.btn.alt{background:#0b2a5b}
+.note{border-left:4px solid #e0a100;background:#fffaf0;padding:12px 16px;font-size:15px}
+.note b{color:#8a5a00}
+.ok{border-left:4px solid #1565c0;background:#f2f7fd;padding:12px 16px;font-size:15px}
+ul.tight{margin:6px 0 0;padding-left:20px}
+.small{font-size:14px;color:#5b6b82}
+</style>
+</head>
+<body>
+<header class="sh"><div class="sh-in"><div class="sh-t"><h1>เลื่อนนัดผ่านหมอพร้อม</h1><p>โรงพยาบาลสวี · ดูใบนัด ยืนยัน เลื่อน หรือยกเลิกนัดได้เองทางมือถือ</p></div><div class="sh-act"></div></div></header>
+<main class="wrap">
+
+<div class="box">
+  <p class="lead" style="margin:0">ผู้รับบริการของโรงพยาบาลสวีสามารถ <b>ดูใบนัด ยืนยันนัด เลื่อนนัด หรือยกเลิกนัด</b> ได้ด้วยตนเองผ่าน <b>LINE หมอพร้อม</b> หรือ <b>แอปพลิเคชันหมอพร้อม</b> ของกระทรวงสาธารณสุข ไม่ต้องเดินทางมาโรงพยาบาลหรือโทรศัพท์</p>
+</div>
+
+<div class="box">
+  <h2>เริ่มใช้งานครั้งแรก</h2>
+  <div class="add">
+    <div class="qr" id="qr"></div>
+    <div>
+      <h3>เพิ่มเพื่อน LINE หมอพร้อม</h3>
+      <p style="margin:0" class="small">สแกน QR ด้วยแอป LINE หรือกดปุ่มด้านล่าง</p>
+      <a class="btn" href="https://page.line.me/?accountId=mophconnect" target="_blank" rel="noopener">เพิ่มเพื่อน LINE หมอพร้อม</a>
+    </div>
+  </div>
+  <ol class="steps" style="margin-top:16px">
+    <li><div><h3>เพิ่มเพื่อนและลงทะเบียน</h3><p>เพิ่มเพื่อน LINE หมอพร้อม หรือดาวน์โหลดแอป "หมอพร้อม" จาก App Store / Google Play แล้วลงทะเบียนด้วยเลขบัตรประชาชนและเบอร์โทรศัพท์ของผู้ป่วย</p></div></li>
+    <li><div><h3>ยืนยันตัวตน</h3><p>ทำตามขั้นตอนยืนยันตัวตนในหมอพร้อม หากทำเองไม่ได้ ติดต่อจุดบริการหมอพร้อมของโรงพยาบาลให้เจ้าหน้าที่ช่วยได้</p></div></li>
+    <li><div><h3>ดูใบนัด</h3><p>เมื่อโรงพยาบาลลงนัดให้ จะมีข้อความแจ้งเตือนในหมอพร้อม และดูนัดทั้งหมดได้ที่เมนู <b>ประวัติสุขภาพ → ใบนัดของคุณ</b></p></div></li>
+  </ol>
+</div>
+
+<div class="two">
+  <div class="box">
+    <h2>เลื่อนนัด</h2>
+    <ol class="steps">
+      <li><div><p>เปิดใบนัดที่ต้องการในหมอพร้อม</p></div></li>
+      <li><div><p>กด <b>เลื่อนนัด</b> แล้วเลือกวันและเวลาใหม่ที่คลินิกเปิดรับ</p></div></li>
+      <li><div><p>กดยืนยัน ระบบจะแจ้งผลกลับในหมอพร้อม</p></div></li>
+    </ol>
+  </div>
+  <div class="box">
+    <h2>ยืนยัน หรือ ยกเลิกนัด</h2>
+    <ol class="steps">
+      <li><div><p>เปิดใบนัดที่ต้องการในหมอพร้อม</p></div></li>
+      <li><div><p>กด <b>ยืนยันนัด</b> หากมาตามนัดได้ หรือ <b>ยกเลิกนัด</b> หากไม่ต้องการนัดนี้แล้ว</p></div></li>
+      <li><div><p>หากยกเลิกแล้วต้องการนัดใหม่ เลือกวันใหม่ได้จากหมอพร้อม หรือติดต่อคลินิก</p></div></li>
+    </ol>
+  </div>
+</div>
+
+<div class="box">
+  <div class="note"><b>ข้อควรทราบ</b>
+    <ul class="tight">
+      <li>ปุ่มและชื่อเมนูในหมอพร้อมอาจเปลี่ยนตามการปรับปรุงแอปของกระทรวงสาธารณสุข</li>
+      <li>วันที่เลือกได้เป็นวันที่คลินิกเปิดรับนัด ดู <a href="services.html">ตารางให้บริการคลินิก</a></li>
+      <li>ผู้ป่วยที่ต้องรับยาต่อเนื่อง หากเลื่อนนัดแล้วยาไม่พอถึงวันนัดใหม่ กรุณาแจ้งคลินิก</li>
+      <li>นัดเจาะเลือดหรือเตรียมตัวก่อนตรวจ ให้ปฏิบัติตามที่แพทย์สั่งสำหรับวันนัดใหม่</li>
+    </ul>
+  </div>
+</div>
+
+<div class="box">
+  <div class="ok">ใช้หมอพร้อมไม่ได้ หรือไม่พบใบนัด? ติดต่อคลินิกได้โดยตรง
+    <div><a class="btn alt" href="phone.html">☎ เบอร์โทรภายใน รพ.สวี</a> <a class="btn alt" href="services.html">ตารางให้บริการคลินิก</a></div>
+    <p class="small" style="margin:8px 0 0">โรงพยาบาลสวี โทร 077-531206 · วันจันทร์–ศุกร์ 08.00–16.00 น.</p>
+  </div>
+</div>
+
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>try{new QRCode(document.getElementById('qr'),{text:'https://page.line.me/?accountId=mophconnect',width:240,height:240,correctLevel:QRCode.CorrectLevel.M})}catch(e){}</script>
+<script src="sawee-staff.js"></script>
+</body>
+</html>
