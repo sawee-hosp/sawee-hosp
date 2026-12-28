@@ -49,6 +49,7 @@
 .ss-hint{font-size:12.5px;color:#64748b;margin-top:6px}
 @media(max-width:600px){#ssBtn .lbl{display:none}#ssBtn{padding:8px 10px}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  if (!window.__pwEye) { const pe = document.createElement('script'); pe.src = 'https://sawee-hosp.github.io/sawee-hosp/web/pw-eye.js'; document.head.appendChild(pe); }
 
   /* ---------------- ปุ่ม ---------------- */
   const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';
@@ -103,8 +104,9 @@
     view('เข้าสู่ระบบ',
       '<label>อีเมล หรือชื่อผู้ใช้</label><input id="ssU" autocomplete="username">' +
       '<label>รหัสผ่าน</label><input id="ssP" type="password" autocomplete="current-password">' +
-      '<div class="ss-row"><button class="ss-b" id="ssGo">เข้าสู่ระบบ</button></div><div class="ss-msg" id="ssM"></div>');
-    $('ssU').focus();
+      '<div class="ss-row"><button class="ss-b" id="ssGo">เข้าสู่ระบบ</button></div><div class="ss-msg" id="ssM"></div>' +
+      '<button class="ss-lnk" id="ssFg" type="button">ลืมรหัสผ่าน?</button>');
+    $('ssU').focus(); $('ssFg').onclick = forgot;
     const go = () => busy($('ssGo'), async () => {
       msg('ssM', 'กำลังตรวจสอบ…', true);
       const r = await api({ action: 'login', username: $('ssU').value.trim(), password: $('ssP').value });
@@ -113,6 +115,40 @@
       set(r); close();
     });
     $('ssGo').onclick = go; enter(['ssU', 'ssP'], go);
+  }
+
+  /* ---------------- ลืมรหัสผ่าน: ส่งลิงก์ตั้งรหัสใหม่ทางอีเมล ---------------- */
+  function forgot() {
+    view('ลืมรหัสผ่าน',
+      '<div class="ss-hint">กรอกอีเมลหรือชื่อผู้ใช้ ระบบจะส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ไปที่อีเมลที่ลงทะเบียนไว้ (ลิงก์ใช้ได้ 30 นาที)</div>' +
+      '<label>อีเมล หรือชื่อผู้ใช้</label><input id="ssU" autocomplete="username">' +
+      '<div class="ss-row"><button class="ss-b" id="ssGo">ส่งลิงก์ทางอีเมล</button><button class="ss-b alt" id="ssBk">กลับ</button></div><div class="ss-msg" id="ssM"></div>');
+    $('ssU').focus(); $('ssBk').onclick = login;
+    const go = () => busy($('ssGo'), async () => {
+      const u = $('ssU').value.trim(); if (!u) return msg('ssM', 'กรุณากรอกอีเมลหรือชื่อผู้ใช้');
+      msg('ssM', 'กำลังส่ง…', true);
+      const r = await api({ action: 'resetReq', username: u, url: location.href.split('#')[0].replace(/[?&]sreset=[^&]*/, '') });
+      if (!r.ok) return msg('ssM', r.err || 'ส่งไม่ได้');
+      msg('ssM', 'ถ้าข้อมูลถูกต้อง ระบบส่งลิงก์ไปที่อีเมลแล้ว กรุณาเช็คกล่องจดหมาย (และโฟลเดอร์สแปม)', true);
+    });
+    $('ssGo').onclick = go; enter(['ssU'], go);
+  }
+  function resetForm(t) {
+    view('ตั้งรหัสผ่านใหม่',
+      '<label>รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)</label><input id="ssP1" type="password" autocomplete="new-password">' +
+      '<label>ยืนยันรหัสผ่านใหม่</label><input id="ssP2" type="password" autocomplete="new-password">' +
+      '<div class="ss-row"><button class="ss-b" id="ssGo">บันทึกรหัสผ่านใหม่</button></div><div class="ss-msg" id="ssM"></div>');
+    $('ssP1').focus();
+    const go = () => busy($('ssGo'), async () => {
+      const a = $('ssP1').value, b = $('ssP2').value;
+      if (a.length < 8) return msg('ssM', 'รหัสผ่านอย่างน้อย 8 ตัว');
+      if (a !== b) return msg('ssM', 'รหัสผ่านทั้งสองช่องไม่ตรงกัน');
+      const r = await api({ action: 'resetDo', t, pw: a });
+      if (!r.ok) return msg('ssM', r.err || 'ตั้งรหัสไม่ได้');
+      history.replaceState(null, '', location.href.replace(/([?&])sreset=[^&#]*&?/, '$1').replace(/[?&](#|$)/, '$1'));
+      msg('ssM', 'ตั้งรหัสผ่านใหม่แล้ว กรุณาเข้าสู่ระบบ', true); setTimeout(login, 1200);
+    });
+    $('ssGo').onclick = go; enter(['ssP1', 'ssP2'], go);
   }
 
   /* ---------------- ลงทะเบียน: 1) รหัส 2) ข้อมูล ---------------- */
@@ -281,7 +317,8 @@
     log(act, target, detail) { if (TOK) api({ action: 'logExt', act, target, detail }).catch(() => {}); }
   };
   if (/[?&]embed=1/.test(location.search)) return;
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+  const boot = () => { mount(); const t = new URLSearchParams(location.search).get('sreset'); if (t) resetForm(t); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   // ตรวจ token ยังใช้ได้ไหม (เช่นถูกปิดบัญชี/หมดอายุฝั่งเซิร์ฟเวอร์)
   if (TOK) api({ action: 'me' }).then(r => { if (r.ok && r.user) { USER = r.user; LS('sawee_staff', JSON.stringify({ token: TOK, user: USER, exp: JSON.parse(LS('sawee_staff') || '{}').exp || Date.now() + TTL })); paint(); } }).catch(() => {});
 })();

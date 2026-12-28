@@ -250,4 +250,5 @@ $('uSave').onclick=async()=>{const u={username:$('uName').value.trim(),name:$('u
 /* ---------- me ---------- */
 $('mSave').onclick=async()=>{const r=await api({action:'password',old:$('mOld').value,pw:$('mNew').value});msg('mMsg',r,'เปลี่ยนรหัสผ่านแล้ว');if(r.ok){$('mOld').value='';$('mNew').value=''}};
 </script>
+<script src="https://sawee-hosp.github.io/sawee-hosp/web/pw-eye.js"></script>
 </body></html>

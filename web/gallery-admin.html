@@ -164,4 +164,5 @@ $('mgGrid').onclick=async e=>{const t=e.target.closest('.th');if(!t)return;const
 $('mgSave').onclick=async()=>{const n=$('mgName').value.trim();if(!n)return;$('mgMsg').textContent='กำลังบันทึก…';$('mgMsg').className='msg';
   const r=await post({action:'renameAlbum',folder:$('mgSel').value,name:n});$('mgMsg').textContent=r.ok?'บันทึกแล้ว':r.err;$('mgMsg').className='msg '+(r.ok?'ok':'err');if(r.ok){mgLoad();loadList()}};
 </script>
+<script src="https://sawee-hosp.github.io/sawee-hosp/web/pw-eye.js"></script>
 </body></html>

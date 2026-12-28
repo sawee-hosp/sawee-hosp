@@ -1346,5 +1346,6 @@ async function saveAiKey(){
   try{await call('setAiKey',{key:key,model:model});Q('#aiKey').value='';toast(key==='-'?'ลบ API key แล้ว':'บันทึกแล้ว');await loadSettings();}catch(e){toast(msg(e),true);}finally{busy(false);}
 }
 </script>
+<script src="https://sawee-hosp.github.io/sawee-hosp/web/pw-eye.js"></script>
 </body>
 </html>
