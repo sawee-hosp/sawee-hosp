@@ -211,3 +211,11 @@ ul.sawee-stat li::after{content:" ครั้ง"}
   .wide,.wide > div{padding:0 !important;margin:0 !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;background:none !important}
   .wide iframe{width:100% !important;display:block}
 }
+
+/* v13: หน้าเต็มจอ (-ms1 wide) ให้ชิดใต้แถบเมนูเหมือนเดิม — ล้างระยะบนของทุกชั้นที่ครอบ .wide */
+#container-wrapper:has(.wide),
+#container-wrapper:has(.wide) > #main,
+#container-wrapper:has(.wide) #main *:has(.wide),
+#container-wrapper:has(.wide) .wide,
+#container-wrapper:has(.wide) .wide iframe{padding-top:0 !important;margin-top:0 !important;border-top:0 !important}
+#container-wrapper:has(.wide) #main div[class^="module"]{margin-top:0 !important}
