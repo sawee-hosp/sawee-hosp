@@ -83,7 +83,7 @@ body{color:var(--ink);font:14px/1.45 Sarabun,system-ui,sans-serif}
   <div class="kp">
    <div class="k"><span class="l">ผู้ป่วยนัดวันนี้</span><span class="v"><span id="vAppt">–</span><small>ราย</small></span><span class="s" id="sVisit"></span></div>
    <div class="k"><span class="l">รอแพทย์ตรวจ</span><span class="v"><span id="vWait">–</span><small>คน</small></span><span class="st" id="stWait"></span></div>
-   <div class="k"><span class="l">แพทย์เข้าตรวจ</span><span class="v"><span id="vDoc">–</span><small>ท่าน</small></span><span class="s" id="sPerDoc"></span></div>
+   <div class="k"><span class="l">แพทย์ตอนนี้</span><span class="v"><span id="vDoc">–</span><small>ท่าน</small></span><span class="s" id="sPerDoc"></span></div>
   </div>
   <div class="info">
    <div class="i">ผู้ป่วยใน <b><span id="vIpd">–</span><small id="vBeds"></small></b></div>
@@ -149,7 +149,7 @@ function render(j) {
   if (wait == null) { st.textContent = ''; st.style.cssText = ''; }
   else { const [t, bg, c] = wait <= 15 ? ['คล่องตัว', '#dcfce7', '#166534'] : wait <= 35 ? ['ปานกลาง', '#fef3c7', '#92400e'] : ['หนาแน่น', '#fee2e2', '#991b1b'];
     st.textContent = t; st.style.background = bg; st.style.color = c; }
-  const seen = num(L.seen); $('sPerDoc').textContent = seen != null ? `ตรวจแล้ว ${fmt(seen)} คน` : '';
+  const seen = num(L.seen), dday = num(L.doctors_day); $('sPerDoc').textContent = [dday != null ? `ทั้งวัน ${fmt(dday)} ท่าน` : '', seen != null ? `ตรวจ ${fmt(seen)} คน` : ''].filter(Boolean).join(' · ');
 
   const hours = {}; (j.hours || []).forEach(h => hours[h.h] = h);
   const cols = []; for (let h = OPEN_H; h < CLOSE_H; h++) cols.push(h);
