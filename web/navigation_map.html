@@ -5,8 +5,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>แผนที่ 3 มิติและนำทางภายในอาคาร · โรงพยาบาลสวี</title>
 <link rel="icon" href="sawee-favicon.png">
-<meta http-equiv="refresh" content="1;url=hospital-map.html">
-<script>location.replace('hospital-map.html');</script>
+<!-- เปิดตรง ๆ = ไปหน้าแผนที่ทันที / ถูกฝังในเว็บ รพ. = แสดงหน้าปกให้กดเปิดเต็มจอ -->
+<script>if(window.top===window.self)location.replace('hospital-map.html');</script>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}body{font:16px/1.6 Sarabun,sans-serif;color:#12304f;background:#f5f8fc;padding:14px}
+main{max-width:940px;margin:0 auto;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 4px 20px rgba(18,48,79,.12)}
+img{display:block;width:100%;height:auto;aspect-ratio:15/8;object-fit:cover;background:#e6eee8}
+.t{padding:20px 22px 24px}h1{font-size:25px;font-weight:800;line-height:1.3}p{color:#5b6f84;margin:6px 0 16px}
+.r{display:flex;gap:10px;flex-wrap:wrap}.b{flex:1 1 220px;text-align:center;text-decoration:none;font-weight:700;font-size:17px;padding:13px 18px;border-radius:999px;background:#1565c0;color:#fff}.b.a{background:#e3eefa;color:#0b3a75}.b:focus-visible{outline:3px solid #7db4ee;outline-offset:2px}
+</style>
 </head>
-<body style="font-family:sans-serif;text-align:center;padding:40px 16px"><a href="hospital-map.html">เปิดแผนที่ 3 มิติ โรงพยาบาลสวี</a></body>
+<body>
+<main>
+<a href="hospital-map.html" target="_top"><img src="map/cover.jpg" alt="แผนที่ 3 มิติ โรงพยาบาลสวี"></a>
+<div class="t"><h1>แผนที่ 3 มิติ <span style="white-space:nowrap">โรงพยาบาลสวี</span></h1><p>ดูว่าตอนนี้คนมากหรือน้อย เลือกวันมาที่คนน้อย และหาทางไปห้องที่ต้องการ</p>
+<div class="r"><a class="b" href="hospital-map.html" target="_top">เปิดแผนที่</a><a class="b a" href="hospital-indoor.html" target="_top">นำทางไปห้องตรวจ</a></div></div>
+</main>
+</body>
 </html>
