@@ -231,7 +231,7 @@ const fmt=v=>(Math.round(v*100)/100).toString();
 const hhmm=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/3600)%24).padStart(2,'0')+':'+String(Math.floor(s/60)%60).padStart(2,'0');};
 const arr=v=>Array.isArray(v)?v.filter(x=>x!==''&&x!=null):(v==null||String(v).trim()===''?[]:String(v).split(/\s*,\s*/).filter(Boolean));
 /* หน้าเว็บสาธารณะ: อ่านผังจากไฟล์ ไม่เชื่อมต่อระบบภายใน */
-function api(a){return a==='layout'?fetch('map/plan.json?v=1').then(r=>r.json()).then(d=>({data:d,status:'published'})):Promise.resolve({deps:{},ctr:{}});}
+function api(a){return a==='layout'?fetch('map/plan.json?v=2').then(r=>r.json()).then(d=>({data:d,status:'published'})):Promise.resolve({deps:{},ctr:{}});}
 function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),ms||3200);}
 function modal(h){$('mbox').innerHTML=h;$('modal').classList.add('on');}
 function closeModal(){$('modal').classList.remove('on');$('mbox').classList.remove('wide');}

@@ -6,7 +6,7 @@
 <title>แผนที่ 3 มิติ โรงพยาบาลสวี · ดูความหนาแน่นและนำทาง</title>
 <meta name="description" content="แผนที่ 3 มิติ โรงพยาบาลสวี ดูความหนาแน่นตอนนี้ วางแผนวันมา ค้นหาห้องตรวจ และนำทางภายในอาคาร">
 <link rel="icon" href="sawee-favicon.png">
-<link rel="preload" href="map/campus.bin" as="fetch" crossorigin>
+<link rel="preload" href="map/campus.bin?v=3" as="fetch" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#12304f;--dim:#5b6f84;--blue:#1565c0;--deep:#0b3a75;--line:#dfe8f1;--ok:#1b8a5a;--mid:#c77700;--hi:#c62828}
@@ -34,8 +34,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #7db4
 #tool{position:fixed;right:18px;bottom:92px;display:flex;flex-direction:column;gap:9px;z-index:5}#tool button{width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 3px 14px rgba(18,48,79,.18);display:grid;place-items:center;font-weight:800;font-size:14px}#tool button:hover{background:#eef5fc}
 #home{position:fixed;right:18px;top:18px;z-index:5;padding:9px 18px;border-radius:999px;text-decoration:none;font-weight:700}
 .pin{position:fixed;left:0;top:0;z-index:2;display:flex;flex-direction:column;align-items:center;will-change:transform;pointer-events:none}.pin button{pointer-events:auto;display:flex;align-items:center;gap:7px;background:#fff;border-radius:999px;padding:4px 13px 4px 4px;font-weight:700;font-size:14px;white-space:nowrap;box-shadow:0 3px 12px rgba(18,48,79,.24)}.pin i{width:26px;height:26px;border-radius:50%;background:var(--deep);color:#fff;font:700 13px/26px Sarabun;text-align:center}.pin.er i{background:var(--hi)}.pin.pk i{background:#5b6f84}.pin::after{content:"";width:2px;height:16px;background:#fff;box-shadow:0 0 3px rgba(18,48,79,.5)}.pin.on button{background:var(--deep);color:#fff}.pin.sm span{display:none}.pin.sm button{padding:4px}
+.rl2{position:fixed;left:0;top:0;z-index:2;background:rgba(255,255,255,.93);border-radius:8px;padding:1px 7px;font-size:12.5px;font-weight:700;line-height:1.5;white-space:nowrap;box-shadow:0 1px 5px rgba(18,48,79,.22);visibility:hidden}.rl2:hover{background:#dcebfb}.rl2.h{background:rgba(18,48,79,.72);color:#fff}.rl2.fx{background:var(--blue);color:#fff;font-size:15px;padding:3px 13px;border-radius:999px}
+#fl{position:fixed;left:50%;top:18px;transform:translate(-50%,-90px);transition:transform .35s;display:flex;gap:2px;padding:5px;border-radius:999px;z-index:5}#fl.on{transform:translate(-50%,0)}#fl button{padding:7px 16px;border-radius:999px;font-weight:700}#fl button.on{background:var(--deep);color:#fff}
 #ld{position:fixed;inset:0;display:grid;place-items:center;z-index:9;background:#e6eef2;font-weight:700;transition:opacity .5s}#ld.off{opacity:0;pointer-events:none}
-@media(max-width:760px){body{font-size:14.5px}#side{left:8px;right:8px;width:auto;top:auto;bottom:74px;max-height:46%;padding:14px 16px}#side.min{max-height:112px;overflow:hidden}.grab{display:block!important}.big{font-size:28px}.sp{height:70px}#nav{bottom:8px;left:8px;right:8px;transform:none;justify-content:space-between;border-radius:20px;padding:5px}#nav>*{flex-direction:column;gap:1px;font-size:12px;padding:6px 8px;flex:1}#tool{right:10px;top:66px;bottom:auto}#tool button{width:40px;height:40px}#tool .dk{display:none}#home{right:10px;top:12px;padding:7px 14px}.pin button{font-size:12.5px}}
+@media(max-width:760px){body{font-size:14.5px}#side{left:8px;right:8px;width:auto;top:auto;bottom:74px;max-height:46%;padding:14px 16px}#side.min{max-height:112px;overflow:hidden}.grab{display:block!important}.big{font-size:28px}.sp{height:70px}#nav{bottom:8px;left:8px;right:8px;transform:none;justify-content:space-between;border-radius:20px;padding:5px}#nav>*{flex-direction:column;gap:1px;font-size:12px;padding:6px 8px;flex:1}#tool{right:10px;top:66px;bottom:auto}#tool button{width:40px;height:40px}#tool .dk{display:none}#home{right:10px;top:12px;padding:7px 14px}#fl{left:10px;top:12px;transform:translate(0,-90px)}#fl.on{transform:none}#fl button{padding:5px 11px}.rl2{font-size:11.5px;padding:0 5px}.pin button{font-size:12.5px}}
 .grab{display:none;width:100%;padding:0 0 8px}.grab::before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:#cbd7e3;margin:0 auto}
 </style>
 </head>
@@ -44,6 +46,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #7db4
 <div id="pins"></div>
 <section id="side" class="card" aria-live="polite"></section>
 <a id="home" class="card" href="https://saweehospital.moph.go.th/s111/" target="_top">หน้าแรก</a>
+<div id="fl" class="card" role="group" aria-label="เลือกชั้น"><button data-f="0" class="on">ทุกชั้น</button><button data-f="1">ชั้น 1</button><button data-f="2">ชั้น 2</button></div>
 <div id="tool">
   <button data-t="rl" aria-label="หมุนซ้าย" class="dk"><svg viewBox="0 0 24 24"><path d="M4 9a8 8 0 1 1-1 6M4 4v5h5"/></svg></button>
   <button data-t="rr" aria-label="หมุนขวา"><svg viewBox="0 0 24 24"><path d="M20 9a8 8 0 1 0 1 6M20 4v5h-5"/></svg></button>
@@ -67,18 +70,22 @@ import {MapControls} from 'three/addons/controls/OrbitControls.js';
 const API='https://script.google.com/macros/s/AKfycbxTI_2167EzQ1GO_eCJtq7BHXuxr8hNUjZ_IWkjefySDkyouU42yjLf5HrswDJHONxY4g/exec';
 /* at = จุดปักหมุด [x, y, สูง], b = เลขกลุ่มรูปทรงใน campus.bin, room = ห้องปลายทางในหน้านำทาง */
 const BLD=[
-  {k:'opd',b:1,n:'อาคารผู้ป่วยนอก',at:[30,10,10],s:['ห้องบัตร','ห้องตรวจ 1–6','ห้องยา','ห้องการเงิน','ห้องเลือด/ชันสูตร','ห้องเอกซเรย์','แพทย์แผนไทย'],m:/อาคารผู้ป่วยนอก/},
-  {k:'er',b:0,n:'ฉุกเฉิน',c:'er',i:'+',at:[11,-7,6],s:['อุบัติเหตุและฉุกเฉิน เปิดตลอด 24 ชั่วโมง','ห้องทำแผล ฉีดยา'],to:'ห้องฉุกเฉิน',tel:'1669'},
+  {k:'opd',b:1,n:'อาคารผู้ป่วยนอก',at:[34,10,10],s:['ห้องบัตร','ห้องตรวจ 1–6','ห้องยา','ห้องการเงิน','ห้องเลือด/ชันสูตร','ห้องเอกซเรย์','แพทย์แผนไทย'],m:/อาคารผู้ป่วยนอก/},
+  {k:'er',b:0,n:'ฉุกเฉิน',c:'er',i:'+',at:[11,-7,6],s:['อุบัติเหตุและฉุกเฉิน เปิดตลอด 24 ชั่วโมง','รถขับขึ้นไปจอดรับส่งผู้ป่วยใต้หลังคาได้','ห้องทำแผล ฉีดยา'],to:'ห้องฉุกเฉิน',tel:'1669'},
   {k:'ward',b:2,n:'ตึกผู้ป่วยใน',at:[-23,16,14],s:['ชั้น 1 ผู้ป่วยในหญิง','ชั้น 2 ผู้ป่วยในชาย','ห้องพิเศษ'],m:/ตึกผู้ป่วยใน/},
-  {k:'hp',b:3,n:'อาคารส่งเสริมสุขภาพ',at:[46,69,11],s:['กลุ่มงานปฐมภูมิและองค์รวม','คลินิกฝากครรภ์','คลินิกเด็ก','ห้องประชุม ชั้น 2'],m:/อาคารส่งเสริมสุขภาพ/},
+  {k:'hp',b:3,n:'อาคารส่งเสริมสุขภาพ',at:[53,64,11],s:['กลุ่มงานปฐมภูมิและองค์รวม','คลินิกฝากครรภ์','คลินิกเด็ก','ห้องประชุม ชั้น 2'],m:/อาคารส่งเสริมสุขภาพ/},
   {k:'ncd',b:4,n:'อาคารคลินิก NCDs',at:[67,42,7],s:['คลินิกโรคเรื้อรัง ห้องตรวจ NCD 1–3','คลินิกสุขใจ','คลินิกฟ้าใส'],m:/NCDs/},
   {k:'dent',b:5,n:'ทันตกรรม · กายภาพ',at:[-40,45,8],s:['แผนกทันตกรรม','ห้องกายภาพ'],m:/ทันตกรรม/},
-  {k:'ct',b:6,n:'CT Scan · VIP',at:[-25,39,7],s:['ห้อง CT Scan','ห้องวีไอพี 2–3'],m:/CT Scan/},
-  {k:'gate',b:8,n:'ทางเข้าหลัก',c:'pk',i:'▲',at:[-47,-4,10],s:['ซุ้มประตูทางเข้าโรงพยาบาล']},
-  {k:'p1',b:0,n:'ที่จอดรถหน้า OPD',c:'pk',i:'P',at:[24,-25,4],s:['ที่จอดรถมีหลังคา ใกล้ทางเข้าอาคารผู้ป่วยนอก']},
-  {k:'p2',b:0,n:'ลานจอดรถหลัง',c:'pk',i:'P',at:[82,8,1],s:['ลานจอดรถใกล้อาคารคลินิก NCDs']}
+  {k:'ct',b:5,n:'CT Scan · VIP',at:[-33.5,46,7.5],s:['ห้อง CT Scan','ห้องวีไอพี 2–3'],m:/CT Scan/},
+  {k:'gate',b:8,n:'ทางเข้า 1',c:'pk',i:'▲',at:[-47,-4,10],s:['ซุ้มประตูหน้า ทางเข้าโรงพยาบาลจุดแรก']},
+  {k:'p1',b:0,n:'ลานจอดรถ 1',c:'pk',i:'P',at:[28,-20,1],s:['หน้าอาคารผู้ป่วยนอก มีที่จอดใต้หลังคาชิดกำแพง']},
+  {k:'p2',b:0,n:'ลานจอดรถนอกกำแพง',c:'pk',i:'P',at:[88,14,1],s:['ติดถนนหมู่บ้าน อยู่ใกล้ทางออก 1']},
+  {k:'p3',b:0,n:'ลานจอดรถ 2',c:'pk',i:'P',at:[142,-62,1],s:['อยู่หลังแฟลต ในรั้วฝั่งถนนหมู่บ้าน','เข้าทางประตูใหญ่ของรั้วนั้น']},
+  {k:'g2',b:0,n:'ทางออก 1',c:'pk',i:'▲',at:[78,-11,3.5],s:['ทางออกจากลานจอดรถ 1 ไปถนนหมู่บ้าน']},
+  {k:'mp',b:7,n:'อาคารอเนกประสงค์',c:'pk',i:'■',at:[84.4,56,7],s:['อยู่นอกกำแพง ติดถนนหมู่บ้าน'],m:/อเนกประสงค์/},
+  {k:'store',b:0,n:'คลังยาและเวชภัณฑ์',c:'pk',i:'■',at:[-57,90,7],s:['สำหรับผู้มาติดต่อและส่งของ','ด้านข้างเป็นที่จอดรถฉุกเฉิน'],to:'คลังยาและเวชภัณฑ์'}
 ];
-const HOME={t:[14,18],az:-118,el:38,d:215};
+const HOME={t:[14,18],az:-118,el:38,d:215},INTRO={t:[10,8],az:-104,el:33,d:128};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const bkk=()=>new Date(Date.now()+(new Date().getTimezoneOffset()+420)*6e4),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const num=v=>v===''||v==null||isNaN(v)?null:+v,fmt=n=>n==null?'–':Math.round(n).toLocaleString('th-TH'),DS=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'],DF=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'],MON=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
@@ -95,8 +102,8 @@ ct.enableDamping=!matchMedia('(prefers-reduced-motion: reduce)').matches;ct.damp
 S.add(new THREE.HemisphereLight(0xffffff,0xb9c6b8,.72));const sun=new THREE.DirectionalLight(0xfff6e6,.5);sun.position.set(-70,180,150);sun.target.position.set(20,0,-70);sun.castShadow=true;S.add(sun,sun.target);
 const q=small?2048:4096;sun.shadow.mapSize.set(q,q);Object.assign(sun.shadow.camera,{left:-215,right:215,top:215,bottom:-215,near:10,far:520});sun.shadow.bias=-.0006;sun.shadow.normalBias=.12;sun.shadow.radius=2;
 const gnd=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({color:'#e2ebe0'}));gnd.position.y=-.34;gnd.receiveShadow=true;S.add(gnd);
-let dirty=true,fly=null;const need=()=>dirty=true,P3=(x,y,z)=>new THREE.Vector3(x,z,-y),GM={};
-ct.addEventListener('change',need);ct.addEventListener('start',()=>fly=null);
+let dirty=true,fly=null;const need=()=>dirty=true,P3=(x,y,z)=>new THREE.Vector3(x,z,-y),GM={},SGN=[];
+ct.addEventListener('change',need);ct.addEventListener('start',()=>{fly=null;spin=null;});
 const pose=(t,az,el,d)=>{az*=Math.PI/180;el*=Math.PI/180;const T=P3(t[0],t[1],t[2]||0);return{T,E:T.clone().add(P3(Math.cos(el)*Math.cos(az)*d,Math.cos(el)*Math.sin(az)*d,Math.sin(el)*d))};};
 /* เลื่อนจุดกลางภาพหลบแผงข้อมูล */
 function offs(){const w=innerWidth,h=innerHeight;small||w<760?cam.setViewOffset(w,h,0,h*.2,w,h):cam.setViewOffset(w,h,-w*.1,0,w,h);}
@@ -105,35 +112,103 @@ function to(p,ms){if(ms===0){ct.target.copy(p.T);cam.position.copy(p.E);ct.updat
 const dist=d=>d*Math.max(1,1.05/Math.min(1.6,innerWidth/innerHeight*.95));
 const home=ms=>to(pose(HOME.t,HOME.az,HOME.el,dist(HOME.d)),ms);
 async function build(){
-  const b=await (await fetch('map/campus.bin')).arrayBuffer(),hl=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hl)));
+  const b=await (await fetch('map/campus.bin?v=3')).arrayBuffer(),hl=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hl)));
   let o=4+hl;const p=new Uint16Array(b.slice(o,o+H.nv*6));o+=H.nv*6+(H.nv%2?2:0);const c=new Uint8Array(b.slice(o,o+H.nv*4));o+=H.nv*4;const ix=new Uint32Array(b.slice(o,o+H.nt*12));
   const xyz=new Float32Array(H.nv*3);for(let i=0;i<H.nv;i++){xyz[i*3]=p[i*3]/H.s+H.lo[0];xyz[i*3+1]=p[i*3+2]/H.s+H.lo[2];xyz[i*3+2]=-(p[i*3+1]/H.s+H.lo[1]);}
   const pa=new THREE.BufferAttribute(xyz,3),ca=new THREE.BufferAttribute(c,4,true);let s=0;
   H.g.forEach((n,k)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',pa);g.setAttribute('color',ca);g.setIndex(new THREE.BufferAttribute(ix.subarray(s*3,(s+n)*3),1));s+=n;
     const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true,side:THREE.DoubleSide}));m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.userData.b=k;GM[k]=m;S.add(m);});
   const tl=new THREE.TextureLoader(),sg=(f,a,b2,z0,z1,op)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array([a[0],z0,-a[1],b2[0],z0,-b2[1],b2[0],z1,-b2[1],a[0],z1,-a[1]]),3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array([0,0,1,0,1,1,0,1]),2));g.setIndex([0,1,2,0,2,3]);
-    const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:tl.load('map/'+f,need),transparent:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));S.add(m);};
+    const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:tl.load('map/'+f,need),transparent:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));m.userData.sg=1;SGN.push(m);S.add(m);};
   sg('sign-sg.png',[-41.15,8],[-41.15,.8],4.35,6.45);sg('sign-hp.png',[48.55,53.58],[53.75,53.58],6.05,7.15);sg('sign-gate.png',[-51.53,-3.2],[-42.9,-6.17],5.51,7.88);
   R.shadowMap.needsUpdate=true;need();
 }
+/* ---------- รถ: ภาพพื้นฐานไม่มีรถ จะแสดงตามจำนวนคนรอเมื่อมีข้อมูลสดเท่านั้น (ภาพประกอบ ไม่ใช่รถจริง) ---------- */
+const CARS=(()=>{
+  const fy=x=>-28.3-(x+8)*.071,SL=[];
+  for(let i=0;i<17;i++)SL.push([-1+i*3.05,fy(-1+i*3.05)+3.3,90]);
+  for(let i=0;i<12;i++)SL.push([81.2,8+i*2.95,0]);for(let i=0;i<5;i++)SL.push([81.2,-32+i*2.95,0]);
+  for(let i=0;i<14;i++)SL.push([91.3,-1+i*2.95,180]);for(let i=0;i<9;i++)SL.push([135,-78+i*3.1,0]);for(let i=0;i<9;i++)SL.push([148.5,-77+i*3.1,180]);
+  const col=['#ffffff','#e9edf0','#c9d0d6','#5c6670','#2f3a46','#b8433b','#3c6ea8','#f3f4f2'],M=new THREE.MeshLambertMaterial({flatShading:true}),K=new THREE.MeshLambertMaterial({color:'#243746',flatShading:true});
+  const bx=(l,h,w,y,x)=>new THREE.BoxGeometry(l,h,w).translate(x||0,y,0),cab=bx(2.5,.62,1.55,1.32,-.25);{const p=cab.attributes.position;for(let i=0;i<p.count;i++)if(p.getY(i)>1.4){p.setX(i,-.25+(p.getX(i)+.25)*.72);p.setZ(i,p.getZ(i)*.88);}cab.computeVertexNormals();}
+  const mk=(n,sh)=>{const a=[new THREE.InstancedMesh(bx(4.3,.72,1.8,.68),M,n),new THREE.InstancedMesh(cab,K,n),new THREE.InstancedMesh(bx(3.5,.5,1.86,.3),K,n)];a.forEach(m=>{m.count=0;m.castShadow=sh;m.frustumCulled=false;S.add(m);});return a;};
+  const P=mk(SL.length,true),D=mk(4,false),o=new THREE.Object3D(),C=new THREE.Color();
+  const put=(a,i,x,y,r,s)=>{o.position.set(x,.08,-y);o.rotation.y=r*Math.PI/180;o.scale.setScalar(s==null?1:s);o.updateMatrix();a.forEach(m=>m.setMatrixAt(i,o.matrix));};
+  SL.forEach((s,i)=>{put(P,i,...s);P[0].setColorAt(i,C.set(col[(i*7+3)%8]));});for(let i=0;i<4;i++)D[0].setColorAt(i,C.set(col[[0,5,6,2][i]]));
+  const cv3=p=>new THREE.CatmullRomCurve3(p.map(q=>new THREE.Vector3(q[0],0,-q[1]))),
+    A=cv3([[99,110],[98.8,83],[99.4,66],[98.2,42],[97,13],[96,-11],[94.4,-28],[90.2,-35.3],[84,-37.6],[80,-43],[79.3,-53],[79.2,-66],[78.7,-86],[78,-120]]),
+    B=cv3([[79.8,-120],[80.7,-86],[81.2,-66],[81.3,-53],[82,-44],[85.2,-39.6],[91.8,-37.1],[96.4,-29],[98,-11.5],[99,13.5],[100.2,42],[101.4,66],[100.8,83],[101,110]]),
+    I=cv3([[-49,-16],[-46.5,-4],[-38,-5],[-20,-6],[-4,-8],[8,-10],[18,-6.8],[36,-6.7],[54,-6.8],[64,-10.5],[78,-11],[88,-12],[95.5,-20],[94,-29],[90.2,-35.3],[84,-37.6],[80,-43],[79.2,-66],[78,-120]]);
+  const T=[[A,7,0],[I,5,.1],[B,7,.4],[I,5,.62]];let n=0,mv=0;
+  return{set(w,on){n=on?Math.min(SL.length,Math.round(4+w/70*SL.length)):0;mv=on&&ct.enableDamping?(w<1?1:w<=15?2:w<=35?3:4):0;P.forEach(m=>{m.count=n;m.instanceMatrix.needsUpdate=true;});D.forEach(m=>m.count=mv);R.shadowMap.needsUpdate=true;need();},
+    tick(t){if(!mv||document.hidden)return;for(let i=0;i<mv;i++){const[c,v,f]=T[i],L=c.getLength(),u=(t/1000*v/L+f)%1,p=c.getPointAt(u),g=c.getTangentAt(u);put(D,i,p.x,-p.z,Math.atan2(-g.z,g.x)*180/Math.PI,Math.min(1,u*25,(1-u)*25));}D.forEach(m=>m.instanceMatrix.needsUpdate=true);dirty=true;}};
+})();
+function cars(){const L=J&&J.live||{},w=L.date===iso(bkk())?num(L.waiting):null;CARS.set(w||0,w!=null&&V==='now');}
 /* ---------- หมุด ---------- */
 BLD.forEach((x,i)=>{const e=document.createElement('div');e.className='pin '+(x.c||'');e.innerHTML=`<button><i>${x.i||i-(i>1?1:0)+1}</i><span>${esc(x.n)}</span></button>`;e.querySelector('button').onclick=()=>pick(x);$('#pins').append(e);x.e=e;x.v=P3(...x.at);x.w=0;});
+/* ---------- เปิดหลังคา ดูผังทุกชั้น ---------- */
+const KD=dist(1),XIN=112*KD,XOUT=150*KD,GAP=17,RF={},FL=[],LB=[];let XR=false,xv=0,FS=null,spin=null,IN=null;
+const CC={opd:'#c9eff8',clinic:'#c8efe5',info:'#cbe6fb',emergency:'#ffc9d1',ipd:'#dcd3fb',lab:'#fbeba6',pharm:'#c4efcf',toilet:'#c5dcfb',support:'#dde3ea',circ:'#fbfcfd',cover:'#eceff0',lane:'#bdb7ae',hide:'#cfd6dd'};
+async function inside(){
+  IN=await (await fetch('map/inside.json?v=1')).json();
+  for(const b of IN)for(const f of b.f){
+    const G=new THREE.Group(),ms=[],mt=(c,o)=>{const m=new THREE.MeshLambertMaterial({color:c,flatShading:true,transparent:true,opacity:0,side:THREE.DoubleSide,...o});ms.push(m);return m;},up=f.l>1,z0=up?0:.14;
+    const byC={};const X=[],Y=[];
+    f.r.forEach(r=>{(byC[r.c]=byC[r.c]||[]).push(r);r.p.forEach(p=>{X.push(p[0]);Y.push(p[1]);});});
+    if(up){/* พื้นชั้นบน */const g=new THREE.BoxGeometry(Math.max(...X)-Math.min(...X)+1,.35,Math.max(...Y)-Math.min(...Y)+1);g.translate((Math.max(...X)+Math.min(...X))/2,-.2,-(Math.max(...Y)+Math.min(...Y))/2);const m=new THREE.Mesh(g,mt('#f4f7f9'));G.add(m);}
+    Object.entries(byC).forEach(([c,rs])=>{const g=new THREE.ShapeGeometry(rs.map(r=>new THREE.Shape(r.p.map(p=>new THREE.Vector2(p[0],p[1])))));g.rotateX(-Math.PI/2);const flat=c==='circ'||c==='cover'||c==='lane',m=new THREE.Mesh(g,mt(CC[c]||'#e8edf1'));m.position.y=z0+(flat?.02:.05);m.receiveShadow=true;m.userData.fl=1;G.add(m);});
+    /* ผนัง: เว้นช่องตรงประตู ไม่วาดซ้ำด้านที่ใช้ร่วมกัน */
+    const W=[],seen=new Set();
+    f.r.filter(r=>!r.o).forEach(r=>r.p.forEach((a,i)=>{const c=r.p[(i+1)%r.p.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.2)return;const k=[a,c].map(p=>p.map(v=>v.toFixed(1)).join()).sort().join('|');if(seen.has(k))return;seen.add(k);
+      const ux=(c[0]-a[0])/L,uy=(c[1]-a[1])/L;let cut=f.d.map(d=>{const s=(d[0]-a[0])*ux+(d[1]-a[1])*uy,o=Math.abs((d[0]-a[0])*-uy+(d[1]-a[1])*ux);return o<.35&&s>0&&s<L?[s-d[2]/2,s+d[2]/2]:null;}).filter(Boolean).sort((p,q)=>p[0]-q[0]),s=0;
+      cut.concat([[L,L]]).forEach(([p,q])=>{if(p-s>.05)W.push([a[0]+ux*(s+p)/2,a[1]+uy*(s+p)/2,p-s+.14,Math.atan2(uy,ux)]);s=Math.max(s,q);});}));
+    const o=new THREE.Object3D(),inst=(n,mat,h,fn)=>{if(!n)return;const m=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mat,n);for(let i=0;i<n;i++){const[x,y,l,w,r,z1]=fn(i);o.position.set(x,z0+(z1||0)+h/2,-y);o.rotation.set(0,r,0);o.scale.set(l,h,w);o.updateMatrix();m.setMatrixAt(i,o.matrix);}m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;G.add(m);};
+    inst(W.length,mt('#ffffff'),1.5,i=>[W[i][0],W[i][1],W[i][2],.16,W[i][3]]);inst(W.length,mt('#4d7ea8'),.12,i=>[W[i][0],W[i][1],W[i][2]+.04,.24,W[i][3],1.5]);
+    for(const[t,c,hh]of[['s','#4fa89f',.5],['b','#8cc7ec',.6],['t','#c9b083',.75],['c','#7c5cc4',1]]){const q=f.f.filter(x=>x[5]===t);inst(q.length,mt(c),hh,i=>[q[i][0],q[i][1],q[i][2],q[i][3],q[i][4]*Math.PI/180]);}
+    G.visible=false;S.add(G);const F={b:b.k,l:f.l,G,ms,o:0,multi:b.f.length>1,c:[(Math.max(...X)+Math.min(...X))/2,(Math.max(...Y)+Math.min(...Y))/2]};G.traverse(m=>m.userData.F=F);FL.push(F);
+    f.r.filter(r=>r.n).forEach(r=>{let A=0,cx=0,cy=0;r.p.forEach((p,i)=>{const q=r.p[(i+1)%r.p.length],k=p[0]*q[1]-q[0]*p[1];A+=k;cx+=(p[0]+q[0])*k;cy+=(p[1]+q[1])*k;});const e=document.createElement('button');e.className='rl2 '+(r.o?'h':'');e.textContent=r.n;e.onclick=()=>{location.href='hospital-indoor.html?to='+encodeURIComponent(r.i);};$('#pins').append(e);LB.push({e,F,v:P3(cx/3/A,cy/3/A,z0+1.7),s:Math.abs(A)});});
+    if(F.multi){const e=document.createElement('button');e.className='rl2 fx';e.textContent='ชั้น '+f.l;e.onclick=()=>floor(F);$('#pins').append(e);LB.push({e,F,v:P3(Math.min(...X)-1.5,Math.min(...Y),z0+1),s:1e9});}
+  }
+  LB.sort((a,b)=>b.s-a.s);
+}
+function floor(F){FS=F&&F.multi&&FS!==F?F:null;need();chips();}
+function chips(){const e=$('#fl');e.classList.toggle('on',XR);e.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.f===(FS?FS.l:0)));}
+function xray(on){if(on===XR||!IN)return;XR=on;if(!on)FS=null;chips();need();}
+function xstep(dt){
+  const k=1-Math.exp(-dt/170),t=XR?1:0;let mv=false;if(Math.abs(t-xv)>.004){xv+=(t-xv)*k;mv=true;}else if(xv!==t){xv=t;mv=true;}
+  const O=n=>{const r=RF[n]||(RF[n]=[GM[n],...(n==2?[SGN[0]]:n==3?[SGN[1]]:[])].filter(Boolean));return r;};
+  if(mv)for(const n of[1,2,3,4,5,7,9])O(n).forEach(m=>{const a=Math.max(0,1-xv*1.25);m.visible=a>.01;m.material.transparent=a<.99||m.userData.sg;m.material.opacity=a;m.position.y=xv*9;m.castShadow=!m.userData.sg&&xv<.5;});
+  FL.forEach(F=>{const dim=FS&&FS!==F&&FS.b===F.b,to=xv*(dim?.05:1);if(Math.abs(to-F.o)>.004||mv){F.o+=(to-F.o)*(mv&&!dim?1:k);if(Math.abs(to-F.o)<=.004)F.o=to;F.G.visible=F.o>.01;F.ms.forEach(m=>{m.opacity=F.o;m.transparent=F.o<.99;m.depthWrite=F.o>.5;});F.G.children.forEach(m=>{if(m.isInstancedMesh)m.castShadow=F.o>.5&&F.l<2;});mv=true;}
+    F.G.position.y=F.l>1?.2+xv*GAP:0;});
+  if(mv){R.shadowMap.needsUpdate=true;dirty=true;}
+}
+/* หมุนช้า ๆ ตอนเปิดหน้า หยุดเมื่อแตะ */
+function intro(ms){xray(false);if(!ct.enableDamping){to(pose(INTRO.t,INTRO.az,INTRO.el,Math.max(INTRO.d*KD,XOUT*1.02)),ms);return;}const d=Math.max(INTRO.d*KD,XOUT*1.02);to(pose(INTRO.t,INTRO.az,INTRO.el,d),ms);spin={t:performance.now()+(ms||0)+900,d};}
+function spinT(t){if(!spin||fly||t<spin.t)return;const s=(t-spin.t)/1000,a=INTRO.az+34*Math.sin(s*2*Math.PI/75),p=pose(INTRO.t,a,INTRO.el+3*Math.sin(s*2*Math.PI/50),spin.d);ct.target.copy(p.T);cam.position.copy(p.E);dirty=true;}
 const v3=new THREE.Vector3();
+const XB=['opd','er','ward','hp','ncd','dent','ct','mp'];
 function pins(){const w=innerWidth,h=innerHeight,bx=[],far=cam.position.distanceTo(ct.target)>(small?300:380);
-  BLD.slice().sort((a,b)=>(b===SEL)-(a===SEL)||(!!a.c&&a.c==='pk')-(!!b.c&&b.c==='pk')).forEach(x=>{v3.copy(x.v).project(cam);const X=(v3.x+1)/2*w,Y=(1-v3.y)/2*h;if(!x.w){x.e.classList.remove('sm');x.w=x.e.offsetWidth;}
-    const hit=ww=>bx.some(b=>Math.abs(b[0]-X)<(b[2]+ww)/2+5&&Math.abs(b[1]-(Y-34))<38);let sm=(small&&x.c==='pk'&&x!==SEL)||far&&x!==SEL||hit(x.w),ww=sm?34:x.w,hide=v3.z>1||sm&&hit(34);
+  if(xv>.6){const D=cam.position.distanceTo(ct.target);LB.forEach(q=>{const on=q.F.o>.5&&!(q.e.classList.contains('h')&&D>XIN*.9);if(!on){q.e.style.visibility='hidden';return;}v3.copy(q.v);v3.y+=q.F.G.position.y;v3.project(cam);const X=(v3.x+1)/2*w,Y=(1-v3.y)/2*h;q.w=q.w||q.e.offsetWidth;const hide=v3.z>1||X<-50||X>w+50||Y<0||Y>h||bx.some(b=>Math.abs(b[0]-X)<(b[2]+q.w)/2+3&&Math.abs(b[1]-Y)<(b[3]||31)*.5+12);q.e.style.visibility=hide?'hidden':'visible';if(!hide){bx.push([X,Y,q.w,24]);q.e.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) translate(-50%,-50%)`;}});}else LB.forEach(q=>q.e.style.visibility='hidden');
+  BLD.filter(x=>{const o=xv>.6&&XB.includes(x.k);if(o)x.e.style.visibility='hidden';return!o;}).sort((a,b)=>(b===SEL)-(a===SEL)||(!!a.c&&a.c==='pk')-(!!b.c&&b.c==='pk')).forEach(x=>{v3.copy(x.v).project(cam);const X=(v3.x+1)/2*w,Y=(1-v3.y)/2*h;if(!x.w){x.e.classList.remove('sm');x.w=x.e.offsetWidth;}
+    const hit=ww=>bx.some(b=>Math.abs(b[0]-X)<(b[2]+ww)/2+5&&Math.abs(b[1]-(Y-34))<(b[3]?30:38));let sm=(small&&x.c==='pk'&&x!==SEL)||far&&x!==SEL||hit(x.w),ww=sm?34:x.w,hide=v3.z>1||sm&&hit(34);
     x.e.classList.toggle('sm',sm);x.e.style.visibility=hide?'hidden':'visible';if(!hide){bx.push([X,Y-34,ww]);x.e.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) translate(-50%,-100%)`;}});}
-function loop(t){requestAnimationFrame(loop);
+let lt=0;function loop(t){requestAnimationFrame(loop);const dt=Math.min(100,t-lt);lt=t;spinT(t);
+  if(!spin&&!fly){const d=cam.position.distanceTo(ct.target);if(!XR&&d<XIN)xray(true);else if(XR&&d>XOUT)xray(false);}xstep(dt);
   if(fly){const u=Math.min(1,(t-fly.a)/fly.ms),k=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;ct.target.lerpVectors(fly.t0,fly.T,k);cam.position.lerpVectors(fly.e0,fly.E,k);if(u>=1)fly=null;dirty=true;}
-  ct.update();const g=ct.target;const x=THREE.MathUtils.clamp(g.x,-110,150),z=THREE.MathUtils.clamp(g.z,-260,90);if(x!==g.x||z!==g.z){cam.position.x+=x-g.x;cam.position.z+=z-g.z;g.x=x;g.z=z;}
+  ct.update();const g=ct.target;const x=THREE.MathUtils.clamp(g.x,-110,160),z=THREE.MathUtils.clamp(g.z,-260,90);if(x!==g.x||z!==g.z){cam.position.x+=x-g.x;cam.position.z+=z-g.z;g.x=x;g.z=z;}
+  CARS.tick(t);
   if(dirty){dirty=false;R.render(S,cam);pins();}}
 const ray=new THREE.Raycaster();let dn=null;
 cv.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);cv.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;
-  ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam);const h=ray.intersectObjects(Object.values(GM),false)[0],x=h&&BLD.find(b=>b.b&&b.b===h.object.userData.b);if(x)pick(x);});
+  ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam);
+  if(XR){const g=ray.intersectObjects(FL.filter(F=>F.o>.3).map(F=>F.G),true)[0];if(g){floor(g.object.userData.F);return;}if(FS){floor(null);return;}return;}
+  const h=ray.intersectObjects([...Object.values(GM),gnd],false)[0];if(!h)return;let x=h.point.x,y=-h.point.z;spin=null;
+  const c=FL.filter(F=>F.l<2).map(F=>[Math.hypot(F.c[0]-x,F.c[1]-y),F]).sort((a,b)=>a[0]-b[0])[0];if(c&&c[0]<26){x=(x+c[1].c[0])/2;y=(y+c[1].c[1])/2;}
+  const s=new THREE.Spherical().setFromVector3(cam.position.clone().sub(ct.target));s.radius=88*KD;s.phi=Math.min(s.phi,.82);const T=P3(x,y,2);xray(true);to({T,E:new THREE.Vector3().setFromSpherical(s).add(T)},1100);});
 function hi(x){Object.values(GM).forEach(m=>m.material.emissive.set(x&&x.b&&m.userData.b===x.b?'#0b2f55':'#000000'));BLD.forEach(b=>b.e.classList.toggle('on',b===x));need();}
-function pick(x){SEL=x;hi(x);const az=Math.atan2(cam.position.x-ct.target.x,1)*0+HOME.az;to(pose([x.at[0],x.at[1],2],x.k==='hp'?-62:x.k==='ncd'||x.k==='p2'?-88:x.k==='dent'||x.k==='ct'?-140:az,33,dist(105)));V='b';draw();}
+function pick(x){spin=null;FS=null;chips();SEL=x;hi(x);const az=Math.atan2(cam.position.x-ct.target.x,1)*0+HOME.az;to(pose([x.at[0],x.at[1],2],x.k==='hp'?-80:x.k==='ncd'||x.k==='p2'||x.k==='p3'?-88:x.k==='dent'||x.k==='ct'?-140:az,42,dist(['gate','g2','p1','p2','p3','store'].includes(x.k)?118:88)));V='b';draw();}
 $('#tool').onclick=e=>{const k=e.target.closest('button')?.dataset.t;if(!k)return;const d=cam.position.clone().sub(ct.target),sp=new THREE.Spherical().setFromVector3(d);
-  if(k==='all'){SEL=null;hi(null);home();if(V==='b'){V='now';draw();}return;}
+  if(k!=='all')spin=null;if(k==='all'){SEL=null;hi(null);intro(1200);if(V==='b'){V='now';draw();}return;}
   if(k==='rl')sp.theta-=Math.PI/4;if(k==='rr')sp.theta+=Math.PI/4;if(k==='in')sp.radius=Math.max(45,sp.radius*.7);if(k==='out')sp.radius=Math.min(520,sp.radius*1.4);
   if(k==='2d')sp.phi=sp.phi<.2?.9:.02;sp.phi=Math.max(.02,sp.phi);to({T:ct.target.clone(),E:new THREE.Vector3().setFromSpherical(sp).add(ct.target)},600);};
 
@@ -148,6 +223,7 @@ function vNow(){
   let h=`<div class="when"><i class="${fr?'on':''}"></i>${fr?'ข้อมูล '+(m?m[1]+':'+m[2]+' น.':'วันนี้'):'ยังไม่มีข้อมูลของวันนี้'}</div>`;
   if(l)h+=`<div class="big" style="color:${l.c}">${l.t}</div><div class="sub"><b>${fmt(w)}</b> คน กำลังรอรับบริการ</div><div class="lv">${[1,2,3].map(i=>`<i ${i<=l.n?`style="background:${l.c}"`:''}></i>`).join('')}</div>${spark()}
     <div class="st"><div><b>${fmt(num(L.visits_today))}</b>มารับบริการวันนี้</div><div><b>${fmt(num(L.avg_wait))} <small style="font-size:12px">นาที</small></b>รอเฉลี่ย</div><div><b>${fmt(num(L.doctors))}</b>แพทย์ออกตรวจ</div></div>`;
+  if(l)h+='<p class="note">จำนวนรถในภาพปรับตามจำนวนคนรอ ไม่ใช่รถที่จอดจริง</p>';
   /* จะแสดงเองเมื่อ API ส่ง rooms:[{name,waiting}] มาด้วย */
   const rs=(J.rooms||[]).filter(r=>num(r.waiting)>0).sort((a,b)=>b.waiting-a.waiting).slice(0,4);
   if(fr&&rs.length)h+=`<h2 style="margin-top:16px">จุดที่คนรอมาก</h2>${rs.map((r,i)=>`<button class="rl" data-r="${esc(r.name)}"><i>${i+1}</i><span>${esc(r.name)}<div class="bar"><i style="width:${r.waiting/rs[0].waiting*100}%"></i></div></span><em>${fmt(+r.waiting)} คน</em></button>`).join('')}`;
@@ -161,21 +237,22 @@ function vPlan(){
   <h2 style="margin-top:16px">วัน${DF[dt.getDay()]}ที่ ${dt.getDate()} ${MON[dt.getMonth()]}</h2>${c.holiday?`<p class="note">วันหยุด: ${esc(c.holiday)} ห้องฉุกเฉินเปิดตลอด 24 ชั่วโมง</p>`:(c.clinics||[]).length?c.clinics.slice().sort((a,b)=>b.booked-a.booked).map(x=>`<div class="cl"><span>${esc(x.name)}</span><span>นัดแล้ว ${fmt(+x.booked||0)}${num(x.max)?' / '+fmt(+x.max):''}</span></div>`).join(''):'<p class="note">ยังไม่มีข้อมูลคลินิกของวันนี้</p>'}<a class="go alt" href="services.html" target="_top">ดูตารางคลินิกทั้งหมด</a>`;}
 const rh=r=>`<a class="rl" style="text-decoration:none" href="hospital-indoor.html?to=${encodeURIComponent(r.fid)}"><i>➤</i><span>${esc(r.n)}<small>${esc([r.no&&'ห้อง '+r.no,r.b,r.l>1&&'ชั้น '+r.l].filter(Boolean).join(' · '))}</small></span><em>นำทาง</em></a>`;
 function vB(){const x=SEL,r=x.m?ROOMS.filter(r=>x.m.test(r.b||'')):[],t=x.to&&ROOMS.find(r=>r.n===x.to);
-  return`<button class="when" data-v="now">‹ กลับ</button><h2 style="font-size:22px;margin:6px 0">${esc(x.n)}</h2>${r.length?"":x.s.map(s=>`<div class="cl"><span>${esc(s)}</span></div>`).join("")}${x.tel?`<a class="go" style="background:var(--hi)" href="tel:${x.tel}">เจ็บป่วยฉุกเฉิน โทร ${x.tel}</a>`:''}${t?`<a class="go" href="hospital-indoor.html?to=${encodeURIComponent(t.fid)}">นำทางไป${esc(t.n)}</a>`:''}${['gate','p1','p2'].includes(x.k)?'<a class="go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=10.229807,99.10888">เปิด Google Maps มาโรงพยาบาล</a>':''}${r.length?`<h2 style="margin-top:14px">แตะห้องเพื่อนำทาง</h2>${r.map(rh).join('')}`:''}`;}
+  return`<button class="when" data-v="now">‹ กลับ</button><h2 style="font-size:22px;margin:6px 0">${esc(x.n)}</h2>${r.length?"":x.s.map(s=>`<div class="cl"><span>${esc(s)}</span></div>`).join("")}${x.tel?`<a class="go" style="background:var(--hi)" href="tel:${x.tel}">เจ็บป่วยฉุกเฉิน โทร ${x.tel}</a>`:''}${t?`<a class="go" href="hospital-indoor.html?to=${encodeURIComponent(t.fid)}">นำทางไป${esc(t.n)}</a>`:''}${['gate','p1','p2','p3'].includes(x.k)?'<a class="go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=10.229807,99.10888">เปิด Google Maps มาโรงพยาบาล</a>':''}${r.length?`<h2 style="margin-top:14px">แตะห้องเพื่อนำทาง</h2>${r.map(rh).join('')}`:''}`;}
 function vFind(){return`<h2>ค้นหาห้องหรือคลินิก</h2><input id="q" type="search" placeholder="เช่น ห้องยา ฝากครรภ์ ห้องน้ำ" autocomplete="off"><div id="qr"></div>`;}
 function qr(){const s=$('#q').value.trim().toLowerCase().replace(/\s/g,''),r=ROOMS.filter(r=>!s||[r.n,r.no,r.b].join(' ').toLowerCase().replace(/\s/g,'').includes(s)).slice(0,40);$('#qr').innerHTML=r.map(rh).join('')||'<p class="note">ไม่พบห้องนี้ ลองพิมพ์คำสั้นลง หรือโทร 077-531206</p>';}
-function draw(){const e=$('#side');e.innerHTML='<button class="grab" aria-label="ย่อหรือขยายแผงข้อมูล"></button>'+({now:vNow,plan:vPlan,b:vB,find:vFind})[V]();e.scrollTop=0;e.classList.remove('min');
+function draw(){cars();const e=$('#side');e.innerHTML='<button class="grab" aria-label="ย่อหรือขยายแผงข้อมูล"></button>'+({now:vNow,plan:vPlan,b:vB,find:vFind})[V]();e.scrollTop=0;e.classList.remove('min');
   document.querySelectorAll('#nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===V));if(V==='find'){$('#q').oninput=qr;qr();if(!small)$('#q').focus();}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v],[data-d],[data-r],.grab');if(!b)return;if(b.classList.contains('grab'))return $('#side').classList.toggle('min');
   if(b.dataset.d){DAY=b.dataset.d;const y=$('#side').scrollTop;draw();$('#side').scrollTop=y;return;}if(b.dataset.r){const r=ROOMS.find(r=>r.n===b.dataset.r);if(r)location.href='hospital-indoor.html?to='+encodeURIComponent(r.fid);return;}
-  if(V==='b'){SEL=null;hi(null);home();}V=b.dataset.v;draw();});
+  if(V==='b'){SEL=null;hi(null);intro(1200);}V=b.dataset.v;draw();});
 async function load(){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),20000),j=await (await fetch(API+'?action=public&days=14&t='+Date.now(),{signal:c.signal})).json();clearTimeout(t);if(!j.ok)throw 0;J=j;ERR=false;}catch(e){ERR=true;}if(V==='now'||V==='plan')draw();}
-addEventListener('resize',()=>{BLD.forEach(b=>b.w=0);size();});
-size();home(0);draw();requestAnimationFrame(loop);
-fetch('map/plan.json').then(r=>r.json()).then(d=>{ROOMS=d.features.filter(f=>f.kind==='room'&&f.n&&!f.hide&&!['circ','cover','parking'].includes(f.c)).sort((a,b)=>a.l-b.l||a.n.localeCompare(b.n,'th',{numeric:true}));if(V==='find')qr();}).catch(()=>{});
-build().then(()=>$('#ld').classList.add('off')).catch(e=>{console.error(e);$('#ld').textContent='เครื่องนี้เปิดแผนที่ 3 มิติไม่ได้';setTimeout(()=>$('#ld').classList.add('off'),2500);});
+addEventListener('resize',()=>{BLD.forEach(b=>b.w=0);LB.forEach(b=>b.w=0);size();});
+size();intro(0);draw();requestAnimationFrame(loop);
+fetch('map/plan.json?v=2').then(r=>r.json()).then(d=>{ROOMS=d.features.filter(f=>f.kind==='room'&&f.n&&!f.hide&&!['circ','cover','parking'].includes(f.c)).sort((a,b)=>a.l-b.l||a.n.localeCompare(b.n,'th',{numeric:true}));if(V==='find')qr();}).catch(()=>{});
+Promise.all([build(),inside().catch(e=>console.error(e))]).then(()=>$('#ld').classList.add('off')).catch(e=>{console.error(e);$('#ld').textContent='เครื่องนี้เปิดแผนที่ 3 มิติไม่ได้';setTimeout(()=>$('#ld').classList.add('off'),2500);});
 document.fonts&&document.fonts.ready.then(()=>{BLD.forEach(b=>b.w=0);need();});
-load();setInterval(load,12e4);window.__m={cam,ct,pick,BLD,need};
+load();setInterval(load,12e4);document.querySelectorAll('#fl button').forEach(b=>b.onclick=()=>{const l=+b.dataset.f;if(!l){FS=null;need();chips();return;}const c=FL.filter(F=>F.multi&&F.l===l).map(F=>[Math.hypot(F.c[0]-ct.target.x,F.c[1]+ct.target.z),F]).sort((a,b)=>a[0]-b[0])[0];if(c){FS=c[1];need();chips();if(c[0]>30)to(pose([FS.c[0],FS.c[1],l>1?12:2],-112,45,88*KD));}});
+window.__m={cam,ct,pick,BLD,need,intro,FL,xray,floor,stop:()=>spin=null};
 </script>
 </body>
 </html>
