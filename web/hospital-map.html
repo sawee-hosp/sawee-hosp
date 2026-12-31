@@ -6,7 +6,7 @@
 <title>แผนที่ 3 มิติ โรงพยาบาลสวี · ดูความหนาแน่นและนำทาง</title>
 <meta name="description" content="แผนที่ 3 มิติ โรงพยาบาลสวี ดูความหนาแน่นตอนนี้ วางแผนวันมา ค้นหาห้องตรวจ และนำทางภายในอาคาร">
 <link rel="icon" href="sawee-favicon.png">
-<link rel="preload" href="map/campus.bin?v=3" as="fetch" crossorigin>
+<link rel="preload" href="map/campus.bin?v=4" as="fetch" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#12304f;--dim:#5b6f84;--blue:#1565c0;--deep:#0b3a75;--line:#dfe8f1;--ok:#1b8a5a;--mid:#c77700;--hi:#c62828}
@@ -112,7 +112,7 @@ function to(p,ms){if(ms===0){ct.target.copy(p.T);cam.position.copy(p.E);ct.updat
 const dist=d=>d*Math.max(1,1.05/Math.min(1.6,innerWidth/innerHeight*.95));
 const home=ms=>to(pose(HOME.t,HOME.az,HOME.el,dist(HOME.d)),ms);
 async function build(){
-  const b=await (await fetch('map/campus.bin?v=3')).arrayBuffer(),hl=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hl)));
+  const b=await (await fetch('map/campus.bin?v=4')).arrayBuffer(),hl=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hl)));
   let o=4+hl;const p=new Uint16Array(b.slice(o,o+H.nv*6));o+=H.nv*6+(H.nv%2?2:0);const c=new Uint8Array(b.slice(o,o+H.nv*4));o+=H.nv*4;const ix=new Uint32Array(b.slice(o,o+H.nt*12));
   const xyz=new Float32Array(H.nv*3);for(let i=0;i<H.nv;i++){xyz[i*3]=p[i*3]/H.s+H.lo[0];xyz[i*3+1]=p[i*3+2]/H.s+H.lo[2];xyz[i*3+2]=-(p[i*3+1]/H.s+H.lo[1]);}
   const pa=new THREE.BufferAttribute(xyz,3),ca=new THREE.BufferAttribute(c,4,true);let s=0;
