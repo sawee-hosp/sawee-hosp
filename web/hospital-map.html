@@ -34,7 +34,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #7db4
 #tool{position:fixed;right:18px;bottom:92px;display:flex;flex-direction:column;gap:9px;z-index:5}#tool button{width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 3px 14px rgba(18,48,79,.18);display:grid;place-items:center;font-weight:800;font-size:14px}#tool button:hover{background:#eef5fc}
 #home{position:fixed;right:18px;top:18px;z-index:5;padding:9px 18px;border-radius:999px;text-decoration:none;font-weight:700}
 .pin{position:fixed;left:0;top:0;z-index:2;display:flex;flex-direction:column;align-items:center;will-change:transform;pointer-events:none}.pin button{pointer-events:auto;display:flex;align-items:center;gap:7px;background:#fff;border-radius:999px;padding:4px 13px 4px 4px;font-weight:700;font-size:14px;white-space:nowrap;box-shadow:0 3px 12px rgba(18,48,79,.24)}.pin i{width:26px;height:26px;border-radius:50%;background:var(--deep);color:#fff;font:700 13px/26px Sarabun;text-align:center}.pin.er i{background:var(--hi)}.pin.pk i{background:#5b6f84}.pin::after{content:"";width:2px;height:16px;background:#fff;box-shadow:0 0 3px rgba(18,48,79,.5)}.pin.on button{background:var(--deep);color:#fff}.pin.sm span{display:none}.pin.sm button{padding:4px}
-.rl2{position:fixed;left:0;top:0;z-index:2;background:rgba(255,255,255,.93);border-radius:8px;padding:1px 7px;font-size:12.5px;font-weight:700;line-height:1.5;white-space:nowrap;box-shadow:0 1px 5px rgba(18,48,79,.22);visibility:hidden}.rl2:hover{background:#dcebfb}.rl2.h{background:rgba(18,48,79,.72);color:#fff}.rl2.fx{background:var(--blue);color:#fff;font-size:15px;padding:3px 13px;border-radius:999px}
+.rl2{position:fixed;left:0;top:0;z-index:2;background:rgba(255,255,255,.93);border-radius:8px;padding:1px 7px;font-size:12.5px;font-weight:700;line-height:1.5;white-space:nowrap;box-shadow:0 1px 5px rgba(18,48,79,.22);visibility:hidden}.rl2 i{display:inline-block;min-width:18px;height:18px;border-radius:50%;background:#ffe14d;color:#1a1a1a;font:800 12px/18px Sarabun;text-align:center;margin-right:5px}.rl2.p360{background:#e0392b;color:#fff;font-size:13.5px;padding:3px 12px;border-radius:999px}.rl2.p360:hover{background:#b92b1f}.rl2:hover{background:#dcebfb}.rl2.h{background:rgba(18,48,79,.72);color:#fff}.rl2.fx{background:var(--blue);color:#fff;font-size:15px;padding:3px 13px;border-radius:999px}
 #fl{position:fixed;left:50%;top:18px;transform:translate(-50%,-90px);transition:transform .35s;display:flex;gap:2px;padding:5px;border-radius:999px;z-index:5}#fl.on{transform:translate(-50%,0)}#fl button{padding:7px 16px;border-radius:999px;font-weight:700}#fl button.on{background:var(--deep);color:#fff}
 #ld{position:fixed;inset:0;display:grid;place-items:center;z-index:9;background:#e6eef2;font-weight:700;transition:opacity .5s}#ld.off{opacity:0;pointer-events:none}
 @media(max-width:760px){body{font-size:14.5px}#side{left:8px;right:8px;width:auto;top:auto;bottom:74px;max-height:46%;padding:14px 16px}#side.min{max-height:112px;overflow:hidden}.grab{display:block!important}.big{font-size:28px}.sp{height:70px}#nav{bottom:8px;left:8px;right:8px;transform:none;justify-content:space-between;border-radius:20px;padding:5px}#nav>*{flex-direction:column;gap:1px;font-size:12px;padding:6px 8px;flex:1}#tool{right:10px;top:66px;bottom:auto}#tool button{width:40px;height:40px}#tool .dk{display:none}#home{right:10px;top:12px;padding:7px 14px}#fl{left:10px;top:12px;transform:translate(0,-90px)}#fl.on{transform:none}#fl button{padding:5px 11px}.rl2{font-size:11.5px;padding:0 5px}.pin button{font-size:12.5px}}
@@ -75,12 +75,13 @@ const BLD=[
   {k:'ward',b:2,n:'ตึกผู้ป่วยใน',at:[-23,16,14],s:['ชั้น 1 ผู้ป่วยในหญิง','ชั้น 2 ผู้ป่วยในชาย','ห้องพิเศษ'],m:/ตึกผู้ป่วยใน/},
   {k:'hp',b:3,n:'อาคารส่งเสริมสุขภาพ',at:[53,64,11],s:['กลุ่มงานปฐมภูมิและองค์รวม','คลินิกฝากครรภ์','คลินิกเด็ก','ห้องประชุม ชั้น 2'],m:/อาคารส่งเสริมสุขภาพ/},
   {k:'ncd',b:4,n:'อาคารคลินิก NCDs',at:[67,42,7],s:['คลินิกโรคเรื้อรัง ห้องตรวจ NCD 1–3','คลินิกสุขใจ','คลินิกฟ้าใส'],m:/NCDs/},
-  {k:'dent',b:5,n:'ทันตกรรม · กายภาพ',at:[-40,45,8],s:['แผนกทันตกรรม','ห้องกายภาพ'],m:/ทันตกรรม/},
+  {k:'dent',b:5,n:'ทันตกรรม',at:[-40,45,8],s:['แผนกทันตกรรม'],m:/ทันตกรรม/},
+  {k:'pt',b:6,n:'อาคารกายภาพบำบัด',at:[-25,39,7],s:['กายภาพบำบัด']},
   {k:'ct',b:5,n:'CT Scan · VIP',at:[-33.5,46,7.5],s:['ห้อง CT Scan','ห้องวีไอพี 2–3'],m:/CT Scan/},
   {k:'gate',b:8,n:'ทางเข้า 1',c:'pk',i:'▲',at:[-47,-4,10],s:['ซุ้มประตูหน้า ทางเข้าโรงพยาบาลจุดแรก']},
   {k:'p1',b:0,n:'ลานจอดรถ 1',c:'pk',i:'P',at:[28,-20,1],s:['หน้าอาคารผู้ป่วยนอก มีที่จอดใต้หลังคาชิดกำแพง']},
-  {k:'p2',b:0,n:'ลานจอดรถนอกกำแพง',c:'pk',i:'P',at:[88,14,1],s:['ติดถนนหมู่บ้าน อยู่ใกล้ทางออก 1']},
-  {k:'p3',b:0,n:'ลานจอดรถ 2',c:'pk',i:'P',at:[142,-62,1],s:['อยู่หลังแฟลต ในรั้วฝั่งถนนหมู่บ้าน','เข้าทางประตูใหญ่ของรั้วนั้น']},
+  {k:'p2',b:0,n:'ลานจอดรถ 2',c:'pk',i:'P',at:[88,14,1],s:['อยู่นอกกำแพง ติดถนนหมู่บ้าน ใกล้ทางออก 1']},
+  {k:'p3',b:0,n:'ลานจอดรถ 3',c:'pk',i:'P',at:[142,-62,1],s:['อยู่หลังแฟลต ในรั้วฝั่งถนนหมู่บ้าน','เข้าทางประตูใหญ่ของรั้วนั้น']},
   {k:'g2',b:0,n:'ทางออก 1',c:'pk',i:'▲',at:[78,-11,3.5],s:['ทางออกจากลานจอดรถ 1 ไปถนนหมู่บ้าน']},
   {k:'mp',b:7,n:'อาคารอเนกประสงค์',c:'pk',i:'■',at:[84.4,56,7],s:['อยู่นอกกำแพง ติดถนนหมู่บ้าน'],m:/อเนกประสงค์/},
   {k:'store',b:0,n:'คลังยาและเวชภัณฑ์',c:'pk',i:'■',at:[-57,90,7],s:['สำหรับผู้มาติดต่อและส่งของ','ด้านข้างเป็นที่จอดรถฉุกเฉิน'],to:'คลังยาและเวชภัณฑ์'}
@@ -90,6 +91,8 @@ const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>
 const bkk=()=>new Date(Date.now()+(new Date().getTimezoneOffset()+420)*6e4),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const num=v=>v===''||v==null||isNaN(v)?null:+v,fmt=n=>n==null?'–':Math.round(n).toLocaleString('th-TH'),DS=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'],DF=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'],MON=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const LV=w=>w==null?null:w<=15?{t:'คนน้อย',c:'var(--ok)',n:1}:w<=35?{t:'ปานกลาง',c:'var(--mid)',n:2}:{t:'คนมาก',c:'var(--hi)',n:3};
+/* วันหยุดราชการ ชุดเดียวกับหน้า app.html (รอย้ายไปดึงจากแหล่งกลาง) */
+const HOL={'2026-12-31':'วันสิ้นปี','2027-01-01':'วันขึ้นปีใหม่','2027-02-22':'ชดเชยวันมาฆบูชา','2027-04-06':'วันจักรี','2027-04-13':'วันสงกรานต์','2027-04-14':'วันสงกรานต์','2027-04-15':'วันสงกรานต์','2027-05-03':'ชดเชยวันแรงงาน','2027-05-04':'วันฉัตรมงคล','2027-05-20':'วันวิสาขบูชา','2027-06-03':'วันเฉลิมฯ พระราชินี','2027-07-19':'ชดเชยวันอาสาฬหบูชา/เข้าพรรษา','2027-07-28':'วันเฉลิมฯ ร.10','2027-08-12':'วันแม่แห่งชาติ','2027-10-13':'วันนวมินทรมหาราช','2027-10-25':'ชดเชยวันปิยมหาราช','2027-12-06':'ชดเชยวันพ่อแห่งชาติ','2027-12-10':'วันรัฐธรรมนูญ','2027-12-31':'วันสิ้นปี'};
 let J=null,ERR=false,V='now',SEL=null,DAY=null,ROOMS=[];
 
 /* ---------- ฉาก 3 มิติ ---------- */
@@ -147,8 +150,8 @@ function cars(){const L=J&&J.live||{},w=L.date===iso(bkk())?num(L.waiting):null;
 /* ---------- หมุด ---------- */
 BLD.forEach((x,i)=>{const e=document.createElement('div');e.className='pin '+(x.c||'');e.innerHTML=`<button><i>${x.i||i-(i>1?1:0)+1}</i><span>${esc(x.n)}</span></button>`;e.querySelector('button').onclick=()=>pick(x);$('#pins').append(e);x.e=e;x.v=P3(...x.at);x.w=0;});
 /* ---------- เปิดหลังคา ดูผังทุกชั้น ---------- */
-const KD=dist(1),XIN=112*KD,XOUT=150*KD,GAP=17,RF={},FL=[],LB=[];let XR=false,xv=0,FS=null,spin=null,IN=null;
-const CC={opd:'#c9eff8',clinic:'#c8efe5',info:'#cbe6fb',emergency:'#ffc9d1',ipd:'#dcd3fb',lab:'#fbeba6',pharm:'#c4efcf',toilet:'#c5dcfb',support:'#dde3ea',circ:'#fbfcfd',cover:'#eceff0',lane:'#bdb7ae',hide:'#cfd6dd'};
+const SB=-1,KD=dist(1),XIN=112*KD,XOUT=150*KD,GAP=17,RF={},FL=[],LB=[];let XR=false,xv=0,FS=null,spin=null,IN=null;
+const CC={opd:'#c9eff8',clinic:'#c8efe5',info:'#cbe6fb',emergency:'#ffc9d1',ipd:'#dcd3fb',lab:'#fbeba6',pharm:'#c4efcf',toilet:'#c5dcfb',support:'#dde3ea',circ:'#f1ede4',cover:'#eceff0',lane:'#bdb7ae',hide:'#cfd6dd'};
 async function inside(){
   IN=await (await fetch('map/inside.json?v=1')).json();
   for(const b of IN)for(const f of b.f){
@@ -163,14 +166,22 @@ async function inside(){
       const ux=(c[0]-a[0])/L,uy=(c[1]-a[1])/L;let cut=f.d.map(d=>{const s=(d[0]-a[0])*ux+(d[1]-a[1])*uy,o=Math.abs((d[0]-a[0])*-uy+(d[1]-a[1])*ux);return o<.35&&s>0&&s<L?[s-d[2]/2,s+d[2]/2]:null;}).filter(Boolean).sort((p,q)=>p[0]-q[0]),s=0;
       cut.concat([[L,L]]).forEach(([p,q])=>{if(p-s>.05)W.push([a[0]+ux*(s+p)/2,a[1]+uy*(s+p)/2,p-s+.14,Math.atan2(uy,ux)]);s=Math.max(s,q);});}));
     const o=new THREE.Object3D(),inst=(n,mat,h,fn)=>{if(!n)return;const m=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mat,n);for(let i=0;i<n;i++){const[x,y,l,w,r,z1]=fn(i);o.position.set(x,z0+(z1||0)+h/2,-y);o.rotation.set(0,r,0);o.scale.set(l,h,w);o.updateMatrix();m.setMatrixAt(i,o.matrix);}m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;G.add(m);};
-    inst(W.length,mt('#ffffff'),1.5,i=>[W[i][0],W[i][1],W[i][2],.16,W[i][3]]);inst(W.length,mt('#4d7ea8'),.12,i=>[W[i][0],W[i][1],W[i][2]+.04,.24,W[i][3],1.5]);
-    for(const[t,c,hh]of[['s','#4fa89f',.5],['b','#8cc7ec',.6],['t','#c9b083',.75],['c','#7c5cc4',1]]){const q=f.f.filter(x=>x[5]===t);inst(q.length,mt(c),hh,i=>[q[i][0],q[i][1],q[i][2],q[i][3],q[i][4]*Math.PI/180]);}
+    inst(W.length,mt(b.k==='opd'?'#cdeaf6':'#ffffff'),1.5,i=>[W[i][0],W[i][1],W[i][2],.16,W[i][3]]);inst(W.length,mt('#4d7ea8'),.12,i=>[W[i][0],W[i][1],W[i][2]+.04,.24,W[i][3],1.5]);
+    const st=[];f.f.filter(x=>x[5]==='s').forEach((q,j)=>{const n=Math.max(1,Math.round(q[2]/.55)),a=q[4]*Math.PI/180,g=j%5===0;for(let i=0;i<n;i++){const u=(i-(n-1)/2)*q[2]/n;st.push([q[0]+Math.cos(a)*u,q[1]+Math.sin(a)*u,q[2]/n*.9,a,g]);}});
+    for(const[gy,c]of[[false,'#1f6fd6'],[true,'#9aa3ab']]){const q=st.filter(x=>x[4]===gy);inst(q.length,mt(c),.1,i=>[q[i][0],q[i][1],q[i][2],.46,q[i][3],.4]);inst(q.length,mt(c),.5,i=>[q[i][0]-Math.sin(q[i][3])*.24*SB,q[i][1]+Math.cos(q[i][3])*.24*SB,q[i][2],.08,q[i][3],.45]);}
+    inst(st.length,mt('#6c757d'),.38,i=>[st[i][0],st[i][1],.08,.3,st[i][3]]);
+    for(const[t,c,hh]of[['b','#8cc7ec',.6],['t','#c9b083',.75],['c','#7c5cc4',1]]){const q=f.f.filter(x=>x[5]===t);inst(q.length,mt(c),hh,i=>[q[i][0],q[i][1],q[i][2],q[i][3],q[i][4]*Math.PI/180]);}
     G.visible=false;S.add(G);const F={b:b.k,l:f.l,G,ms,o:0,multi:b.f.length>1,c:[(Math.max(...X)+Math.min(...X))/2,(Math.max(...Y)+Math.min(...Y))/2]};G.traverse(m=>m.userData.F=F);FL.push(F);
-    f.r.filter(r=>r.n).forEach(r=>{let A=0,cx=0,cy=0;r.p.forEach((p,i)=>{const q=r.p[(i+1)%r.p.length],k=p[0]*q[1]-q[0]*p[1];A+=k;cx+=(p[0]+q[0])*k;cy+=(p[1]+q[1])*k;});const e=document.createElement('button');e.className='rl2 '+(r.o?'h':'');e.textContent=r.n;e.onclick=()=>{location.href='hospital-indoor.html?to='+encodeURIComponent(r.i);};$('#pins').append(e);LB.push({e,F,v:P3(cx/3/A,cy/3/A,z0+1.7),s:Math.abs(A)});});
+    f.r.filter(r=>r.n).forEach(r=>{let A=0,cx=0,cy=0;r.p.forEach((p,i)=>{const q=r.p[(i+1)%r.p.length],k=p[0]*q[1]-q[0]*p[1];A+=k;cx+=(p[0]+q[0])*k;cy+=(p[1]+q[1])*k;});const e=document.createElement('button');e.className='rl2 '+(r.o?'h':'');if(+r.no>0&&+r.no<=20){const q=document.createElement('i');q.textContent=+r.no;e.append(q);}e.append(r.n);e.onclick=()=>{location.href='hospital-indoor.html?to='+encodeURIComponent(r.i);};$('#pins').append(e);LB.push({e,F,v:P3(cx/3/A,cy/3/A,z0+1.7),s:Math.abs(A)});});
     if(F.multi){const e=document.createElement('button');e.className='rl2 fx';e.textContent='ชั้น '+f.l;e.onclick=()=>floor(F);$('#pins').append(e);LB.push({e,F,v:P3(Math.min(...X)-1.5,Math.min(...Y),z0+1),s:1e9});}
   }
+  const F0=FL.find(F=>F.b==='opd'),e0=document.createElement('button');e0.className='rl2 p360';e0.textContent='◉ ดูโถง 360°';e0.onclick=()=>location.href='opd-360.html';$('#pins').append(e0);LB.push({e:e0,F:F0,v:P3(39,9.4,3.2),s:1e8});
+  hall(F0);
   LB.sort((a,b)=>b.s-a.s);
 }
+/* โถง OPD ให้ใกล้เคียงของจริง: เสาม่วงแถบชมพู เก้าอี้ฟ้า/เทา เคาน์เตอร์ยา-การเงิน */
+function hall(F){const mt=c=>{const m=new THREE.MeshLambertMaterial({color:c,flatShading:true,transparent:true,opacity:0});F.ms.push(m);return m;},b=(x,y,z,l,w,h,m)=>{const g=new THREE.Mesh(new THREE.BoxGeometry(l,h,w),m);g.position.set(x,z+h/2,-y);g.castShadow=true;F.G.add(g);},T=(x,y)=>[11.7+(x+28)*.976,23.6+(y-49)*.94],p=mt('#8f8fd0'),k=mt('#e3a9b0'),w=mt('#f5f6f8');
+  for(const[x,y]of[[-3.5,34.9],[3.7,34.9],[-3.5,28.3],[3.7,28.3]]){const q=T(x,y);b(q[0],q[1],.14,.5,.5,2.7,p);b(q[0],q[1],.14,.54,.12,2.68,k);b(q[0],q[1],.14,.12,.54,2.68,k);b(q[0],q[1],2.84,.62,.62,.16,w);}}
 function floor(F){FS=F&&F.multi&&FS!==F?F:null;need();chips();}
 function chips(){const e=$('#fl');e.classList.toggle('on',XR);e.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.f===(FS?FS.l:0)));}
 function xray(on){if(on===XR||!IN)return;XR=on;if(!on)FS=null;chips();need();}
@@ -237,7 +248,7 @@ function vPlan(){
   <h2 style="margin-top:16px">วัน${DF[dt.getDay()]}ที่ ${dt.getDate()} ${MON[dt.getMonth()]}</h2>${c.holiday?`<p class="note">วันหยุด: ${esc(c.holiday)} ห้องฉุกเฉินเปิดตลอด 24 ชั่วโมง</p>`:(c.clinics||[]).length?c.clinics.slice().sort((a,b)=>b.booked-a.booked).map(x=>`<div class="cl"><span>${esc(x.name)}</span><span>นัดแล้ว ${fmt(+x.booked||0)}${num(x.max)?' / '+fmt(+x.max):''}</span></div>`).join(''):'<p class="note">ยังไม่มีข้อมูลคลินิกของวันนี้</p>'}<a class="go alt" href="services.html" target="_top">ดูตารางคลินิกทั้งหมด</a>`;}
 const rh=r=>`<a class="rl" style="text-decoration:none" href="hospital-indoor.html?to=${encodeURIComponent(r.fid)}"><i>➤</i><span>${esc(r.n)}<small>${esc([r.no&&'ห้อง '+r.no,r.b,r.l>1&&'ชั้น '+r.l].filter(Boolean).join(' · '))}</small></span><em>นำทาง</em></a>`;
 function vB(){const x=SEL,r=x.m?ROOMS.filter(r=>x.m.test(r.b||'')):[],t=x.to&&ROOMS.find(r=>r.n===x.to);
-  return`<button class="when" data-v="now">‹ กลับ</button><h2 style="font-size:22px;margin:6px 0">${esc(x.n)}</h2>${r.length?"":x.s.map(s=>`<div class="cl"><span>${esc(s)}</span></div>`).join("")}${x.tel?`<a class="go" style="background:var(--hi)" href="tel:${x.tel}">เจ็บป่วยฉุกเฉิน โทร ${x.tel}</a>`:''}${t?`<a class="go" href="hospital-indoor.html?to=${encodeURIComponent(t.fid)}">นำทางไป${esc(t.n)}</a>`:''}${['gate','p1','p2','p3'].includes(x.k)?'<a class="go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=10.229807,99.10888">เปิด Google Maps มาโรงพยาบาล</a>':''}${r.length?`<h2 style="margin-top:14px">แตะห้องเพื่อนำทาง</h2>${r.map(rh).join('')}`:''}`;}
+  return`<button class="when" data-v="now">‹ กลับ</button><h2 style="font-size:22px;margin:6px 0">${esc(x.n)}</h2>${r.length?"":x.s.map(s=>`<div class="cl"><span>${esc(s)}</span></div>`).join("")}${x.tel?`<a class="go" style="background:var(--hi)" href="tel:${x.tel}">เจ็บป่วยฉุกเฉิน โทร ${x.tel}</a>`:''}${x.k==='opd'?'<a class="go alt" href="opd-360.html">ดูโถงผู้ป่วยนอก 360°</a>':''}${t?`<a class="go" href="hospital-indoor.html?to=${encodeURIComponent(t.fid)}">นำทางไป${esc(t.n)}</a>`:''}${['gate','p1','p2','p3'].includes(x.k)?'<a class="go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=10.229807,99.10888">เปิด Google Maps มาโรงพยาบาล</a>':''}${r.length?`<h2 style="margin-top:14px">แตะห้องเพื่อนำทาง</h2>${r.map(rh).join('')}`:''}`;}
 function vFind(){return`<h2>ค้นหาห้องหรือคลินิก</h2><input id="q" type="search" placeholder="เช่น ห้องยา ฝากครรภ์ ห้องน้ำ" autocomplete="off"><div id="qr"></div>`;}
 function qr(){const s=$('#q').value.trim().toLowerCase().replace(/\s/g,''),r=ROOMS.filter(r=>!s||[r.n,r.no,r.b].join(' ').toLowerCase().replace(/\s/g,'').includes(s)).slice(0,40);$('#qr').innerHTML=r.map(rh).join('')||'<p class="note">ไม่พบห้องนี้ ลองพิมพ์คำสั้นลง หรือโทร 077-531206</p>';}
 function draw(){cars();const e=$('#side');e.innerHTML='<button class="grab" aria-label="ย่อหรือขยายแผงข้อมูล"></button>'+({now:vNow,plan:vPlan,b:vB,find:vFind})[V]();e.scrollTop=0;e.classList.remove('min');
@@ -245,7 +256,7 @@ function draw(){cars();const e=$('#side');e.innerHTML='<button class="grab" aria
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v],[data-d],[data-r],.grab');if(!b)return;if(b.classList.contains('grab'))return $('#side').classList.toggle('min');
   if(b.dataset.d){DAY=b.dataset.d;const y=$('#side').scrollTop;draw();$('#side').scrollTop=y;return;}if(b.dataset.r){const r=ROOMS.find(r=>r.n===b.dataset.r);if(r)location.href='hospital-indoor.html?to='+encodeURIComponent(r.fid);return;}
   if(V==='b'){SEL=null;hi(null);intro(1200);}V=b.dataset.v;draw();});
-async function load(){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),20000),j=await (await fetch(API+'?action=public&days=14&t='+Date.now(),{signal:c.signal})).json();clearTimeout(t);if(!j.ok)throw 0;J=j;ERR=false;}catch(e){ERR=true;}if(V==='now'||V==='plan')draw();}
+async function load(){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),20000),j=await (await fetch(API+'?action=public&days=14&t='+Date.now(),{signal:c.signal})).json();clearTimeout(t);if(!j.ok)throw 0;(j.days||[]).forEach(d=>{if(!d.holiday&&HOL[d.date])d.holiday=HOL[d.date];});J=j;ERR=false;}catch(e){ERR=true;}if(V==='now'||V==='plan')draw();}
 addEventListener('resize',()=>{BLD.forEach(b=>b.w=0);LB.forEach(b=>b.w=0);size();});
 size();intro(0);draw();requestAnimationFrame(loop);
 fetch('map/plan.json?v=2').then(r=>r.json()).then(d=>{ROOMS=d.features.filter(f=>f.kind==='room'&&f.n&&!f.hide&&!['circ','cover','parking'].includes(f.c)).sort((a,b)=>a.l-b.l||a.n.localeCompare(b.n,'th',{numeric:true}));if(V==='find')qr();}).catch(()=>{});

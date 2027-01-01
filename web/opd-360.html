@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><title>โถงผู้ป่วยนอก 360° · โรงพยาบาลสวี</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="sawee-favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%}body{display:flex;flex-direction:column;overflow:hidden;background:#dfe6ea;color:#12304f;font:500 16px/1.4 Sarabun,sans-serif}
+#view{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#view:active{cursor:grabbing}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;cursor:pointer}:focus-visible{outline:3px solid #7db4ee;outline-offset:2px}
+#top{position:fixed;left:12px;top:12px;display:flex;gap:8px;align-items:center}#top a,#top b{background:#fff;padding:9px 15px;border-radius:999px;text-decoration:none;color:#0b3a75;font-weight:700;box-shadow:0 3px 12px rgba(18,48,79,.18)}#top b{pointer-events:none}
+#bar{background:#fff;padding:10px 12px 12px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}#bar button{flex:none;min-height:44px;padding:0 15px;border-radius:999px;background:#e3eefb;font-weight:700}#bar button[aria-current=true]{background:#1565c0;color:#fff}
+#nav{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#1565c0;color:#fff;font-weight:700;text-decoration:none;padding:11px 20px;border-radius:999px;box-shadow:0 4px 16px rgba(18,48,79,.3);white-space:nowrap}
+#msg{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:#fff;padding:12px 18px;border-radius:10px}[hidden]{display:none!important}
+@media(min-width:900px){#bar{justify-content:center}}
+</style></head><body>
+<div id="view" tabindex="0" aria-label="ภาพ 360 องศา ลากเพื่อหมุน"><canvas id="c"></canvas><div id="msg">กำลังโหลดภาพ…</div><a id="nav" hidden></a></div>
+<div id="top"><a href="hospital-map.html">‹ แผนที่ รพ.</a><b>โถงผู้ป่วยนอก</b></div>
+<div id="bar"></div>
+<script>
+const $=i=>document.getElementById(i),D=Math.PI/180,view=$('view'),cv=$('c');
+/* ชื่อ, มุม, ชื่อห้องในผังสำหรับปุ่มนำทาง */
+const GO=[['ห้องยา',-6,'ห้องยา'],['การเงิน',-20,'ห้องการเงิน'],['ห้องปฏิบัติการ',36,'ห้องเลือด/ชันสูตร'],['โต๊ะนัด',56],['ห้องตรวจ 1–4',98,'ห้องตรวจ2'],['ห้องตรวจ 5–6',150,'ห้องตรวจ5'],['ซักประวัติ',172],['ทางเข้า',-154],['ฉุกเฉิน',-116,'ห้องฉุกเฉิน'],['ห้องคลอด',-93,'ห้องคลอด'],['เอกซเรย์',-78,'ห้องเอกซเรย์']];
+let yaw=-6,pitch=-4,fov=innerWidth<innerHeight?82:72,vy=0,vp=0,target=null,last=0,raf=0,down=0,pinch=0,lt=0,R={};const pts=new Map(),wrap=a=>((a+180)%360+360)%360-180;
+GO.forEach(g=>{const b=document.createElement('button');b.textContent=g[0];b.onclick=()=>{target=g[1];wake();};$('bar').append(b);});
+fetch('map/plan.json?v=2').then(r=>r.json()).then(d=>{d.features.forEach(f=>{if(f.kind==='room'&&f.n&&!f.hide)R[f.n]=f.fid;});wake();}).catch(()=>{});
+const gl=cv.getContext('webgl',{antialias:false});let uT,uR;
+if(!gl)$('msg').textContent='เบราว์เซอร์นี้เปิดภาพ 360 ไม่ได้';else{
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o;},P=gl.createProgram();
+gl.attachShader(P,sh(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}'));
+gl.attachShader(P,sh(gl.FRAGMENT_SHADER,'precision highp float;varying vec2 v;uniform sampler2D A;uniform vec2 t,r;void main(){vec3 d=normalize(vec3(v*t,1.));float c=cos(r.y),s=sin(r.y);d=vec3(d.x,d.y*c+d.z*s,d.z*c-d.y*s);gl_FragColor=texture2D(A,vec2(fract((atan(d.x,d.z)+r.x)/6.2831853+.5),.5-asin(clamp(d.y,-1.,1.))/3.14159265));}'));
+gl.linkProgram(P);gl.useProgram(P);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const l=gl.getAttribLocation(P,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);uT=gl.getUniformLocation(P,'t');uR=gl.getUniformLocation(P,'r');
+const im=new Image();im.onload=()=>{let s=im;const mx=gl.getParameter(gl.MAX_TEXTURE_SIZE);if(im.width>mx){s=document.createElement('canvas');s.width=mx;s.height=mx/2;s.getContext('2d').drawImage(im,0,0,mx,mx/2);}gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,s);[[10241,9729],[10240,9729],[10242,33071],[10243,33071]].forEach(([k,v])=>gl.texParameteri(gl.TEXTURE_2D,k,v));$('msg').hidden=true;wake();};im.onerror=()=>$('msg').textContent='โหลดภาพไม่สำเร็จ ลองเปิดใหม่';im.src='map/opd-360.jpg';}
+function frame(now){raf=0;if(!gl)return;const dt=Math.min(50,now-last||16);last=now;let live=false;
+ if(target!==null){const d=wrap(target-yaw),k=1-Math.exp(-dt/140);yaw+=d*k;pitch+=(-4-pitch)*k;if(Math.abs(d)<.05)target=null;live=true;}else if(!down&&Math.abs(vy)+Math.abs(vp)>.002){yaw+=vy*dt;pitch+=vp*dt;const k=Math.exp(-dt/260);vy*=k;vp*=k;live=true;}
+ yaw=wrap(yaw);pitch=Math.max(-80,Math.min(80,pitch));const w=view.clientWidth,h=view.clientHeight,q=Math.min(devicePixelRatio||1,2),W=Math.round(w*q),H=Math.round(h*q);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}gl.viewport(0,0,W,H);const ty=Math.tan(fov*D/2);gl.uniform2f(uT,ty*w/h,ty);gl.uniform2f(uR,yaw*D,pitch*D);gl.drawArrays(gl.TRIANGLES,0,3);
+ let bi=0,bd=999;GO.forEach((g,i)=>{const d=Math.abs(wrap(g[1]-yaw));if(d<bd){bd=d;bi=i;}});[...$('bar').children].forEach((b,i)=>b.setAttribute('aria-current',i===bi));const f=GO[bi][2]&&R[GO[bi][2]],n=$('nav');n.hidden=!f;if(f){n.href='hospital-indoor.html?to='+encodeURIComponent(f);n.textContent='➤ นำทางไป'+GO[bi][2];}
+ if(live)wake();}
+function wake(){if(!raf)raf=requestAnimationFrame(frame);}
+const zoom=k=>{fov=Math.max(28,Math.min(95,fov*k));wake();};
+view.addEventListener('pointerdown',e=>{if(e.target.id==='nav')return;view.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);down=pts.size;vy=vp=0;target=null;pinch=0;lt=performance.now();});
+view.addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];if(pts.size===1){const k=fov/view.clientHeight,dx=-(n[0]-o[0])*k,dy=(n[1]-o[1])*k,t=performance.now(),dt=Math.max(8,t-lt);lt=t;yaw+=dx;pitch+=dy;vy=.6*vy+.4*dx/dt;vp=.6*vp+.4*dy/dt;}pts.set(e.pointerId,n);if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom(pinch/d);pinch=d;}wake();});
+const up=e=>{pts.delete(e.pointerId);down=pts.size;pinch=0;if(performance.now()-lt>90)vy=vp=0;wake();};view.addEventListener('pointerup',up);view.addEventListener('pointercancel',up);
+view.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001));},{passive:false});
+view.addEventListener('keydown',e=>{const m={ArrowLeft:-8,ArrowRight:8}[e.key];if(m){e.preventDefault();target=null;yaw+=m;wake();}});
+new ResizeObserver(wake).observe(view);wake();
+</script></body></html>
